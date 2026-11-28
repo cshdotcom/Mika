@@ -66,12 +66,23 @@ object WebDohProxy {
     fun rule(port: Int): String = "http://127.0.0.1:$port"
 
     private fun acceptLoop(server: ServerSocket) {
+        var backoffMs = 100L
         while (true) {
             val client = try {
                 server.accept()
             } catch (e: IOException) {
-                return // server socket closed
+                // 偶发失败(系统抖动、文件描述符紧张)不当成退出:退避后接着接,代理停了浏览器就全断
+                if (server.isClosed) return
+                Log.w(TAG, "accept failed: ${e.message}; retrying in ${backoffMs}ms")
+                try {
+                    Thread.sleep(backoffMs)
+                } catch (interrupted: InterruptedException) {
+                    return
+                }
+                backoffMs = (backoffMs * 2).coerceAtMost(2_000L)
+                continue
             }
+            backoffMs = 100L
             Thread {
                 runCatching { handle(client) }
                 runCatching { client.close() }
@@ -212,19 +223,23 @@ object WebDohProxy {
         return Head(lines.first(), lines.drop(1))
     }
 
-    /** 按字节读到行尾(不含 CRLF/LF);流结束为 null。 */
+    /** 按字节读到行尾(不含 CRLF/LF);流结束为 null。
+     *  缓冲必须足够大:Chromium 的 User-Agent/Cookie 等请求头一行轻松几百字节,缓冲太小会让
+     *  readHead 拿不到头、整条连接一个字节都不回就关闭——浏览器一律报 net::ERR_EMPTY_RESPONSE(一开 DoH 全站打不开的根因)。
+     *  超过 64KB 的行按异常处理:丢弃该行剩余字节,返回已读到的部分(CONNECT 隧道只用首行,不受影响)。 */
     private fun readLine(input: InputStream): String? {
-        val bytes = ByteArray(64)
+        val bytes = ByteArray(64 * 1024)
         var size = 0
+        var overflow = false
         while (true) {
             val b = input.read()
             if (b < 0) return if (size == 0) null else String(bytes, 0, size, Charsets.ISO_8859_1)
             if (b == '\n'.code) break
             if (b != '\r'.code) {
-                if (size == bytes.size) return null // 行太长,不正常,弃掉
-                bytes[size++] = b.toByte()
+                if (size < bytes.size) bytes[size++] = b.toByte() else overflow = true
             }
         }
+        if (overflow) Log.w(TAG, "request header line over ${bytes.size} bytes, truncated")
         return String(bytes, 0, size, Charsets.ISO_8859_1)
     }
 
