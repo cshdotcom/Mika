@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.51-android9.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.52-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -65,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.51-android9.apk
+          APK: dist/Mika-v0.1.52-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -73,7 +73,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.51-android9
+          # Mika 安卓九版 v0.1.52-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -81,6 +81,7 @@ jobs:
           - \`minSdk 29 → 28\`：安卓 9.0（Pie）可安装运行；API 29+ 行为不变
           - 内置浏览器（谷歌 WebView 内核）完整可用：网页、标签、CDP 自动化、下载全部正常；安卓九上下载改由应用自管到应用专属目录 \`Android/data/com.wangzan101.mika/files/Download\`（零存储权限，列表/打开/分享照常）
           - 修复沙箱准备服务在 API<29 的 \`startForeground\` 三参调用崩溃
+          - **新增安全 DNS（DoH）与 ECH 前置域名（可自定义）**：设置 › 高级 › 安全 DNS；DoH 服务器可选预设（AliDNS / DNSPod / Cloudflare / Google / Quad9）或填任意自定义地址，同时覆盖 App 自身请求（OkHttp）与内置浏览器（本机 DoH 转发代理）；「ECH 前置域名」可自定义域名列表，DNS 查询换成 Cloudflare 公共 ECH 入口（cloudflare-ech.com）再以真实主机名连接——与 fluxdo 同款方案。TLS 层 ECH 需要安卓 17+ WebView
 
           ## 砍掉/禁用（安卓九无法使用）
           - 手机 App 操控整套管线：无线调试配对（安卓 11+ 才有无线调试）、内置 shell 助手、Shizuku/root 启动通道——安卓九上整体禁用，引导与设置不再显示
@@ -88,6 +89,7 @@ jobs:
           ## 正常可用
           - AI 对话与各家模型 API Key
           - 内置浏览器（含下载）
+          - 安全 DNS（DoH）与 ECH 前置域名
           - Linux 沙箱（arm64）
           - 定时任务、记忆、MCP 网络通道、通知监听、语音输入
 
@@ -106,7 +108,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.51-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.52-android9.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: Upload test reports on failure
         if: failure()

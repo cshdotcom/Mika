@@ -140,7 +140,7 @@ internal class LegacyBrowserDownloads(context: Context) {
     }
 
     private fun takenNames(): Set<String> =
-        (dir.listFiles()?.map { it.name } ?: emptyList()) + transfers.values.map { it.item.title }
+        ((dir.listFiles()?.map { it.name } ?: emptyList()) + transfers.values.map { it.item.title }).toSet()
 
     /** 已完成文件的稳定 id:文件名哈希取负;重启后列表里的文件仍能对上同一个 id。 */
     private fun fileId(name: String): Long = -(name.hashCode().toLong() and 0x7fffffffL)
