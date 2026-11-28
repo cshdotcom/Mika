@@ -143,7 +143,8 @@ object PairingNotifier {
     fun ensureChannel(context: Context): ChannelPlan {
         val nm = context.getSystemService(NotificationManager::class.java)
         val existing = PairingChannel.IDS.mapNotNull { id ->
-            nm.getNotificationChannel(id)?.let { ChannelSnapshot(id, it.importance, it.hasUserSetImportance()) }
+            // hasUserSetImportance 是安卓 10 起才有的;安卓九上没有这个方法,未加门禁直接 NoSuchMethodError 崩在启动路径上
+            nm.getNotificationChannel(id)?.let { ChannelSnapshot(id, it.importance, Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && it.hasUserSetImportance()) }
         }
         val plan = PairingChannel.plan(existing)
         if (plan is ChannelPlan.Create) {

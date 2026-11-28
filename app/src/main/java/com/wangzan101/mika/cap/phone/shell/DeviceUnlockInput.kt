@@ -37,7 +37,9 @@ internal class DeviceUnlockInput(private val context: Context, private val injec
 
     fun dismiss(): Boolean = command(listOf("wm", "dismiss-keyguard"))
 
-    /** 安全锁屏仍停在通知/指纹页时做一次通用的上滑。事件定向给 SystemUI,解锁中途完成也不会落进前台 App。 */
+    /** 安全锁屏仍停在通知/指纹页时做一次通用的上滑。事件定向给 SystemUI,解锁中途完成也不会落进前台 App。
+     * (currentWindowMetrics 是安卓 11 起的;安卓九/十拿不到时 runCatching 收 Throwable,照回 false——这个路径只在 shell 助手上跑。)**/
+    @android.annotation.SuppressLint("NewApi")
     fun reveal(): Boolean {
         val target = systemUiUid ?: return false
         if (!power.isInteractive || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return false

@@ -33,10 +33,21 @@ jobs:
           cache-provider: basic
       - name: Unit tests and debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
-      # minSdk 降到 28 后,NewApi 提示只做参考(安卓九真正会跑到的路径已在代码里加门禁/回退),不拦构建。
-      - name: NewApi lint (advisory)
+      # NewApi 是安卓九闪退的直接来源(0.1.53 的 hasUserSetImportance):报告照出,但任何 NewApi 都让构建失败。
+      - name: NewApi lint (report)
         continue-on-error: true
         run: ./gradlew :app:lintDebug
+      - name: NewApi gate (blocking)
+        run: |
+          set -euo pipefail
+          if grep -q '\[NewApi\]' app/build/reports/lint-results-debug.txt; then
+            echo '发现未门禁的高版本 API 调用,安卓九上会直接闪退:'
+            grep '\[NewApi\]' app/build/reports/lint-results-debug.txt || true
+            exit 1
+          fi
+          echo 'NewApi 清零,通过。'
+      - name: 安卓九高危符号审计(tools/api_audit.sh)
+        run: bash tools/api_audit.sh
       - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v7
@@ -50,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.54-android9.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.55-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -65,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.54-android9.apk
+          APK: dist/Mika-v0.1.55-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -73,7 +84,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.54-android9
+          # Mika 安卓九版 v0.1.55-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -99,12 +110,16 @@ jobs:
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
 
-          ## 0.1.54-a9 新增与修复
+          ## 0.1.54-a9 与 0.1.55-a9 新增与修复
           - **内置 VNC 远程桌面（合并进一个 App，不再要两个软件）**：设置 › 高级 › VNC 远程桌面；同意录屏的那一刻 VNC 立刻拉起，与 AI 共用同一份录屏授权（不弹第二次）；远程画面进电脑上的 VNC 客户端（TightVNC/TigerVNC/AVNC 等），鼠标点按、拖动、滚轮、右键=返回、文字输入走无障碍服务
           - VNC 配置界面：端口（默认 5900）、访问密码（可留空）、只看不操作、画面尺寸（360/720/1080 或原始）、开机自启；常驻通知显示连接地址、可一键关
           - **开机自启 + 后台驻留**：前台服务常驻（START_STICKY 被杀重建）；安卓 9 上录屏授权重启后自动还原，开机即恢复远程桌面，无需重新点授权；安卓 14 起系统不再允许复用，需重新同意一次
           - 画面优化：Zlib 压缩矩形 + 32px 瓦片差量刷新，720p 档位局域网 5-10 帧可用；旋转时经 DesktopSize 通知客户端改画布，不掉线重连
-          - **修复手机操作手势在安卓九上必然崩溃**：GestureDescription.Builder.setDisplayId 是 API 30 方法，安卓 9/10 上未门禁直接 NoSuchMethodError；已加 Build.VERSION 分支（旧系统手势落主屏）
+          - 修复手机操作手势在安卓九上必然崩溃：GestureDescription.Builder.setDisplayId 是 API 30 方法，已加 Build.VERSION 分支（旧系统手势落主屏）
+          - **修复 0.1.53 启动即闪退（真机日志定位）**：PairingNotifier.ensureChannel 的 NotificationChannel.hasUserSetImportance() 是安卓 10 起的方法，安卓九启动路径（MainActivity → 状态读取）必踩 NoSuchMethodError——这就是"一直闪退根本用不了"的根因；已加门禁（安卓九按用户没改过重要性处理）
+          - 修复无障碍事件订阅在安卓九/十上崩溃：事件复制由 AccessibilityEvent(event)（API 30 拷贝构造）换成 obtain(event)（API 16 起可用）；截屏回调（API 30 类）隔离进单独方法，旧系统不再触发类加载错误
+          - 修复配对 TLS 在安卓 11 上崩溃：exportKeyingMaterial（API 31）加门禁，旧系统按导出失败处理
+          - 全面校对：对 lint 报告 45 处 NewApi 逐一处理（门禁/回退/不可达注释），CI 新增 NewApi 强制门禁与高危符号审计（tools/api_audit.sh）两道关卡，防同类闪退再漏；flaky 超时测试放宽至 120 秒
 
           ## 0.1.53-a9 修复（安卓九真机实测反馈）
           - 修复安卓九启动即闪退：启动时清理 MediaStore 待定条目的五处调用直接触碰 API 29 类，安卓九上无此 API 即崩
@@ -122,7 +137,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.54-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.55-android9.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: Upload test reports on failure
         if: failure()

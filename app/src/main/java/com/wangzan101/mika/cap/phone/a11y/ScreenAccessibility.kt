@@ -3,6 +3,7 @@ package com.wangzan101.mika.cap.phone.a11y
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
+import android.annotation.RequiresApi
 import android.app.Notification
 import android.content.Intent
 import android.graphics.Bitmap
@@ -102,7 +103,8 @@ open class ScreenAccessibility : AccessibilityService() {
         val displayId = displayOf(event)
         if (displayId == Display.INVALID_DISPLAY) return
         // API 33 以下系统会在回调返回后回收事件对象,订阅方异步读取前先复制一份
-        events.tryEmit(DisplayEvent(displayId, AccessibilityEvent(event)))
+        // (obtain(AccessibilityEvent) 从 API 16 就有;拷贝构造 AccessibilityEvent(event) 是安卓 11 起才有的,旧系统会 NoSuchMethodError)
+        events.tryEmit(DisplayEvent(displayId, AccessibilityEvent.obtain(event)))
     }
 
     override fun onInterrupt() = Unit
@@ -172,35 +174,40 @@ open class ScreenAccessibility : AccessibilityService() {
         return screenshotOnce()
     }
 
-    private suspend fun screenshotOnce(): MainShot = suspendCancellableCoroutine { cont ->
-        val service = instance.value
-        if (service == null) {
-            cont.resume(MainShot.Failed(ERROR_TAKE_SCREENSHOT_NO_ACCESSIBILITY_ACCESS))
-            return@suspendCancellableCoroutine
-        }
-        // takeScreenshot 是安卓 11 起才有的;更早的系统当作截不到,不让胶囊的截屏路径崩掉。
+    private suspend fun screenshotOnce(): MainShot {
+        val service = instance.value ?: return MainShot.Failed(ERROR_TAKE_SCREENSHOT_NO_ACCESSIBILITY_ACCESS)
+        // takeScreenshot 是安卓 11 起才有的;更早的系统截不到,不让胶囊的截屏路径崩掉。
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            cont.resume(MainShot.Failed(ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR))
-            return@suspendCancellableCoroutine
+            return MainShot.Failed(ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR)
         }
-        service.takeScreenshot(Display.DEFAULT_DISPLAY, service.mainExecutor, object : TakeScreenshotCallback {
-            override fun onSuccess(result: ScreenshotResult) {
-                val shot = runCatching {
-                    result.hardwareBuffer.use { buffer ->
-                        val hw = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace) ?: return@runCatching null
-                        hw.copy(Bitmap.Config.ARGB_8888, false).also { hw.recycle() }
-                    }
-                }.getOrNull()
-                if (cont.isActive) cont.resume(shot?.let(MainShot::Ok) ?: MainShot.Failed(ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR))
-            }
-
-            override fun onFailure(errorCode: Int) {
-                // 屏上有防截屏窗口:安卓 14 起有专门的错误码;更早的系统截出来是黑的,由调用方看画面判断
-                val secure = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
-                if (cont.isActive) cont.resume(if (secure) MainShot.Secure else MainShot.Failed(errorCode))
-            }
-        })
+        return takeScreenshotR(service)
     }
+
+    /**
+     * 安卓 11 起才有的截屏:回调接口 [AccessibilityService.TakeScreenshotCallback] 与 [ScreenshotResult] 都是 API 30 的类,
+     * 放进单独的方法里,旧系统加载 screenshotOnce 时不会连带去解析它们(否则 ART 验证方法时会打印类找不到的警告)。
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private suspend fun takeScreenshotR(service: ScreenAccessibility): MainShot =
+        suspendCancellableCoroutine { cont ->
+            service.takeScreenshot(Display.DEFAULT_DISPLAY, service.mainExecutor, object : AccessibilityService.TakeScreenshotCallback {
+                override fun onSuccess(result: ScreenshotResult) {
+                    val shot = runCatching {
+                        result.hardwareBuffer.use { buffer ->
+                            val hw = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace) ?: return@runCatching null
+                            hw.copy(Bitmap.Config.ARGB_8888, false).also { hw.recycle() }
+                        }
+                    }.getOrNull()
+                    if (cont.isActive) cont.resume(shot?.let(MainShot::Ok) ?: MainShot.Failed(ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR))
+                }
+
+                override fun onFailure(errorCode: Int) {
+                    // 屏上有防截屏窗口:安卓 14 起有专门的错误码;更早的系统截出来是黑的,由调用方看画面判断
+                    val secure = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                    if (cont.isActive) cont.resume(if (secure) MainShot.Secure else MainShot.Failed(errorCode))
+                }
+            })
+        }
 
     /**
      * 发生在指定屏上的无障碍事件。通道跨实例保留,只有当前连接的服务发布事件。

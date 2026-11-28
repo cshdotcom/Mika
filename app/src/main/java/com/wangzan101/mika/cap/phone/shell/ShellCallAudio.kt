@@ -472,6 +472,8 @@ internal class ShellCallAudio(private val context: Context) {
             playbackDiagnostics.recordPrime(accepted)
         }
 
+        // 录音诊断只在安卓 10+ 有接口(系统音频路径本就安卓 11+);旧系统进 catch(Throwable) 落 null
+        @android.annotation.SuppressLint("NewApi")
         private fun updateRoutes(checkDevices: Boolean = true) {
             rxDevice = record.routedDevice?.type ?: -1
             txDevice = track.routedDevice?.type ?: -1
@@ -490,7 +492,8 @@ internal class ShellCallAudio(private val context: Context) {
                         device.encoding,
                     )
                 }
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
+                // 诊断读取不允许弄崩音频:旧系统上这里是 NoSuchMethodError(Error,不是 Exception)也一并收下
                 null
             }
             // Retain the last known diagnostic, but never let it extend the live guard.
@@ -889,6 +892,8 @@ internal class ShellCallAudio(private val context: Context) {
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(mask).build()
 
         private fun nonBlocking(fd: FileDescriptor) {
+            // Os.fcntlInt 是安卓 11 起才有的;这段只在无线调试助手的音频路径上跑(安卓 11+),旧系统保持阻塞式
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
             val flags = Os.fcntlInt(fd, OsConstants.F_GETFL, 0)
             Os.fcntlInt(fd, OsConstants.F_SETFL, flags or OsConstants.O_NONBLOCK)
         }
