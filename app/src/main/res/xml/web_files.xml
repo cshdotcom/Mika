@@ -2,4 +2,7 @@
 <!-- 网页上传只交中转区里的副本(缓存目录下的 webupload/,沙箱碰不到);工作区本身不开放 -->
 <paths>
     <cache-path name="webupload" path="webupload/" />
+    <!-- 安卓九(API<29)浏览器下载落应用专属目录 files/Download,打开/分享也经这个只读地址交出 -->
+    <external-files-path name="webdownloads" path="Download/" />
+    <files-path name="webdownloads-internal" path="Download/" />
 </paths>

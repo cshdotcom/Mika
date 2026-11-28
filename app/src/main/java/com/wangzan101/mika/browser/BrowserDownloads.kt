@@ -3,6 +3,7 @@ package com.wangzan101.mika.browser
 import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.webkit.URLUtil
 import com.wangzan101.mika.cap.web.WebTab
@@ -43,11 +44,17 @@ class BrowserDownloads(context: Context, dir: File) {
     private val manager = app.getSystemService(DownloadManager::class.java)
     private val ids = DownloadIds(File(dir, IDS_FILE))
     private val authenticated by lazy { AuthenticatedBrowserDownloads(app) }
+    /** 安卓九(API<29):MediaStore 下载集合与公共目录写权限都不可用,统一走应用自管的专属目录下载。 */
+    private val legacy by lazy { LegacyBrowserDownloads(app) }
 
     /** 开始下载;返回保存的文件名。链接不支持、开始失败或系统没有下载服务时为 null。 */
     suspend fun enqueue(url: String, userAgent: String, contentDisposition: String?, mime: String?): String? {
         if (!url.startsWith("http://") && !url.startsWith("https://")) return null
         val suggested = DownloadNames.sanitize(URLUtil.guessFileName(url, contentDisposition, mime))
+        // 安卓九:系统 DownloadManager 落公共目录要写存储权限,匿名下载也改由应用自己下载
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return withContext(Dispatchers.IO) { legacy.enqueue(url, userAgent, suggested, mime) }
+        }
         val needsCookies = withContext(Dispatchers.Main.immediate) {
             runCatching { !WebTab.cookieManager().getCookie(url).isNullOrBlank() }.getOrNull()
         } ?: return null
@@ -69,7 +76,7 @@ class BrowserDownloads(context: Context, dir: File) {
 
     /** 浏览器自己的下载,最新的在前,至多 [limit] 条。 */
     suspend fun list(limit: Int = LIMIT): List<BrowserDownload> = withContext(Dispatchers.IO) {
-        val secured = authenticated.list()
+        val secured = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) legacy.list() else authenticated.list()
         val m = manager ?: return@withContext secured.sortedByDescending { it.updatedAt }.take(limit)
         val wanted = ids.all()
         if (wanted.isEmpty()) return@withContext secured.sortedByDescending { it.updatedAt }.take(limit)
@@ -105,14 +112,21 @@ class BrowserDownloads(context: Context, dir: File) {
 
     /** 取消下载或删掉记录(系统会把已下载的文件一起删掉)。 */
     fun remove(id: Long) {
-        if (id < 0) return authenticated.remove(id)
+        if (id < 0) {
+            return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) legacy.remove(id) else authenticated.remove(id)
+        }
         runCatching { manager?.remove(id) }
         ids.remove(id)
     }
 
     /** 已下载文件的 content:// 地址;没有完成时为 null。 */
     fun contentUri(id: Long): Uri? =
-        if (id < 0) authenticated.uri(id) else runCatching { manager?.getUriForDownloadedFile(id) }.getOrNull()
+        if (id < 0) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) legacy.contentUri(id)
+            else authenticated.uri(id)
+        } else {
+            runCatching { manager?.getUriForDownloadedFile(id) }.getOrNull()
+        }
 
     private fun existingNames(m: DownloadManager): Set<String> {
         val names = HashSet<String>()

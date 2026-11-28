@@ -17,10 +17,13 @@ android {
 
     defaultConfig {
         applicationId = "com.wangzan101.mika"
-        minSdk = 29
+        // 安卓九版(API 28):手机操控(无线调试配对/内置助手)仍按 Prerequisites.MIN_SDK=31 整体禁用,
+        // 浏览器、沙箱、对话等其余能力在 28 上可用;API 29+ 行为不变。
+        minSdk = 28
         targetSdk = 35
-        versionCode = 52
-        versionName = "0.1.51"
+        // a9 = Android 9 edition:自 v0.1.51 适配安卓九而来,版本号独立于上游
+        versionCode = 5201
+        versionName = "0.1.51-a9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
