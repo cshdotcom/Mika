@@ -97,6 +97,12 @@ jobs:
           APK SHA-256：\`${sum}\`
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
+
+          ## 0.1.53-a9 修复（安卓九真机实测反馈）
+          - 修复安卓九启动即闪退：启动时清理 MediaStore 待定条目的五处调用直接触碰 API 29 类，安卓九上无此 API 即崩
+          - 修复所有对话框（弹窗）打开即闪退：android.graphics.Insets 是 API 29 类，换成了应用内四元组
+          - 修复附件选图缩略图（loadThumbnail）、语音输入电平查询、通话方向/紧急号查询等 36 处未加门禁的 API>=29 调用，全部加 Build.VERSION 分支回退
+          - 安卓九上图片/音频/文件导出与沙箱分享改落应用专属目录（Android/data/.../files/ 下的 Download/Mika、Music/Mika、Pictures/Mika），零权限，地址经 FileProvider 只读交出；API 29+ 行为不变
           EOF
           payload=$(jq -n --arg t "$tag" --rawfile body "$notes" '{tag_name: $t, name: ("Mika v" + $t + " · Android 9 Edition"), body: $body, draft: false, prerelease: true}')
           release_id=$(curl -sf -X POST \
