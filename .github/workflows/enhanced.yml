@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.55-enhanced.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.57-enhanced.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.55-enhanced.apk
+          APK: dist/Mika-v0.1.57-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -141,7 +141,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.55-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.57-enhanced.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
         if: github.event_name == 'push' && github.ref == 'refs/heads/enhanced'
