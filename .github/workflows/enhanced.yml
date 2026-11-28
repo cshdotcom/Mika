@@ -33,9 +33,21 @@ jobs:
           cache-provider: basic
       - name: Unit tests and debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
-      - name: NewApi lint (advisory)
+      # NewApi 是安卓九闪退的直接来源(0.1.53 的 hasUserSetImportance):报告照出,但任何 NewApi 都让构建失败。
+      - name: NewApi lint (report)
         continue-on-error: true
         run: ./gradlew :app:lintDebug
+      - name: NewApi gate (blocking)
+        run: |
+          set -euo pipefail
+          if grep -q '\[NewApi\]' app/build/reports/lint-results-debug.txt; then
+            echo '发现未门禁的高版本 API 调用,安卓九上会直接闪退:'
+            grep '\[NewApi\]' app/build/reports/lint-results-debug.txt || true
+            exit 1
+          fi
+          echo 'NewApi 清零,通过。'
+      - name: 安卓九高危符号审计(tools/api_audit.sh)
+        run: bash tools/api_audit.sh
       - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v7
