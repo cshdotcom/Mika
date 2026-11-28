@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">در حال آزمایش…</string>
     <string name="about_mirrors_test_ok">برای بررسی به‌روزرسانی کار می‌کند.</string>
     <string name="about_mirrors_test_fail">این آینه برای بررسی به‌روزرسانی کار نمی‌کند. دانلود ممکن است کار کند.</string>
+    <string name="about_upstream">مخزن نویسندهٔ اصلی</string>
+    <string name="about_upstream_sub">توسعهٔ ثانویه بر پایهٔ Mika از %1$s</string>
+    <string name="about_author_fork">توسعهٔ ثانویه توسط cshdotcom، بر پایهٔ Mika از Wang Zan · © 2026</string>
 </resources>

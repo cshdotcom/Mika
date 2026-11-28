@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">Modo de controle</string>
+    <string name="phone_channel_auto">Automático</string>
+    <string name="phone_channel_helper">Assistente</string>
+    <string name="phone_channel_mainscreen">Tela principal</string>
+    <string name="phone_channel_mode_sub">Automático: o assistente vem primeiro (depuração sem fio, Shizuku ou comando USB); no Android abaixo da 12, sem assistente, recorre ao canal da tela principal (gravação de tela + acessibilidade). Assistente ou Tela principal forçam esse canal em qualquer versão.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">Configurar o controle do celular</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">Ativar a Depuração wireless</string>
     <string name="phone_step_wireless_body">Em “Opções do desenvolvedor”, encontre “Depuração wireless” e ative. Quando perguntar, escolha “Permitir” e marque “Sempre permitir nesta rede” para não ser perguntado de novo. Você precisa estar em uma rede Wi-Fi (não precisa ter acesso à internet).</string>
     <string name="phone_step_wireless_brief">Basta estar no Wi-Fi; não precisa de internet</string>
+    <string name="phone_step_activate">Ativar o assistente (Shizuku ou USB)</string>
+    <string name="phone_step_activate_body">No Android abaixo da 12 não há depuração sem fio que o Mika possa usar. Escolha um dos dois caminhos: instale o app Shizuku, ative-o uma vez por um computador com depuração USB e autorize o Mika dentro do Shizuku — o assistente inicia sozinho e volta após reiniciar, enquanto o Shizuku estiver ativo. Ou, com o computador ligado, execute o comando de uma linha abaixo e o assistente começa na hora.</string>
+    <string name="phone_step_activate_brief">Uma vez só: computador e cabo USB</string>
     <string name="phone_step_pair">Parear com um código</string>
     <string name="phone_step_pair_body">Abra “Depuração wireless” e toque em “Parear dispositivo com código de pareamento”. Um código de 6 dígitos aparece na tela.</string>
     <string name="phone_step_pair_action">Abrir Depuração wireless</string>

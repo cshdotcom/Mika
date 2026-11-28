@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import com.wangzan101.mika.R
+import com.wangzan101.mika.cap.phone.a11y.OverlaySuppression
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.task.TaskService
 import java.net.NetworkInterface
@@ -87,7 +88,7 @@ class VncService : Service() {
         }
         val capture = VncCapture(this, VncProjection::projection, { VncSettings.get(this).config().scaleShort })
         val input = VncInput(this, { capture.snapshot() }, { VncSettings.get(this).config().viewOnly })
-        val server = VncServer(this, capture, input) { VncSettings.get(this).config() }
+        val server = VncServer(this, capture, input, { VncSettings.get(this).config() }, serverListener)
         val bound = server.start(config.port)
         this.capture = capture
         this.input = input
@@ -115,6 +116,21 @@ class VncService : Service() {
         stateListening = false
         stateWaiting = false
         stateBusyPort = false
+        stateVerified = false
+        OverlaySuppression.release(CLIENTS_REASON)
+    }
+
+    /** 服务端的事:端口真实可连核实过了(自检读回了握手横幅)、客户端数变了(有客户端在,胶囊等浮层躲出录屏画面)。 */
+    private val serverListener = object : VncServer.Listener {
+        override fun onListenVerified(port: Int, verified: Boolean) {
+            stateVerified = verified
+            if (verified) Log.i(TAG, "vnc port $port verified reachable") else Log.w(TAG, "vnc port $port NOT reachable")
+        }
+
+        override fun onClients(count: Int) {
+            // 有远程客户端连着 = 正在录屏共享:胶囊/口袋守护从画面里退场,免得挡住要看的界面(死循环的根子)
+            if (count > 0) OverlaySuppression.claim(CLIENTS_REASON) else OverlaySuppression.release(CLIENTS_REASON)
+        }
     }
 
     // ---- 通知 ----
@@ -189,29 +205,40 @@ class VncService : Service() {
         super.onDestroy()
     }
 
-    private fun localAddress(): String? {
-        return runCatching {
-            val candidates = NetworkInterface.getNetworkInterfaces().asSequence()
-                .flatMap { it.inetAddresses.asSequence() }
-                .filter { !it.isLoopbackAddress && it is java.net.Inet4Address }
-                .toList()
-            (candidates.firstOrNull { it.isSiteLocalAddress } ?: candidates.firstOrNull())?.hostAddress
-        }.getOrNull()
-    }
-
     companion object {
         private const val TAG = "MikaVnc"
         private const val ACTION_STOP = "stop"
         const val NOTIFICATION_ID = 31_001
+        /** 悬浮窗避让录屏的理由键:有 VNC 客户端连着。 */
+        private const val CLIENTS_REASON = "vnc-clients"
 
         @Volatile private var stateAlive = false
         @Volatile private var stateListening = false
         @Volatile private var stateWaiting = false
         @Volatile private var stateBusyPort = false
+        @Volatile private var stateVerified = false
         @Volatile private var statePort = VncSettings.DEFAULT_PORT
 
         /** 服务进程活着(不代表监听中)。 */
         fun isRunning(): Boolean = stateAlive
+
+        /** 端口自检通过:127.0.0.1 真连上并读回了握手横幅,不是只挂在「监听中」。 */
+        fun verifiedListening(): Boolean = stateVerified
+
+        /** 本机能用来连接的全部 IPv4(局域网地址排前面);一台都没有时为空。 */
+        fun localAddresses(): List<String> = runCatching {
+            NetworkInterface.getNetworkInterfaces().asSequence()
+                .flatMap { it.inetAddresses.asSequence() }
+                .filter { !it.isLoopbackAddress && it is java.net.Inet4Address }
+                .let { all -> all.filter { it.isSiteLocalAddress } + all.filter { !it.isSiteLocalAddress } }
+                .map { it.hostAddress!! }
+                .toList()
+        }.getOrDefault(emptyList())
+
+        /** 给界面显示/复制用:首选地址加端口。 */
+        fun addressSummary(port: Int): String = localAddresses().firstOrNull()?.let { "$it:$port" } ?: "127.0.0.1:$port"
+
+        private fun localAddress(): String? = localAddresses().firstOrNull()
 
         /** 给设置界面的一行摘要。 */
         fun summary(): String? {

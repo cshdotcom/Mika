@@ -169,7 +169,9 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
     @Synchronized
     fun start() {
-        if (started || Build.VERSION.SDK_INT < MIN_SDK) return
+        // 不再按系统版本关这条管线:安卓 12 以下没有无线调试,但 Shizuku(有线调试激活)、
+        // 电脑 USB 启动命令和 root 通道照样能把助手拉起来——引擎自己按通道挑能走的路
+        if (started) return
         started = true
         usbScript.start()
         root.refresh()

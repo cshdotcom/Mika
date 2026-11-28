@@ -20,9 +20,9 @@ android {
         // 增强版同样支持安卓九(API 28):minSdk 29→28,安卓九的下载/沙箱/弹窗等回退已并入
         minSdk = 28
         targetSdk = 35
-        // e1 = enhanced edition(增强版):自 v0.1.51 而来;安卓 12 以下手机操作改走主屏通道(录屏+无障碍)
-        versionCode = 5305
-        versionName = "0.1.55-e3"
+        // e3 = enhanced edition(增强版):自 v0.1.51 而来;多通道操控(助手/主屏)+ 全版本激活
+        versionCode = 5306
+        versionName = "0.1.56-e3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false

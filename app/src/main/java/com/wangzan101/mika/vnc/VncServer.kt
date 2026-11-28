@@ -28,13 +28,23 @@ import javax.crypto.spec.SecretKeySpec
  * - 编码:像素一律 32bpp 0RGB888,字节序写成 R,G,B,0xFF(客户端按位移自解);矩形用 Raw(0) 或 Zlib(6),
  *   Zlib 每个矩形独立成流,逐块压缩;旋转/改尺寸用 DesktopSize 伪矩形(0x100)通知客户端改画布,不认识的客户端断线重连。
  * - 增量刷新:32 像素瓦片与上一帧比,脏瓦片拼成横条发送;脏得太多就整幅发一条,省海量小矩形的开销。
+ *
+ * 「真实监听」的保证:accept 偶发失败(端口被扫、系统抖动)不退出循环,缓一口气接着接;每次 [start] 之后
+ * 自己连一回 127.0.0.1:port 把握手横幅读回来,证明确实能接受新连接,结果经 [Listener.onListenVerified] 告知服务层。
  */
 class VncServer(
     private val context: Context,
     private val capture: VncCapture,
     private val input: VncInput,
     private val config: () -> VncConfig,
+    private val listener: Listener? = null,
 ) {
+    /** 服务层关心的两件事:端口真实可连核实过了;客户端数变了(悬浮窗据此在录屏画面里避让)。 */
+    interface Listener {
+        fun onListenVerified(port: Int, verified: Boolean) {}
+        fun onClients(count: Int) {}
+    }
+
     private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
     private val sessions = CopyOnWriteArrayList<Session>()
@@ -64,7 +74,32 @@ class VncServer(
             serverSocket = null
             listenPort = -1
             false
-        }
+        }.also { started -> if (started) verifyListening(port) }
+    }
+
+    /**
+     * 核实端口真的在听:自己连一回 127.0.0.1:[port]、把 RFB 版本横幅读回来,才算「接受新连接」整条链路都通。
+     * 读回横幅后立刻断开;服务端那头是一次握手了一半的会话,读完 eof 自己收掉,对客户端计数无感。
+     */
+    private fun verifyListening(port: Int) {
+        Thread({
+            val ok = runCatching {
+                java.net.Socket().use { probe ->
+                    probe.soTimeout = VERIFY_TIMEOUT_MS
+                    probe.connect(InetSocketAddress("127.0.0.1", port), VERIFY_TIMEOUT_MS)
+                    val banner = ByteArray(PROTOCOL_VERSION.size)
+                    java.io.DataInputStream(probe.getInputStream()).readFully(banner)
+                    banner.decodeToString().startsWith("RFB ")
+                }
+            }.getOrElse {
+                Log.w(TAG, "listen self-check on $port failed: ${it.javaClass.simpleName}")
+                false
+            }
+            if (serverSocket?.isClosed == false) {
+                Log.i(TAG, "listen self-check on $port: ${if (ok) "verified" else "failed"}")
+                listener?.onListenVerified(port, ok)
+            }
+        }, "vnc-verify").apply { isDaemon = true }.start()
     }
 
     /** 停掉服务器:不再接受连接、所有客户端断开。 */
@@ -78,6 +113,7 @@ class VncServer(
         sessions.forEach { it.close() }
         sessions.clear()
         thread?.let { runCatching { it.interrupt() } }
+        listener?.onClients(0)
     }
 
     fun port(): Int = listenPort
@@ -85,22 +121,37 @@ class VncServer(
     fun clientCount(): Int = sessions.count { it.isAlive }
 
     private fun acceptLoop(socket: ServerSocket) {
+        var backoffMs = ACCEPT_RETRY_MS
         while (!socket.isClosed) {
             val client = try {
                 socket.accept()
             } catch (t: Throwable) {
-                if (socket.isClosed) return
-                Log.w(TAG, "accept failed: ${t.javaClass.simpleName}")
-                return
+                // 偶发失败(端口被扫一下、系统抖一下)不当成退出:缓一口气接着接,
+                // 否则服务挂着「监听中」却谁也连不上——正是「启动后连不上」的根子
+                if (socket.isClosed || serverSocket == null) return
+                Log.w(TAG, "accept failed: ${t.javaClass.simpleName}; retrying in ${backoffMs}ms")
+                try {
+                    Thread.sleep(backoffMs)
+                } catch (interrupted: InterruptedException) {
+                    return
+                }
+                backoffMs = (backoffMs * 2).coerceAtMost(ACCEPT_RETRY_MAX_MS)
+                continue
             }
             if (serverSocket == null) {
                 runCatching { client.close() }
                 return
             }
+            backoffMs = ACCEPT_RETRY_MS
             val session = Session(client)
             sessions.add(session)
             session.start()
+            notifyClients()
         }
+    }
+
+    private fun notifyClients() {
+        listener?.onClients(sessions.count { it.isAlive })
     }
 
     /** 一个远程客户端:握手完成后进入消息循环,画面按请求推送;线程结束前把自己从列表里摘掉。 */
@@ -136,6 +187,7 @@ class VncServer(
             } finally {
                 close()
                 sessions.remove(this)
+                notifyClients()
             }
         }
 
@@ -435,6 +487,11 @@ class VncServer(
 
     private companion object {
         const val TAG = "MikaVnc"
+        /** 自检连一回的连接/读横幅超时。 */
+        const val VERIFY_TIMEOUT_MS = 2500
+        /** accept 偶发失败后的重试间隔,指数退避到上限。 */
+        const val ACCEPT_RETRY_MS = 100L
+        const val ACCEPT_RETRY_MAX_MS = 2000L
         val PROTOCOL_VERSION = "RFB 003.008\n".toByteArray(Charsets.ISO_8859_1)
         const val SECURITY_NONE = 1
         const val SECURITY_VNC_AUTH = 2

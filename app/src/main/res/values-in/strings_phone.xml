@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">Mode kontrol</string>
+    <string name="phone_channel_auto">Otomatis</string>
+    <string name="phone_channel_helper">Pembantu</string>
+    <string name="phone_channel_mainscreen">Layar utama</string>
+    <string name="phone_channel_mode_sub">Otomatis: pembantu lebih dulu (debug nirkabel, Shizuku, atau perintah USB); di Android di bawah 12 tanpa pembantu otomatis jatuh ke kanal layar utama (perekaman layar + aksesibilitas). Pembantu atau Layar utama memaksa kanal itu di semua versi.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">Siapkan kontrol ponsel</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">Aktifkan Proses debug nirkabel</string>
     <string name="phone_step_wireless_body">Di “Opsi developer”, cari “Proses debug nirkabel” dan aktifkan. Saat diminta, pilih “Izinkan” dan centang “Selalu izinkan di jaringan ini” agar tidak ditanya lagi. Anda harus terhubung ke Wi-Fi (akses internet tidak diperlukan).</string>
     <string name="phone_step_wireless_brief">Cukup terhubung ke Wi-Fi; tanpa internet pun bisa</string>
+    <string name="phone_step_activate">Aktifkan pembantu (Shizuku atau USB)</string>
+    <string name="phone_step_activate_body">Di Android di bawah 12 tidak ada debug nirkabel yang bisa dipakai Mika. Pilih salah satu dari dua jalan: pasang aplikasi Shizuku, aktifkan sekali dari komputer lewat debug USB, lalu beri Mika izin di dalam Shizuku — pembantu mulai sendiri dan kembali setelah reboot selama Shizuku berjalan. Atau, saat komputer tersambung, jalankan satu baris perintah di bawah dan pembantu langsung mulai.</string>
+    <string name="phone_step_activate_brief">Sekali saja: komputer dan kabel USB</string>
     <string name="phone_step_pair">Pasangkan dengan kode</string>
     <string name="phone_step_pair_body">Buka “Proses debug nirkabel”, lalu ketuk “Pasangkan perangkat dengan kode pemasangan”. Kode 6 digit akan muncul di layar.</string>
     <string name="phone_step_pair_action">Buka Proses debug nirkabel</string>

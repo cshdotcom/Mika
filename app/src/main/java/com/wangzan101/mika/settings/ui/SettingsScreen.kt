@@ -317,6 +317,8 @@ fun SettingsScreen(
         SettingsPage.PhoneOps -> PhoneOpsScreen(
             status, androidRelease, onProblem,
             onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) }, onBack = toHome,
+            selectedChannel = remember { FeatureFlags.get(context).phoneChannel() },
+            onSelectChannel = { FeatureFlags.get(context).setPhoneChannel(it) },
             onSelectTransport = { shellManager.engine.selectTransport(it) },
             onGrantShizuku = {
                 if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {
@@ -374,7 +376,7 @@ fun SettingsScreen(
         SettingsPage.SelfCheck -> SelfCheckScreen(status, onBack = back)
         SettingsPage.ComputerAccess -> McpScreen(mcp, onBack = toAdvanced)
         SettingsPage.McpServers -> mcpServers?.let { McpServersScreen(it, onBack = toAdvanced) }
-        SettingsPage.Root -> RootScreen(helperRow = status.sdkInt >= Prerequisites.MIN_SDK, onBack = toAdvanced)
+        SettingsPage.Root -> RootScreen(helperRow = true, onBack = toAdvanced)
         SettingsPage.Developer -> DeveloperOptionsScreen(
             speed, onSpeed = { flags.setSpeed(it); speed = it }, onBack = toAdvanced,
             deviceFiles = deviceFiles, onDeviceFiles = { flags.setDeviceFiles(it); deviceFiles = it },
@@ -763,12 +765,13 @@ fun AdvancedSettingsContent(
     }
 }
 
-/** 「手机操作」一行尾部的状态胶囊:无障碍和内置助手都就绪才是「可用」。 */
+/** 「手机操作」一行尾部的状态胶囊:无障碍就绪、且(助手在跑,或安卓 12 以下主屏通道的录屏已授)才是「可用」。 */
 @Composable
 private fun PhoneOpsPill(status: SystemStatus) {
+    val channelReady = status.builtinShell == BuiltinShellStatus.Running ||
+        (status.sdkInt < Prerequisites.MIN_SDK && status.screenRecording)
     when {
-        status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(stringResource(R.string.pill_unsupported), PillTone.Neutral)
-        status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On -> StatusPill(stringResource(R.string.pill_available), PillTone.Ok)
+        channelReady && status.accessibility == AccessibilityState.On -> StatusPill(stringResource(R.string.pill_available), PillTone.Ok)
         else -> StatusPill(stringResource(R.string.pill_needs_attention), PillTone.Warn)
     }
 }

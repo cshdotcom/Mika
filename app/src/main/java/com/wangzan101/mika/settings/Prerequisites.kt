@@ -55,6 +55,8 @@ data class SystemStatus(
     val wirelessPaired: Boolean? = null,
     /** 此刻是否优先经 Shizuku 启动助手。 */
     val shizukuStart: Boolean = false,
+    /** 主屏通道的录屏授权(MediaProjection)已给:安卓 12 以下手机操作的兜底通道(见 MainScreenShell)。 */
+    val screenRecording: Boolean = false,
 )
 
 fun SystemStatus.notificationOverview() = NotificationOverview.of(
@@ -97,12 +99,17 @@ object Prerequisites {
 
     fun check(status: SystemStatus, hasMainModel: Boolean): Check = Check(
         buildList {
-            if (status.sdkInt < MIN_SDK) add(Problem.SystemTooOld)
-            // 安卓 12 以下手机功能不可用,已由 SystemTooOld 说明
-            if (status.sdkInt >= MIN_SDK && status.builtinShell != BuiltinShellStatus.Running) {
+            // 安卓 12 以下不再一票「系统过旧」:助手(Shizuku/电脑 USB 命令/root 起)是完整管线,
+            // 主屏通道(录屏+无障碍)是兜底——两条都还没着落时才提示去把其中一条弄好
+            if (status.sdkInt < MIN_SDK) {
+                if (status.builtinShell != BuiltinShellStatus.Running && !status.screenRecording) {
+                    add(Problem.PhoneHelper(status.builtinShell))
+                }
+            } else if (status.builtinShell != BuiltinShellStatus.Running) {
                 add(Problem.PhoneHelper(status.builtinShell))
             }
-            if (status.sdkInt >= MIN_SDK && status.accessibility != AccessibilityState.On) {
+            // 两条通道都靠无障碍读屏与手势
+            if (status.accessibility != AccessibilityState.On) {
                 add(Problem.Accessibility(status.accessibility, status.userLocked, status.restrictedSettings))
             }
             if (!hasMainModel) add(Problem.NoModel)

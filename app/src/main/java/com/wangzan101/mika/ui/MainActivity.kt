@@ -661,7 +661,8 @@ private fun MikaRoot(
     fun onboardingInputs() = Onboarding.Inputs(
         hasMainModel = store.roles.value.hasMain,
         modelSetupDone = onboardingState.modelSetupDone(),
-        phoneNeeded = status.builtinShell != BuiltinShellStatus.Running && status.sdkInt >= Prerequisites.MIN_SDK,
+        // 手机操作各版本都引导:12+ 配助手(无线调试),12 以下引导里走 Shizuku/有线调试激活
+        phoneNeeded = status.builtinShell != BuiltinShellStatus.Running && !status.screenRecording,
         phoneGuideSeen = phoneSetup.guideSeen(),
     )
     fun goOnboarding(step: OnboardingStep?) {

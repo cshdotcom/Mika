@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">A testar…</string>
     <string name="about_mirrors_test_ok">Funciona para verificar atualizações.</string>
     <string name="about_mirrors_test_fail">Este espelho não serve para verificar atualizações. O download ainda pode funcionar.</string>
+    <string name="about_upstream">Repositório do autor original</string>
+    <string name="about_upstream_sub">Desenvolvimento secundário baseado no Mika de %1$s</string>
+    <string name="about_author_fork">Desenvolvimento secundário por cshdotcom, baseado no Mika de Wang Zan · © 2026</string>
 </resources>

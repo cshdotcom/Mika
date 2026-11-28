@@ -5,6 +5,7 @@ import android.view.Gravity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
+import com.wangzan101.mika.cap.phone.a11y.OverlaySuppression
 import com.wangzan101.mika.cap.phone.a11y.OverlayWindow
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.capsule.CapsuleController.Snapshot
@@ -159,7 +160,9 @@ internal fun CapsuleController.resetCard() {
 
 /** 两个窗口交替时显式显隐;空内容只负责排版,不承担把系统窗口旧帧撤下屏幕的职责。 */
 internal fun CapsuleController.syncWindowVisibility() {
-    val visible = capsuleWindowVisibility(expanded, cardOut, closing)
+    // 录屏画面正看着主屏(VNC 客户端连着、主屏镜像通道跑着任务):三个窗口整块退场,不进画面
+    val visible = if (OverlaySuppression.active()) CapsuleWindowVisibility(capsule = false, card = false)
+    else capsuleWindowVisibility(expanded, cardOut, closing)
     window?.setVisible(visible.capsule)
     cardWindow?.setVisible(visible.card)
 }
@@ -171,11 +174,32 @@ internal fun CapsuleController.syncWindowVisibility() {
  */
 internal fun CapsuleController.syncPanelWindow() {
     val w = panelWindow ?: return
+    if (OverlaySuppression.active()) {
+        w.setVisible(false)
+        w.setFullScreen(false)
+        return
+    }
     if (talk.active) {
         w.setFullScreen(true)
         w.setVisible(true)
     } else {
         w.setVisible(false)
         w.setFullScreen(false)
+    }
+}
+
+/**
+ * 录屏避让的开关:[OverlaySuppression] 里的画面(AI 主屏镜像任务、VNC 客户端)开始时三个窗口整块退场,
+ * 结束后按此刻的状态(展开了没有、面板还在不在说)恢复。窗口没开时只是记不下——避让期间开的窗口
+ * 由 [syncWindowVisibility]/[syncPanelWindow] 自己看 [OverlaySuppression.active]。
+ */
+internal fun CapsuleController.applySuppression(suppressed: Boolean) {
+    if (suppressed) {
+        window?.setVisible(false)
+        cardWindow?.setVisible(false)
+        panelWindow?.setVisible(false)
+    } else {
+        syncWindowVisibility()
+        syncPanelWindow()
     }
 }

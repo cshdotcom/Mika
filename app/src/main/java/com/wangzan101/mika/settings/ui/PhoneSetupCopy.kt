@@ -28,10 +28,11 @@ object PhoneSetupCopy {
     val UNAVAILABLE: String get() = tr(R.string.phone_unavailable)
     val UNAVAILABLE_REASON: String get() = tr(R.string.phone_unavailable_reason)
 
-    /** [brief] 是清单里没轮到、或已做完时那一行的短说明;轮到时显示完整的 [body]。 */
+    /** [brief] 是清单里没轮到、或已做完时那一行的短说明;轮到时显示完整的 [body]。
+     *  [wirelessCapable] 为假(安卓 12 以下)时,无线调试一步换义成「激活助手」:Shizuku(有线调试激活)或电脑 USB 命令。 */
     data class StepCopy(val title: String, val body: String, val action: String?, val done: String, val brief: String)
 
-    fun step(s: SetupStep): StepCopy = when (s) {
+    fun step(s: SetupStep, wirelessCapable: Boolean = true): StepCopy = when (s) {
         SetupStep.DeveloperOptions -> StepCopy(
             tr(R.string.phone_step_dev),
             tr(R.string.phone_step_dev_body),
@@ -47,10 +48,14 @@ object PhoneSetupCopy {
             tr(R.string.phone_step_a11y_body),
             tr(R.string.phone_step_a11y_action), tr(R.string.phone_done_on), tr(R.string.phone_step_a11y_brief),
         )
-        SetupStep.WirelessDebugging -> StepCopy(
+        SetupStep.WirelessDebugging -> if (wirelessCapable) StepCopy(
             tr(R.string.phone_step_wireless),
             tr(R.string.phone_step_wireless_body),
             tr(R.string.phone_open_dev_options), tr(R.string.phone_done_on), tr(R.string.phone_step_wireless_brief),
+        ) else StepCopy(
+            tr(R.string.phone_step_activate),
+            tr(R.string.phone_step_activate_body),
+            tr(R.string.phone_open_dev_options), tr(R.string.phone_done_on), tr(R.string.phone_step_activate_brief),
         )
         SetupStep.PairingCode -> StepCopy(
             tr(R.string.phone_step_pair),

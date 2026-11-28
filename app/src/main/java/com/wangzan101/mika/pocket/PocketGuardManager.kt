@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import com.wangzan101.mika.R
+import com.wangzan101.mika.cap.phone.a11y.OverlaySuppression
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.i18n.tr
 
@@ -128,6 +129,13 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
 
     private fun evaluate() {
         if (!monitoring) return
+        // 录屏画面正看着主屏(VNC 客户端连着、AI 主屏镜像通道跑着任务):整屏黑盖先撤下,
+        // 不进画面、不挡 AI 要看的界面;避让结束后按新的覆盖重新计时
+        if (OverlaySuppression.active()) {
+            removeGuard()
+            detector.failed()
+            return
+        }
         val service = ScreenAccessibility.instance.value
         if (guard != null && owner !== service) { removeGuard(); detector.failed() }
         val ready = !distance.isNaN() && !lux.isNaN() && proximity != null

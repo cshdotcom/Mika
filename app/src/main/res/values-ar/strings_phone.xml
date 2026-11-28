@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">وضع التحكم</string>
+    <string name="phone_channel_auto">تلقائي</string>
+    <string name="phone_channel_helper">المساعد</string>
+    <string name="phone_channel_mainscreen">الشاشة الرئيسية</string>
+    <string name="phone_channel_mode_sub">التلقائي: المساعد أولًا (تصحيح لاسلكي، Shizuku أو أمر USB)؛ في أندرويد الأقدم من 12 إن لم يبدأ المساعد يرجع تلقائيًا إلى قناة الشاشة الرئيسية (تسجيل الشاشة + إمكانية الوصول). «المساعد» أو «الشاشة الرئيسية» يفرضان تلك القناة على أي إصدار.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">إعداد التحكم بالهاتف</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">تفعيل Wireless debugging</string>
     <string name="phone_step_wireless_body">في «Developer options»، ابحث عن «Wireless debugging» وفعّله. عند السؤال، اختر «Allow» وحدد «Always allow on this network» كيلا يُطلب منك ذلك مجددًا. يجب أن تكون متصلًا بشبكة Wi-Fi (لا يلزم اتصال بالإنترنت).</string>
     <string name="phone_step_wireless_brief">اتصل بشبكة Wi-Fi فحسب؛ لا حاجة إلى الإنترنت</string>
+    <string name="phone_step_activate">تنشيط المساعد (Shizuku أو USB)</string>
+    <string name="phone_step_activate_body">في أندرويد الأقدم من 12 لا توجد ميزة تصحيح لاسلكي يمكن لـMika استخدامها. اختر أحد طريقين: ثبّت تطبيق Shizuku ونشّطه مرة واحدة من حاسوب عبر تصحيح USB، ثم امنح Mika الإذن داخل Shizuku — يبدأ المساعد تلقائيًا ويعود بعد إعادة التشغيل ما دام Shizuku يعمل. أو، أثناء توصيل الحاسوب، شغّل أمر السطر الواحد أدناه فيبدأ المساعد فورًا.</string>
+    <string name="phone_step_activate_brief">مرة واحدة فقط: حاسوب وكابل USB</string>
     <string name="phone_step_pair">الاقتران باستخدام رمز</string>
     <string name="phone_step_pair_body">افتح «Wireless debugging»، ثم انقر على «Pair device with pairing code». سيظهر رمز من 6 أرقام على الشاشة.</string>
     <string name="phone_step_pair_action">فتح Wireless debugging</string>

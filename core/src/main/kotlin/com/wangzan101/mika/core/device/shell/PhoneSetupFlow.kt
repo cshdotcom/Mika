@@ -49,6 +49,9 @@ enum class PairingNotifyIssue {
  * 助手停了就停在连接一步说它停了、给命令,不退回无线调试一步。
  * [developerSettingsMissing] 是系统里打不开「开发者选项」页(跳过去的 Intent 没有页面接):和 [wirelessMissing] 一起成立时,
  * 用户既开不了 USB 调试也开不了无线调试,见 [PhoneSetupFlow.unavailable]。
+ * [wirelessCapable] 是这台系统能不能走无线调试配对(安卓 12+):不能时,无线调试那一步换义成
+ * 「激活助手」——装好并激活 Shizuku(有线调试),或从电脑跑一条 USB 命令直接起助手;配对那一步不再出现。
+ * [shizukuReady] 是 Shizuku 已装、在跑并已授权:激活那一步据此自动打勾,引擎随即经 Shizuku 把助手拉起来。
  */
 data class SetupInputs(
     val developerOptions: Boolean,
@@ -69,6 +72,8 @@ data class SetupInputs(
     val usbAsked: Boolean = false,
     val restart: HelperRestart = HelperRestart.None,
     val developerSettingsMissing: Boolean = false,
+    val wirelessCapable: Boolean = true,
+    val shizukuReady: Boolean = false,
 )
 
 /** 配对或连接没成功时最可能的原因:[step] 这一步读到是关着的;[unreadable] 为真是这台手机根本读不到。 */
@@ -156,10 +161,13 @@ object PhoneSetupFlow {
     /**
      * 要不要给「改用电脑启动」:系统没有无线调试、用户说找不到,都只在走到无线调试这一步以后给(电脑启动也要先做完前两步);
      * 配对、连接失败在上面几类里,或者用户说开了、助手却读到关着;在 [stallPoint] 停了 [STALL_MS] 以上。别的时候不给。
+     * 安卓 12 以下([wirelessCapable] 为假)没有无线配对这条路:到了激活那一步就给卡片——
+     * Shizuku 要电脑激活或本来就熟,直接跑 USB 命令更省事,也是激活界面本身的一部分。
      */
     private fun usbFallback(v: SetupView, i: SetupInputs): Boolean {
         if (v.phase == SetupPhase.Success) return false
         val reachedWireless = v.phase == SetupPhase.Working || (v.current != null && v.current >= SetupStep.WirelessDebugging)
+        if (!i.wirelessCapable) return reachedWireless
         return (reachedWireless && (i.wirelessMissing || i.usbAsked)) ||
             v.failure?.reason in USB_FAILURES ||
             (v.phase == SetupPhase.Failed && v.suspect?.step == SetupStep.WirelessDebugging) ||
@@ -193,6 +201,18 @@ object PhoneSetupFlow {
                 SetupPhase.Failed, marks(SetupStep.Connect.ordinal, i, current = SetupStep.Connect, mark = StepMark.Failed), SetupStep.Connect,
                 failure = status,
             )
+        }
+        // 安卓 12 以下:没有无线配对,助手靠 Shizuku/电脑 USB 命令起。「激活助手」就是无线调试那一步换的义,
+        // 失败也回到这一步说原因;配对那一步不出现。Shizuku 就绪时那一步自动打勾,引擎随即起助手、转到连接。
+        if (!i.wirelessCapable) {
+            return if (status is BuiltinShellStatus.Failed) {
+                SetupView(
+                    SetupPhase.Failed, marks(SetupStep.WirelessDebugging.ordinal, i, current = SetupStep.WirelessDebugging, mark = StepMark.Failed),
+                    SetupStep.WirelessDebugging, failure = status,
+                )
+            } else {
+                guide(SetupStep.WirelessDebugging, i)
+            }
         }
         // 读不到开关时以助手的说法为准;用户确认过就不拦
         val wirelessConfirmed = SetupStep.WirelessDebugging in i.confirmed
@@ -231,12 +251,13 @@ object PhoneSetupFlow {
     private fun blocks(step: SetupStep, i: SetupInputs): Boolean =
         detected(step, i) == false && step !in i.confirmed && !(step == SetupStep.Accessibility && i.accessibilitySkipped)
 
-    /** 从系统设置读到的这一步做没做好;读不到、或这一步不是开关时为 null。 */
+    /** 从系统设置读到的这一步做没做好;读不到、或这一步不是开关时为 null。安卓 12 以下(不能无线配对)的
+     *  无线调试一步换义成「激活助手」:做好了 = Shizuku 已装、在跑并已授权。 */
     fun detected(step: SetupStep, i: SetupInputs): Boolean? = when (step) {
         SetupStep.DeveloperOptions -> i.developerOptions
         SetupStep.UsbDebugging -> i.usbDebugging
         SetupStep.Accessibility -> i.accessibility
-        SetupStep.WirelessDebugging -> i.wirelessDebugging
+        SetupStep.WirelessDebugging -> if (i.wirelessCapable) i.wirelessDebugging else i.shizukuReady
         SetupStep.PairingCode, SetupStep.Connect -> null
     }
 
@@ -263,7 +284,7 @@ object PhoneSetupFlow {
         else -> null
     }
 
-    /** 只用 USB 启动命令起过助手时没走的两步。 */
+    /** 只用 USB 启动命令起过助手时没走的两步;安卓 12 以下没有配对一步,一直记作跳过。 */
     private val WIRELESS_STEPS = setOf(SetupStep.WirelessDebugging, SetupStep.PairingCode)
 
     /** 前 [done] 步做完(跳过的无障碍、USB 启动时没走的无线调试和配对记成跳过),[current] 这一步打 [mark],其余待做。 */
@@ -272,6 +293,7 @@ object PhoneSetupFlow {
             when {
                 s.ordinal < done && s == SetupStep.Accessibility && !i.accessibility && s !in i.confirmed -> StepMark.Skipped
                 s.ordinal < done && s in WIRELESS_STEPS && i.restart == HelperRestart.UsbCommand -> StepMark.Skipped
+                s.ordinal < done && s == SetupStep.PairingCode && !i.wirelessCapable -> StepMark.Skipped
                 s.ordinal < done -> StepMark.Done
                 s == current -> mark
                 else -> StepMark.Todo

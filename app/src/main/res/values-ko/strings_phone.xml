@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">조작 모드</string>
+    <string name="phone_channel_auto">자동</string>
+    <string name="phone_channel_helper">도우미</string>
+    <string name="phone_channel_mainscreen">메인 화면</string>
+    <string name="phone_channel_mode_sub">자동: 도우미 우선(무선 디버깅, Shizuku, PC의 USB 시작 명령). Android 12 미만에서 도우미를 시작할 수 없으면 메인 화면 채널(화면 녹화+접근성)로 자동 전환됩니다. 도우미/메인 화면은 수동 지정이며 모든 버전에서 동작합니다.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">휴대전화 제어 설정</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">무선 디버깅 켜기</string>
     <string name="phone_step_wireless_body">“개발자 옵션”에서 “무선 디버깅”을 찾아 켜세요. 물어보면 “허용”을 선택하고 “이 네트워크에서 항상 허용”에 체크하면 다시 묻지 않아요. Wi-Fi에 연결되어 있어야 해요(인터넷 연결은 필요 없어요).</string>
     <string name="phone_step_wireless_brief">Wi-Fi에만 연결되어 있으면 돼요. 인터넷은 필요 없어요</string>
+    <string name="phone_step_activate">도우미 활성화(Shizuku 또는 USB 명령)</string>
+    <string name="phone_step_activate_body">Android 12 미만에는 Mika가 쓸 수 있는 무선 디버깅이 없습니다. 둘 중 하나를 고르세요. Shizuku 앱을 설치하고 PC에서 USB 디버깅으로 한 번 활성화한 뒤 Shizuku 안에서 Mika에 권한을 주면, 도우미가 저절로 시작되고 Shizuku가 실행 중이면 재시작 후에도 자동으로 돌아옵니다. 또는 PC를 연결하고 아래 한 줄 명령을 실행하면 도우미가 바로 시작됩니다.</string>
+    <string name="phone_step_activate_brief">최초 1회: PC와 USB 케이블</string>
     <string name="phone_step_pair">코드로 페어링</string>
     <string name="phone_step_pair_body">“무선 디버깅”을 열고 “페어링 코드로 기기 페어링”을 누르세요. 화면에 6자리 코드가 나타나요.</string>
     <string name="phone_step_pair_action">무선 디버깅 열기</string>

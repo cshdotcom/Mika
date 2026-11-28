@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">Menguji…</string>
     <string name="about_mirrors_test_ok">Berfungsi untuk pemeriksaan pembaruan.</string>
     <string name="about_mirrors_test_fail">Mirror ini tidak bisa dipakai untuk pemeriksaan pembaruan. Unduhan mungkin masih berfungsi.</string>
+    <string name="about_upstream">Repositori penulis asli</string>
+    <string name="about_upstream_sub">Pengembangan sekunder berbasis Mika dari %1$s</string>
+    <string name="about_author_fork">Pengembangan sekunder oleh cshdotcom, berbasis Mika dari Wang Zan · © 2026</string>
 </resources>

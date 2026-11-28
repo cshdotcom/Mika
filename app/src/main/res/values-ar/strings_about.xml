@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">جارٍ الاختبار…</string>
     <string name="about_mirrors_test_ok">تعمل للتحقق من التحديثات.</string>
     <string name="about_mirrors_test_fail">لا يمكن استخدام هذه المرآة للتحقق من التحديثات. قد يعمل التنزيل.</string>
+    <string name="about_upstream">مستودع المؤلف الأصلي</string>
+    <string name="about_upstream_sub">تطوير ثانوي مبني على Mika من %1$s</string>
+    <string name="about_author_fork">تطوير ثانوي بواسطة cshdotcom، مبني على Mika من Wang Zan · © 2026</string>
 </resources>

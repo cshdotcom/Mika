@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">Test ediliyor…</string>
     <string name="about_mirrors_test_ok">Güncelleme denetimleri için çalışıyor.</string>
     <string name="about_mirrors_test_fail">Güncelleme denetimleri bu yansıyı kullanamıyor. İndirmeler yine de çalışabilir.</string>
+    <string name="about_upstream">Orijinal yazarın deposu</string>
+    <string name="about_upstream_sub">%1$s tarafından geliştirilen Mika üzerine ikincil geliştirme</string>
+    <string name="about_author_fork">cshdotcom tarafından ikincil geliştirme · Wang Zan’ın Mika’sına dayalı · © 2026</string>
 </resources>

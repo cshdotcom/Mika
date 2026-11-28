@@ -14,6 +14,7 @@ import android.os.UserManager
 import android.provider.Settings
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import com.wangzan101.mika.cap.phone.mainscreen.MainScreenProjection
 import com.wangzan101.mika.core.device.shell.BuiltinShellControl
 import com.wangzan101.mika.core.device.shell.ShizukuPlatformState
 import com.wangzan101.mika.cap.phone.setup.DeveloperSettings
@@ -61,6 +62,8 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         val manager = PhoneServices.of(app).shellManager
         manager.shizuku.state.onEach { _status.value = read() }.launchIn(s)
         manager.transport.onEach { _status.value = read() }.launchIn(s)
+        // 主屏通道的录屏授权(后台能力/VNC 里同意):变了状态汇总跟着变
+        MainScreenProjection.activeChanges.onEach { _status.value = read() }.launchIn(s)
         refresh()
     }
 
@@ -103,6 +106,7 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
             shizuku = shizukuState,
             wirelessPaired = shell.paired,
             shizukuStart = shell.shizukuStart,
+            screenRecording = MainScreenProjection.active(),
         )
     }
 

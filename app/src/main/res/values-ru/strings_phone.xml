@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">Режим управления</string>
+    <string name="phone_channel_auto">Авто</string>
+    <string name="phone_channel_helper">Помощник</string>
+    <string name="phone_channel_mainscreen">Главный экран</string>
+    <string name="phone_channel_mode_sub">Авто: сначала помощник (беспроводная отладка, Shizuku или USB-команда с компьютера); на Android ниже 12, если помощник не запущен, — откат на канал главного экрана (запись экрана + специальные возможности). «Помощник» или «Главный экран» принудительно выбирают канал на любой версии.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">Настройка управления телефоном</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">Включите отладку по Wi-Fi</string>
     <string name="phone_step_wireless_body">В разделе «Для разработчиков» найдите «Отладка по Wi-Fi» и включите её. На запрос выберите «Разрешить» и отметьте «Всегда разрешать в этой сети», чтобы вопрос больше не повторялся. Телефон должен быть подключён к Wi-Fi (доступ в интернет не нужен).</string>
     <string name="phone_step_wireless_brief">Достаточно подключиться к Wi-Fi; интернет не нужен</string>
+    <string name="phone_step_activate">Активировать помощника (Shizuku или USB)</string>
+    <string name="phone_step_activate_body">На Android ниже 12 нет беспроводной отладки, доступной Mika. Выберите одно из двух: установите приложение Shizuku, активируйте его один раз с компьютера по USB-отладке и разрешите Mika внутри Shizuku — помощник запустится сам и вернётся после перезагрузки, пока работает Shizuku. Или, подключив компьютер, просто выполните одну команду ниже — помощник сразу запустится.</string>
+    <string name="phone_step_activate_brief">Однократно: компьютер и USB-кабель</string>
     <string name="phone_step_pair">Выполните сопряжение по коду</string>
     <string name="phone_step_pair_body">Откройте «Отладка по Wi-Fi» и нажмите «Подключение устройства с помощью кода подключения». На экране появится 6-значный код.</string>
     <string name="phone_step_pair_action">Открыть «Отладка по Wi-Fi»</string>

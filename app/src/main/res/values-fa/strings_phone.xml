@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">حالت کنترل</string>
+    <string name="phone_channel_auto">خودکار</string>
+    <string name="phone_channel_helper">دستیار</string>
+    <string name="phone_channel_mainscreen">صفحهٔ اصلی</string>
+    <string name="phone_channel_mode_sub">خودکار: اول دستیار (اشکال‌زدایی بی‌سیم، Shizuku یا فرمان USB)؛ در اندروید پایین‌تر از ۱۲ اگر دستیار بالا نیاید خودکار به کانال صفحهٔ اصلی (ضبط صفحه + دسترس‌پذیری) برمی‌گردد. «دستیار» یا «صفحهٔ اصلی» در همه نسخه‌ها همان کانال را اجباری می‌کند.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">راه‌اندازی کنترل گوشی</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">فعال کردن اشکال‌زدایی بی‌سیم</string>
     <string name="phone_step_wireless_body">در «گزینه‌های توسعه‌دهنده»، «اشکال‌زدایی بی‌سیم» را پیدا و روشن کنید. هنگام درخواست، «اجازه» را انتخاب کنید و «همیشه در این شبکه مجاز باشد» را علامت بزنید تا دوباره از شما پرسیده نشود. باید به Wi-Fi متصل باشید؛ اتصال اینترنت لازم نیست.</string>
     <string name="phone_step_wireless_brief">فقط اتصال به Wi-Fi لازم است؛ اینترنت نیاز نیست</string>
+    <string name="phone_step_activate">فعال‌سازی دستیار (Shizuku یا USB)</string>
+    <string name="phone_step_activate_body">در اندروید پایین‌تر از ۱۲ اشکال‌زدایی بی‌سیمی که میکا بتواند استفاده کند وجود ندارد. یکی از دو راه را انتخاب کنید: اپ Shizuku را نصب کنید و یک بار از راه کامپیوتر با اشکال‌زدایی USB فعالش کنید، سپس در Shizuku به میکا اجازه دهید — دستیار خودش بالا می‌آید و تا وقتی Shizuku روشن باشد بعد از ری‌استارت هم برمی‌گردد. یا وقتی کامپیوتر وصل است، همین یک خط فرمان پایین را اجرا کنید تا دستیار بی‌درنگ بالا بیاید.</string>
+    <string name="phone_step_activate_brief">فقط یک‌بار: کامپیوتر و کابل USB</string>
     <string name="phone_step_pair">جفت‌سازی با کد</string>
     <string name="phone_step_pair_body">«اشکال‌زدایی بی‌سیم» را باز کنید و روی «جفت‌سازی دستگاه با کد جفت‌سازی» بزنید. یک کد ۶ رقمی روی صفحه ظاهر می‌شود.</string>
     <string name="phone_step_pair_action">باز کردن اشکال‌زدایی بی‌سیم</string>

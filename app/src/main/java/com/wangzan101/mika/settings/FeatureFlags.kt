@@ -23,6 +23,8 @@ import java.time.LocalTime
 
 /** 功能开关。提速开关存成 [SpeedFlags.describe] 的格式,评测跑器可用参数覆盖。 */
 class FeatureFlags(private val prefs: SharedPreferences) {
+    private val PHONE_CHANNEL = "phone_channel"
+
     fun scheduledQuietHours(): ScheduledQuietHours {
         val parts = prefs.getString(SCHEDULED_QUIET_HOURS, null)?.split(',')
         if (parts?.size != 3) return ScheduledQuietHours.DEFAULT
@@ -39,6 +41,16 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     fun setPersonalStart(on: Boolean) {
         prefs.edit().putBoolean(PERSONAL_START, on).apply()
+    }
+
+    /** 手机操控走哪条通道(见 [PhoneChannelMode]);默认自动:助手优先,12 以下拿不到助手退主屏。 */
+    fun phoneChannel(): PhoneChannelMode {
+        val saved = prefs.getString(PHONE_CHANNEL, null) ?: return PhoneChannelMode.Auto
+        return runCatching { PhoneChannelMode.valueOf(saved) }.getOrDefault(PhoneChannelMode.Auto)
+    }
+
+    fun setPhoneChannel(mode: PhoneChannelMode) {
+        prefs.edit().putString(PHONE_CHANNEL, mode.name).apply()
     }
 
     /** 还没做过的默认值升级(见 [SPEED_UPGRADES])各做一次;升级之后用户手动关掉就保持关闭。 */

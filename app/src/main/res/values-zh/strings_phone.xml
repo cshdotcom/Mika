@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">操控模式</string>
+    <string name="phone_channel_auto">自动</string>
+    <string name="phone_channel_helper">助手</string>
+    <string name="phone_channel_mainscreen">主屏</string>
+    <string name="phone_channel_mode_sub">自动：助手优先（无线调试、Shizuku 或电脑 USB 启动命令），安卓 12 以下拿不到助手时自动退回主屏通道（录屏+无障碍）。助手或主屏是手动指定单一通道，各版本都生效。</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">设置手机操作</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">打开无线调试</string>
     <string name="phone_step_wireless_body">在「开发者选项」里找到「无线调试」并打开。问你是否允许时选「允许」,勾上「始终允许使用此网络」以后就不用再点。需要连着 Wi-Fi(不用能上网,连上就行)。</string>
     <string name="phone_step_wireless_brief">连着 Wi-Fi 就行,不需要能上网</string>
+    <string name="phone_step_activate">激活手机助手（Shizuku 或 USB 命令）</string>
+    <string name="phone_step_activate_body">安卓 12 以下没有 Mika 能用的无线调试。两条路任选：装 Shizuku 应用，用电脑经 USB 调试激活一次，再在 Shizuku 里给 Mika 授权——助手会自己起来，Shizuku 在跑时重启后也会自动回来；或者电脑连着手机时，直接跑下面那一条命令，助手马上就起。</string>
+    <string name="phone_step_activate_brief">一次性：电脑加数据线</string>
     <string name="phone_step_pair">用配对码配对</string>
     <string name="phone_step_pair_body">点进「无线调试」,再点「使用配对码配对设备」,屏幕上会出现 6 位配对码。</string>
     <string name="phone_step_pair_action">去无线调试</string>

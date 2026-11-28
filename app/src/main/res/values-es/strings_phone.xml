@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">Modo de control</string>
+    <string name="phone_channel_auto">Automático</string>
+    <string name="phone_channel_helper">Asistente</string>
+    <string name="phone_channel_mainscreen">Pantalla principal</string>
+    <string name="phone_channel_mode_sub">Automático: primero el asistente (depuración inalámbrica, Shizuku o un comando USB) y, en Android inferior a 12, recurre al canal de pantalla principal (grabación de pantalla + accesibilidad) si no hay asistente. Asistente o Pantalla principal fuerzan ese canal en cualquier versión.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">Configurar el control del teléfono</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">Activa la Depuración inalámbrica</string>
     <string name="phone_step_wireless_body">En “Opciones de desarrollador”, busca “Depuración inalámbrica” y actívala. Cuando te lo pregunte, elige “Permitir” y marca “Permitir siempre en esta red” para que no vuelva a preguntar. Tienes que estar en una red Wi-Fi (no hace falta acceso a internet).</string>
     <string name="phone_step_wireless_brief">Solo estar en una red Wi-Fi; no hace falta internet</string>
+    <string name="phone_step_activate">Activar el asistente (Shizuku o USB)</string>
+    <string name="phone_step_activate_body">En Android inferior a 12 no hay depuración inalámbrica que Mika pueda usar. Elige una de dos: instala la app Shizuku, actívala una vez desde un ordenador por depuración USB y concede permiso a Mika dentro de Shizuku; el asistente arranca solo y vuelve tras reiniciar mientras Shizuku esté activo. O, con el ordenador conectado, ejecuta el comando de una línea de abajo y el asistente arranca al instante.</string>
+    <string name="phone_step_activate_brief">Solo una vez: ordenador y cable USB</string>
     <string name="phone_step_pair">Vincula con un código</string>
     <string name="phone_step_pair_body">Abre “Depuración inalámbrica” y toca “Vincular dispositivo con código de vinculación”. Aparecerá en pantalla un código de 6 dígitos.</string>
     <string name="phone_step_pair_action">Abrir Depuración inalámbrica</string>

@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">操控模式</string>
+    <string name="phone_channel_auto">自動</string>
+    <string name="phone_channel_helper">助理</string>
+    <string name="phone_channel_mainscreen">主螢幕</string>
+    <string name="phone_channel_mode_sub">自動：助理優先（無線偵錯、Shizuku 或電腦 USB 啟動指令），Android 12 以下拿不到助理時自動退回主螢幕通道（錄影+無障礙）。助理或主螢幕是手動指定單一通道，各版本都生效。</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">設定手機操作</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">開啟無線偵錯</string>
     <string name="phone_step_wireless_body">在「開發人員選項」裡找到「無線偵錯」並開啟。問你是否允許時選「允許」,勾上「始終允許使用此網路」以後就不用再點。需要連著 Wi-Fi(不用能上網,連上就行)。</string>
     <string name="phone_step_wireless_brief">連著 Wi-Fi 就行,不需要能上網</string>
+    <string name="phone_step_activate">啟用手機助理（Shizuku 或 USB 指令）</string>
+    <string name="phone_step_activate_body">Android 12 以下沒有 Mika 能用的無線偵錯。兩條路任選：裝 Shizuku 應用，用電腦經 USB 偵錯啟用一次，再在 Shizuku 裡給 Mika 授權——助理會自己起來，Shizuku 在跑時重開機後也會自動回來；或者電腦連著手機時，直接跑下面那一條指令，助理馬上就起。</string>
+    <string name="phone_step_activate_brief">一次性：電腦加傳輸線</string>
     <string name="phone_step_pair">用配對碼配對</string>
     <string name="phone_step_pair_body">點進「無線偵錯」,再點「使用配對碼配對裝置」,螢幕上會出現 6 位配對碼。</string>
     <string name="phone_step_pair_action">去無線偵錯</string>

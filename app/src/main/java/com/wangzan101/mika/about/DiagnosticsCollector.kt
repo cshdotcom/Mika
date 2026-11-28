@@ -53,6 +53,9 @@ fun SystemStatus.setupInputs(
     confirmed = confirmed, revisit = revisit,
     wirelessMissing = wirelessDebuggingMissing, stalledMs = stalledMs, usbAsked = usbAsked,
     restart = helperRestart, developerSettingsMissing = developerSettingsMissing,
+    // 无线配对只在安卓 12+;12 以下向导的「无线调试」一步换义成「激活助手」(Shizuku/电脑 USB 命令)
+    wirelessCapable = sdkInt >= com.wangzan101.mika.settings.Prerequisites.MIN_SDK,
+    shizukuReady = shizuku.ready,
 )
 
 /**

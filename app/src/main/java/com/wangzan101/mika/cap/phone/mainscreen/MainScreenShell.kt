@@ -18,6 +18,7 @@ import android.view.KeyEvent
 import android.view.Surface
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import com.wangzan101.mika.cap.phone.a11y.OverlaySuppression
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.shell.IMikaShell
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -71,29 +72,39 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
 
     // ---- 画面:录屏镜像主屏 ----
 
+    /** 镜像屏活着 = 主屏正被录屏看着:胶囊/卡片/口袋守护从画面里退场(不然挡住要看的界面,把任务逼进死循环)。 */
+    private fun mirrorShown() = OverlaySuppression.claim("mika-main-${System.identityHashCode(this)}")
+
+    /** 镜像屏没了,避让跟着退出;每个实例用自己那把键,几个任务各开各的镜像互不干扰。 */
+    private fun mirrorGone() = OverlaySuppression.release("mika-main-${System.identityHashCode(this)}")
+
     override fun createDisplay(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
         val projection = MainScreenProjection.projection() ?: return -1
         val display = mirrorDisplay(projection, surface, width, height, dpi) ?: return -1
         mirror?.release()
         mirror = display
+        mirrorShown()
         return display.display.displayId
     }
 
     override fun releaseDisplay(displayId: Int) {
         mirror?.release()
         mirror = null
+        mirrorGone()
     }
 
     override fun resizeDisplay(displayId: Int, surface: Surface?, width: Int, height: Int, dpi: Int): Boolean {
         val projection = MainScreenProjection.projection() ?: return false
         mirror?.release()
         mirror = mirrorDisplay(projection, surface, width, height, dpi) ?: return false
+        mirrorShown()
         return true
     }
 
     override fun releaseAll() {
         mirror?.release()
         mirror = null
+        mirrorGone()
         clipBackup.set(null)
     }
 
