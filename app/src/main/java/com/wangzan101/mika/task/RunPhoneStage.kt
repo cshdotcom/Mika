@@ -101,10 +101,15 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     val resources = a.resources
     val side = a.side
     // 版本要求只属于手机操作;旧系统仍可聊天、使用网页和沙箱,也不应被引导去配对不支持的助手。
-    if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
-    val conn = connection ?: phoneServices.sharedShell.acquire().also { connection = it }
-    val shell = withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }
-        ?: run {
+    // 增强版:安卓 12 以下自动改走主屏后备通道(录屏镜像 + 无障碍手势,见 MainScreenShell),不再报「系统过旧」。
+    val belowS = Build.VERSION.SDK_INT < Prerequisites.MIN_SDK
+    val conn = if (belowS) null else connection ?: phoneServices.sharedShell.acquire().also { connection = it }
+    val shell: com.wangzan101.mika.shell.IMikaShell = if (belowS) {
+        if (!com.wangzan101.mika.cap.phone.mainscreen.MainScreenProjection.active()) throw PhoneUnavailable(TaskService.NEED_SCREEN_RECORDING)
+        com.wangzan101.mika.cap.phone.mainscreen.MainScreenShell(service)
+    } else {
+        val binding = conn!!
+        withTimeoutOrNull(SHELL_WAIT_MS) { binding.shell.filterNotNull().first() } ?: run {
             phoneServices.setupPrompt.request(conversationId, runState.runId.value)
             // 只用 USB 命令起过的助手停了:照实说要再运行命令,不让人去找无线调试
             throw PhoneUnavailable(
@@ -115,6 +120,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
                 },
             )
         }
+    }
     // 服务卡在「开着却没运行」、正在自动重启时多等一会儿,修好了接着做,放弃了照常报错
     val a11y = AccessibilityRepair.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)
         ?: throw PhoneUnavailable(StatusCopy.accessibilityUnavailable(phoneServices.recovery.accessibility.value.enabled))
@@ -126,7 +132,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
         if (running != null) running.cancel() else job?.cancel()
     }.also { shell.asBinder().linkToDeath(it, 0) }
     shellBinder = shell.asBinder()
-    side.launch { conn.shell.map { it != null }.collect { shellUp.value = it } }
+    if (conn != null) { val binding = conn; side.launch { binding.shell.map { it != null }.collect { shellUp.value = it } } }
     val agentDisplay = LazyAgentDisplay(metrics.widthPixels, metrics.heightPixels, sizeOf = { it.width to it.height }) {
         suspend fun create() = resources.acquire(Dispatchers.IO, AgentDisplay::release) { AgentDisplay(shell, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi, service.getSystemService(DisplayManager::class.java)) }
         try {

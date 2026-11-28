@@ -353,4 +353,34 @@
         <item quantity="many">%1$d GB</item>
         <item quantity="other">%1$d GB</item>
     </plurals>
+
+    <string name="doh_title">Secure DNS (DoH)</string>
+    <string name="doh_row_off">Off: DNS resolved by the system</string>
+    <string name="doh_row_sub">Encrypted DNS for Mika’s own requests and the in-app browser</string>
+    <string name="doh_row_upstream">The browser uses the network proxy; encrypted DNS covers Mika’s own requests</string>
+    <string name="doh_row_browser_on">Mika’s requests and the in-app browser resolve DNS over HTTPS</string>
+    <string name="doh_row_browser_off">This WebView can’t take a separate proxy: encrypted DNS covers Mika’s own requests only</string>
+    <string name="doh_summary">DNS queries are sent over HTTPS to the DoH server, so the local network provider’s DNS can neither see nor rewrite them. Pick a preset or enter any custom server URL.</string>
+    <string name="doh_server_hint">Optional bootstrap IPs for the DoH server itself, comma separated</string>
+    <string name="doh_use">Use secure DNS</string>
+    <string name="doh_presets">Presets (tap to fill)</string>
+    <string name="doh_invalid">Write the full https:// server URL, for example https://dns.alidns.com/dns-query</string>
+    <string name="doh_ech_title">ECH fronting domains</string>
+    <string name="doh_ech_use">Replace DNS queries for the listed domains</string>
+    <string name="background_title">Background capabilities</string>
+    <string name="background_control">Permissions for strong background runs</string>
+    <string name="background_recording">Screen recording for app control</string>
+    <string name="background_recording_sub">Grants the main-screen channel on Android below 12</string>
+    <string name="background_recording_sub_a11">Needed for phone app control on this Android version</string>
+    <string name="background_recording_note">Tap to grant once; the system asks again after a reboot. While a phone task runs, it operates on the main screen, so what the task does is visible.</string>
+    <string name="background_battery">Battery optimization</string>
+    <string name="background_battery_sub">Ask to be exempted so long tasks finish in the background</string>
+    <string name="background_a11y">Accessibility service</string>
+    <string name="background_a11y_sub">Reads the screen and injects input on the main screen</string>
+    <string name="background_boot_group">Startup</string>
+    <string name="background_boot">Start on boot</string>
+    <string name="background_boot_sub">Granted with install: scheduled tasks and alarms return after a reboot</string>
+    <string name="background_on">On</string>
+    <string name="background_off">Off</string>
+    <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
 </resources>

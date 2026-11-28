@@ -28,6 +28,7 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.cap.web.WebProxy
+import com.wangzan101.mika.core.net.DohConfig
 import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.capsule.CapsuleSetup
 import com.wangzan101.mika.core.agent.SpeedFlags
@@ -99,7 +100,7 @@ import com.wangzan101.mika.workflow.ui.WorkflowsScreen
 private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/"
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-private enum class SettingsPage { Home, Advanced, AppAccess, SmsLogin, PhoneOps, Calls, Wechat, DuringWork, AppPace, Capsule, Language, Notifications, Recommendations, Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup }
+private enum class SettingsPage { Home, Advanced, AppAccess, SmsLogin, PhoneOps, Calls, Wechat, DuringWork, AppPace, Capsule, Language, Notifications, Recommendations, Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup, Background }
 
 /**
  * 设置页:总状态卡 + 常用 / 我的数据 / 其他。高级与其他只增加一层,各子页返回来时的页面。
@@ -210,6 +211,13 @@ fun SettingsScreen(
         if (proxy == null) proxy = withContext(Dispatchers.IO) { proxies.get() }
         browserProxy = withContext(Dispatchers.IO) { WebProxy.mode() }
     }
+    // 安全 DNS(DoH/前置域名):跟着网络代理一起排在网络组
+    val doh = remember { com.wangzan101.mika.settings.DohStore.get(context) }
+    var dohConfig by remember { mutableStateOf<DohConfig?>(null) }
+    var editingDoh by remember { mutableStateOf(false) }
+    LaunchedEffect(dohConfig) {
+        if (dohConfig == null) dohConfig = withContext(Dispatchers.IO) { doh.config() }
+    }
     val searchSettings = remember { WebSearchSettings.get(context) }
     var webSearch by remember { mutableStateOf<WebSearchConfig?>(null) }
     var editingSearch by remember { mutableStateOf(false) }
@@ -284,10 +292,13 @@ fun SettingsScreen(
         )
         SettingsPage.Advanced -> AdvancedSettingsContent(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
+            doh = dohConfig, dohNote = DohCopy.subtitle(dohConfig, browserProxy, proxy?.let { NetProxyStore.valid(it) } == true),
+            onOpenDoh = { editingDoh = true },
             webSearch = webSearch, onOpenWebSearch = { editingSearch = true },
             sandbox = sandboxStatus, onOpenSandbox = { page = SettingsPage.Sandbox },
             pluginsCount = pluginRecords.size, onOpenPlugins = { page = SettingsPage.Plugins },
             onOpenEnvVars = { page = SettingsPage.EnvVars },
+            onOpenBackground = { page = SettingsPage.Background },
             showRecovery = status.sdkInt >= Prerequisites.MIN_SDK, onOpenRecovery = { page = SettingsPage.Recovery },
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServers?.servers?.value?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
@@ -297,6 +308,7 @@ fun SettingsScreen(
             onQuit = { confirmingQuit = true },
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = toHome)
+        SettingsPage.Background -> BackgroundCapabilitiesScreen(onBack = toAdvanced)
         SettingsPage.SmsLogin -> SmsLoginSettingsScreen(onBack = toHome)
         SettingsPage.Wechat -> WechatSettingsScreen(wechat, onBack = toHome)
         SettingsPage.PhoneOps -> PhoneOpsScreen(
@@ -386,6 +398,18 @@ fun SettingsScreen(
                 withContext(Dispatchers.IO) { proxies.set(v) }
                 proxy = v.trim()
                 editingProxy = false
+            }
+        },
+    )
+
+    if (editingDoh) DohDialog(
+        initial = dohConfig ?: DohConfig(),
+        onDismiss = { editingDoh = false },
+        onSave = { v ->
+            scope.launch {
+                withContext(Dispatchers.IO) { doh.save(v) }
+                dohConfig = withContext(Dispatchers.IO) { doh.config() }
+                editingDoh = false
             }
         },
     )
@@ -614,6 +638,9 @@ fun AdvancedSettingsContent(
     proxy: String? = null,
     proxyNote: String? = null,
     onOpenProxy: () -> Unit = {},
+    doh: DohConfig? = null,
+    dohNote: String? = null,
+    onOpenDoh: () -> Unit = {},
     webSearch: WebSearchConfig? = null,
     onOpenWebSearch: () -> Unit = {},
     sandbox: SandboxStatus? = null,
@@ -621,6 +648,7 @@ fun AdvancedSettingsContent(
     pluginsCount: Int? = null,
     onOpenPlugins: () -> Unit = {},
     onOpenEnvVars: () -> Unit = {},
+    onOpenBackground: () -> Unit = {},
     showRecovery: Boolean = true,
     onOpenRecovery: () -> Unit = {},
     computerAccess: Boolean? = null,
@@ -664,7 +692,10 @@ fun AdvancedSettingsContent(
             }
         }
         GroupCard {
-            ListRow(MikaIcons.Code, stringResource(R.string.env_vars_title), first = true, onClick = onOpenEnvVars) { RowChevron() }
+            ListRow(MikaIcons.Shield, stringResource(R.string.background_title), stringResource(R.string.background_battery_sub), first = true, onClick = onOpenBackground) {
+                RowChevron()
+            }
+            ListRow(MikaIcons.Code, stringResource(R.string.env_vars_title), onClick = onOpenEnvVars) { RowChevron() }
         }
         if (proxy != null || webSearch != null) {
             GroupLabel(stringResource(R.string.settings_network))
@@ -674,6 +705,12 @@ fun AdvancedSettingsContent(
                 proxy?.let {
                     ListRow(MikaIcons.Link, NetProxyCopy.TITLE, proxyNote, first = take(), onClick = onOpenProxy) {
                         RowValue(NetProxyCopy.value(it))
+                        RowChevron()
+                    }
+                }
+                doh?.let {
+                    ListRow(MikaIcons.Shield, DohCopy.TITLE, dohNote, first = take(), onClick = onOpenDoh) {
+                        RowValue(DohCopy.value(it))
                         RowChevron()
                     }
                 }

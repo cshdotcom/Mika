@@ -91,4 +91,6 @@
     <string name="trigger_failed_streak">定時任務已連續失敗 %1$d 次</string>
     <string name="trigger_failed_streak_hint">可以在定時任務頁暫停或修改這個計畫。</string>
     <string name="task_no_phone_helper_shizuku">手機控制尚未就緒。請先啟動 Shizuku 並給 Mika 授權（或到「設定 › 手機控制」裡檢查）。網頁和檔案任務不受影響。</string>
+
+    <string name="task_need_screen_recording">這個 Android 版本上做手機 App 操作要先授權錄屏。去 設定 › 背景能力 裡同意一次，再重新開始任務。</string>
 </resources>

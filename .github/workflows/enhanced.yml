@@ -1,0 +1,114 @@
+name: Enhanced APK
+
+# 增强版(原版 v0.1.51 基础 + DoH/ECH + 安卓 12 以下主屏通道 + 后台能力):推 enhanced 分支跑单测+打包;tag v* 额外建 Release。
+on:
+  push:
+    branches: [enhanced]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: enhanced-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build Enhanced APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Unit tests and debug APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - name: NewApi lint (advisory)
+        continue-on-error: true
+        run: ./gradlew :app:lintDebug
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: enhanced-lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Prepare APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.52-enhanced.apk"
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mika-enhanced-apk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Create release and upload APK
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          APK: dist/Mika-v0.1.52-enhanced.apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF#refs/tags/}"
+          sum=$(sha256sum "$APK" | awk '{print $1}')
+          notes=$(mktemp)
+          cat > "$notes" <<EOF
+          # Mika 增强版 v0.1.52-e1
+
+          基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的增强发行版（Android 10+ / API 29+）。
+
+          ## 相比原版新增
+          - **安全 DNS（DoH）与 ECH 前置域名（可自定义）**：设置 › 高级 › 安全 DNS；DoH 服务器可选预设（AliDNS / DNSPod / Cloudflare / Google / Quad9）或任意自定义地址，同时覆盖 App 自身请求与内置浏览器；「ECH 前置域名」把列表内域名的 DNS 查询换成 Cloudflare 公共 ECH 入口（cloudflare-ech.com）再以真实主机名连接——与 fluxdo 同款方案
+          - **安卓 12 以下自动主屏通道**：没有无线调试的设备（Android 10/11）上，手机 App 操作自动改走主屏：录屏（MediaProjection）镜像读画面 + 无障碍手势输入 + 主屏启动 App；任务执行过程在真实屏幕上可见
+          - **后台能力页**：设置 › 高级 › 后台能力——录屏授权、电池优化豁免（REQUEST_IGNORE_BATTERY_OPTIMIZATIONS）、无障碍服务状态集中一处；开机自启随安装授予（定时任务与闹钟重启后自动恢复）
+          - 版本 0.1.52-e1（versionCode 5302），与原版同源同版本区分
+
+          ## 其余行为
+          与原版 v0.1.51 一致（内置浏览器谷歌 WebView 内核、Linux 沙箱、模型对话、定时任务等）；安卓 12 及以上仍优先走无线调试内置助手通道，主屏通道只作后备。
+
+          ## 校验
+          APK SHA-256：\`${sum}\`
+
+          CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.enhanced.md\`。
+          EOF
+          payload=$(jq -n --arg t "$tag" --rawfile body "$notes" '{tag_name: $t, name: ("Mika v" + $t + " · Enhanced Edition"), body: $body, draft: false, prerelease: true}')
+          release_id=$(curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/releases" -d "$payload" | jq -r .id)
+          upload_url=$(curl -sf -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/$REPO/releases/$release_id" | jq -r .upload_url | cut -d'{' -f1)
+          curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @"$APK" \
+            "${upload_url}?name=Mika-v0.1.52-enhanced.apk" | jq -r .browser_download_url
+          echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: enhanced-test-results
+          path: |
+            app/build/test-results/testDebugUnitTest
+            app/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+          if-no-files-found: ignore
