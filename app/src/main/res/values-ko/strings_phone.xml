@@ -1,8 +1,3 @@
-    <string name="phone_channel_mode_title">조작 모드</string>
-    <string name="phone_channel_auto">자동</string>
-    <string name="phone_channel_helper">도우미</string>
-    <string name="phone_channel_mainscreen">메인 화면</string>
-    <string name="phone_channel_mode_sub">자동: 도우미 우선(무선 디버깅, Shizuku, PC의 USB 시작 명령). Android 12 미만에서 도우미를 시작할 수 없으면 메인 화면 채널(화면 녹화+접근성)로 자동 전환됩니다. 도우미/메인 화면은 수동 지정이며 모든 버전에서 동작합니다.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">휴대전화 제어 설정</string>
@@ -218,4 +213,9 @@
     <string name="phone_transport_auto">자동</string>
     <string name="phone_transport_wireless">무선 디버깅</string>
     <string name="phone_transport_shizuku">Shizuku</string>
+    <string name="phone_channel_mode_title">조작 모드</string>
+    <string name="phone_channel_auto">자동</string>
+    <string name="phone_channel_helper">도우미</string>
+    <string name="phone_channel_mainscreen">메인 화면</string>
+    <string name="phone_channel_mode_sub">자동: 도우미 우선(무선 디버깅, Shizuku, PC의 USB 시작 명령). Android 12 미만에서 도우미를 시작할 수 없으면 메인 화면 채널(화면 녹화+접근성)로 자동 전환됩니다. 도우미/메인 화면은 수동 지정이며 모든 버전에서 동작합니다.</string>
 </resources>
