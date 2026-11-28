@@ -308,4 +308,19 @@
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="other">%1$d GB</item>
     </plurals>
+
+    <string name="doh_title">安全 DNS（DoH）</string>
+    <string name="doh_row_off">未開啟：DNS 由系統解析</string>
+    <string name="doh_row_sub">Mika 自己的請求與內建瀏覽器的加密 DNS</string>
+    <string name="doh_row_upstream">瀏覽器走了網路代理；加密 DNS 只覆蓋 Mika 自己的請求</string>
+    <string name="doh_row_browser_on">Mika 的請求與內建瀏覽器都經 DoH 解析</string>
+    <string name="doh_row_browser_off">這台手機的 WebView 不能單獨設代理：加密 DNS 只覆蓋 Mika 自己的請求</string>
+    <string name="doh_summary">DNS 查詢經 HTTPS 送給 DoH 伺服器，本機電信業者 DNS 看不到也改不了。選預設或填任意自訂伺服器位址。</string>
+    <string name="doh_server_hint">DoH 伺服器自己的 bootstrap IP，可選，逗號分隔</string>
+    <string name="doh_use">使用安全 DNS</string>
+    <string name="doh_presets">預設（點一下填入）</string>
+    <string name="doh_invalid">要寫完整的 https:// 伺服器位址，如 https://dns.alidns.com/dns-query</string>
+    <string name="doh_ech_title">ECH 前置網域</string>
+    <string name="doh_ech_use">列表裡的網域替換 DNS 查詢</string>
+    <string name="doh_ech_summary">列表裡網域的 DNS 查詢換成 Cloudflare 公共 ECH 入口（cloudflare-ech.com），再以真實主機名連線——與 fluxdo 同款機制，本機 DNS 擋不住、改不了這些查詢。完整的 TLS 層 ECH 需要 Android 17+ 的系統 API，這個 WebView 上做不了。</string>
 </resources>

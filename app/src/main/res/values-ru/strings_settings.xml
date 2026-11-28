@@ -335,4 +335,19 @@
         <item quantity="many">%1$d ГБ</item>
         <item quantity="other">%1$d ГБ</item>
     </plurals>
+
+    <string name="doh_title">Secure DNS (DoH)</string>
+    <string name="doh_row_off">Off: DNS resolved by the system</string>
+    <string name="doh_row_sub">Encrypted DNS for Mika’s own requests and the in-app browser</string>
+    <string name="doh_row_upstream">The browser uses the network proxy; encrypted DNS covers Mika’s own requests</string>
+    <string name="doh_row_browser_on">Mika’s requests and the in-app browser resolve DNS over HTTPS</string>
+    <string name="doh_row_browser_off">This WebView can’t take a separate proxy: encrypted DNS covers Mika’s own requests only</string>
+    <string name="doh_summary">DNS queries are sent over HTTPS to the DoH server, so the local network provider’s DNS can neither see nor rewrite them. Pick a preset or enter any custom server URL.</string>
+    <string name="doh_server_hint">Optional bootstrap IPs for the DoH server itself, comma separated</string>
+    <string name="doh_use">Use secure DNS</string>
+    <string name="doh_presets">Presets (tap to fill)</string>
+    <string name="doh_invalid">Write the full https:// server URL, for example https://dns.alidns.com/dns-query</string>
+    <string name="doh_ech_title">ECH fronting domains</string>
+    <string name="doh_ech_use">Replace DNS queries for the listed domains</string>
+    <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
 </resources>
