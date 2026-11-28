@@ -35,6 +35,9 @@ import java.util.concurrent.atomic.AtomicReference
  */
 class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     private val clipBackup = AtomicReference<String?>(null)
+    /** 已建好的主屏镜像虚拟屏;还没建时为 null。 */
+    private var mirror: android.hardware.display.VirtualDisplay? = null
+
     /**
      * 经反射建「镜像主屏」的虚拟屏。compileSdk 36 的 MediaProjection 换了重载签名(旧的七参重载在新 SDK 里没有了、
      * 新八参要安卓 14+),而目标设备(安卓 10/11)上是旧七参:直接编译期调用两头都对不上,反射按运行时的实际方法来。
