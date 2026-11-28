@@ -360,8 +360,20 @@ class OverlayWindow internal constructor(
         try {
             withTimeoutOrNull(GONE_WAIT_MS) {
                 suspendCancellableCoroutine { cont ->
-                    frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
-                    frame.invalidate()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
+                        frame.invalidate()
+                    } else {
+                        // registerFrameCommitCallback 是 API 29 的;安卓九用画前一拍顶上,语义一致
+                        frame.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+                            override fun onPreDraw(): Boolean {
+                                frame.viewTreeObserver.removeOnPreDrawListener(this)
+                                if (cont.isActive) cont.resume(Unit)
+                                return true
+                            }
+                        })
+                        frame.invalidate()
+                    }
                 }
             }
             repeat(GONE_FRAMES) {

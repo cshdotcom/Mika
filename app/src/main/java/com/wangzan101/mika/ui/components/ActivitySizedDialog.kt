@@ -1,6 +1,5 @@
 package com.wangzan101.mika.ui.components
 
-import android.graphics.Insets
 import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
@@ -27,6 +26,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlin.math.roundToInt
 
+/** 四边留白(像素)。android.graphics.Insets 是 API 29 的,安卓九上不能用,换自己的四元组。 */
+internal data class DialogInsets(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
 /** The root can be offset below the status bar while retaining the full display height. */
 @Composable
 internal fun ActivitySizedDialog(
@@ -40,19 +42,20 @@ internal fun ActivitySizedDialog(
     val layoutDirection = LocalLayoutDirection.current
     // WindowMetrics 是安卓 11 起才有的;更早的系统用真实显示尺寸,系统栏留白取自 Compose 的兼容实现。
     val bounds: Rect
-    val system: Insets
+    val system: DialogInsets
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         val metrics = windowManager.currentWindowMetrics
         bounds = metrics.bounds
-        system = metrics.windowInsets.getInsetsIgnoringVisibility(
+        val sys = metrics.windowInsets.getInsetsIgnoringVisibility(
             AndroidWindowInsets.Type.systemBars() or AndroidWindowInsets.Type.displayCutout(),
         )
+        system = DialogInsets(sys.left, sys.top, sys.right, sys.bottom)
     } else {
         @Suppress("DEPRECATION")
         val size = Point().also { windowManager.defaultDisplay.getRealSize(it) }
         bounds = Rect(0, 0, size.x, size.y)
         val bars = WindowInsets.systemBars
-        system = Insets.of(
+        system = DialogInsets(
             bars.getLeft(density, layoutDirection),
             bars.getTop(density),
             bars.getRight(density, layoutDirection),
@@ -74,7 +77,7 @@ internal fun ActivitySizedDialog(
                 if (position.x.isFinite() && position.y.isFinite()) {
                     val left = position.x.roundToInt()
                     val top = position.y.roundToInt()
-                    insets = Insets.of(
+                    insets = DialogInsets(
                         (bounds.left + system.left - left).coerceAtLeast(0),
                         (bounds.top + system.top - top).coerceAtLeast(0),
                         (left + coordinates.size.width - bounds.right + system.right).coerceAtLeast(0),

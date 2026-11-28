@@ -101,8 +101,9 @@ open class ScreenAccessibility : AccessibilityService() {
         if (events.subscriptionCount.value == 0) return
         val displayId = displayOf(event)
         if (displayId == Display.INVALID_DISPLAY) return
-        // API 33 以下系统会在回调返回后回收事件对象,订阅方异步读取前先复制一份
-        events.tryEmit(DisplayEvent(displayId, AccessibilityEvent(event)))
+        // API 33 以下系统会在回调返回后回收事件对象,订阅方异步读取前先复制一份;
+        // 直接构造函数是 API 30 的,更早的系统用池拷贝 obtain()
+        events.tryEmit(DisplayEvent(displayId, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) AccessibilityEvent(event) else AccessibilityEvent.obtain(event)))
     }
 
     override fun onInterrupt() = Unit
@@ -134,8 +135,10 @@ open class ScreenAccessibility : AccessibilityService() {
 
     private suspend fun dispatch(displayId: Int, strokes: List<GestureDescription.StrokeDescription>): Boolean {
         val service = instance.value ?: return false
-        val gesture = GestureDescription.Builder()
-            .setDisplayId(displayId)
+        // setDisplayId 是 API 30 的;更早的系统没有多屏手势,手势本来也只下发到主屏
+        val builder = GestureDescription.Builder()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) builder.setDisplayId(displayId)
+        val gesture = builder
             .apply { strokes.forEach(::addStroke) }
             .build()
         suspend fun send(): Boolean = suspendCancellableCoroutine { cont ->

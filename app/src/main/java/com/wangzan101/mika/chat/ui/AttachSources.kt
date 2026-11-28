@@ -5,6 +5,8 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
@@ -229,11 +231,25 @@ private class StoredAttachImages(private val context: Context) : AttachImages {
         cache.get(key)?.let { return@withContext it }
         val bmp = runCatching {
             when (image) {
-                is AttachImage.Picked -> context.contentResolver.loadThumbnail(Uri.parse(image.uri), Size(px, px), null).asImageBitmap()
+                is AttachImage.Picked -> pickedThumb(context, Uri.parse(image.uri), px)?.asImageBitmap()
                 is AttachImage.Sent -> sentBytes(image)?.let { decodeSmall(it, px) }
             }
         }.getOrNull()
         bmp?.also { cache.put(key, it) }
+    }
+
+    /** 安卓九没有 loadThumbnail(API 29);自己按边界缩放解码,内存里只留缩小的一份。 */
+    private fun pickedThumb(context: Context, uri: Uri, px: Int): Bitmap? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return context.contentResolver.loadThumbnail(uri, Size(px, px), null)
+        }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= px && bounds.outHeight / (sample * 2) >= px) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        return context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
     }
 
     private fun sentBytes(image: AttachImage.Sent): ByteArray? {

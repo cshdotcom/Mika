@@ -17,11 +17,12 @@ android {
 
     defaultConfig {
         applicationId = "com.wangzan101.mika"
-        minSdk = 29
+        // 增强版同样支持安卓九(API 28):minSdk 29→28,安卓九的下载/沙箱/弹窗等回退已并入
+        minSdk = 28
         targetSdk = 35
         // e1 = enhanced edition(增强版):自 v0.1.51 而来;安卓 12 以下手机操作改走主屏通道(录屏+无障碍)
-        versionCode = 5302
-        versionName = "0.1.52-e1"
+        versionCode = 5303
+        versionName = "0.1.53-e1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false

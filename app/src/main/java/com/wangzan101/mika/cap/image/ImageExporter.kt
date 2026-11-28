@@ -5,9 +5,11 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import com.wangzan101.mika.core.cap.image.SavedImage
+import com.wangzan101.mika.media.LegacyShareStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -18,6 +20,12 @@ import java.io.ByteArrayInputStream
 class ImageExporter(private val context: Context) {
     /** [name] 是想要的文件名;系统重名时自动加序号。返回相册里的实际名字和 content URI。 */
     suspend fun save(bytes: ByteArray, mime: String, name: String): SavedImage = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            // 安卓九:MediaStore 相册集合不可用,落应用专属目录 files/Pictures/Mika,地址只读交出
+            val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
+            val (uri, target) = LegacyShareStore.save(context, DIRECTORY, display, bytes)
+            return@withContext SavedImage("$DIRECTORY/${target.name}", uri.toString(), bytes.size.toLong())
+        }
         val resolver = context.contentResolver
         val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
@@ -51,6 +59,7 @@ class ImageExporter(private val context: Context) {
 
     /** 删掉本 App 在「相册/Mika」里留下的、没写完的条目(写到一半进程被杀会留下 IS_PENDING 的空壳)。启动时调用。 */
     fun cleanPending() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return // 安卓九不趟 MediaStore,专属目录里没有 IS_PENDING 空壳
         val resolver = context.contentResolver
         val args = Bundle().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,

@@ -71,12 +71,15 @@ class CapsuleTileService : TileService() {
         tile.label = tr(R.string.capsule_tile_label)
         tile.icon = Icon.createWithResource(this, R.drawable.ic_notification)
         tile.state = if (mode != CapsuleMode.Off && !quit && ready) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.subtitle = tr(when {
-            mode == CapsuleMode.Off -> R.string.capsule_mode_off
-            quit || !ready -> R.string.capsule_tile_setup
-            mode == CapsuleMode.DuringTasks -> R.string.capsule_mode_tasks
-            else -> R.string.capsule_mode_always
-        })
+        // setSubtitle 是 API 29 的;安卓九上磁贴只留主标签
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            tile.subtitle = tr(when {
+                mode == CapsuleMode.Off -> R.string.capsule_mode_off
+                quit || !ready -> R.string.capsule_tile_setup
+                mode == CapsuleMode.DuringTasks -> R.string.capsule_mode_tasks
+                else -> R.string.capsule_mode_always
+            })
+        }
         tile.updateTile()
     }
 

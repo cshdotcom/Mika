@@ -1,6 +1,8 @@
-# Mika 增强版（Enhanced / 0.1.52-e1）
+# Mika 增强版（Enhanced / 0.1.53-e1）
 
-基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) **v0.1.51** 原版源码制作的增强发行版（`enhanced` 分支，Android 10+ / API 29+，`minSdk` 与原版一致）。
+基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) **v0.1.51** 原版源码制作的增强发行版（`enhanced` 分支）。
+
+自 0.1.53-e1 起 **支持安卓九（Android 9 / API 28，`minSdk` 28）**：与安卓九版同门槛，安装即可用；所有 API>=29 调用带 Build.VERSION 门禁回退。
 
 与 `android9` 分支（安卓九专用适配）不同，本分支保留原版的全部系统要求，在其上做增强。
 
@@ -14,7 +16,7 @@
 
 ### 2. 安卓 12 以下自动主屏通道（核心增强）
 
-原版在安卓 12 以下直接拒绝手机 App 操作（`系统过旧`）。增强版在没有无线调试的设备（Android 10 / 11）上自动切换到**主屏后备通道**（`MainScreenShell`）：
+原版在安卓 12 以下直接拒绝手机 App 操作（`系统过旧`）。增强版在没有无线调试的设备（Android 9 / 10 / 11）上自动切换到**主屏后备通道**（`MainScreenShell`）：
 
 | 环节 | 原版（安卓 12+，内置助手） | 增强版后备通道（安卓 < 12） |
 | --- | --- | --- |
@@ -39,7 +41,7 @@
 
 ### 4. 版本标识
 
-`0.1.52-e1`（versionCode 5302），与原版同源但版本独立演进。
+`0.1.53-e1`（versionCode 5303），与原版同源但版本独立演进。
 
 ## 构建
 
@@ -47,7 +49,7 @@
 ./gradlew :app:assembleDebug
 ```
 
-GitHub Actions：`.github/workflows/enhanced.yml`，推 `enhanced` 分支自动跑单元测试 + 打包；推 `v*` 标签自动建 Release 挂 APK（`Mika-v0.1.52-enhanced.apk`）。
+GitHub Actions：`.github/workflows/enhanced.yml`，推 `enhanced` 分支自动跑单元测试 + 打包；推 `v*` 标签自动建 Release 挂 APK（`Mika-v0.1.53-enhanced.apk`）。
 
 ## 状态说明
 
