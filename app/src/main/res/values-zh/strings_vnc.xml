@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">VNC 远程桌面</string>
+    <string name="vnc_entry_sub">电脑上用 VNC 看、也能操作这台手机</string>
+    <string name="vnc_group_control">控制</string>
+    <string name="vnc_switch">VNC 服务</string>
+    <string name="vnc_switch_sub">和 AI 用同一份录屏授权,不用另给权限</string>
+    <string name="vnc_projection">录屏授权</string>
+    <string name="vnc_projection_sub">授权给 AI 和 VNC 共用;一同意,VNC 立刻拉起</string>
+    <string name="vnc_a11y">无障碍服务</string>
+    <string name="vnc_a11y_sub">远程的鼠标键盘靠它在手机上点按、输入</string>
+    <string name="vnc_view_only">只看不操作</string>
+    <string name="vnc_view_only_sub">远程连接只能看画面,不能点按输入</string>
+    <string name="vnc_no_input_note">无障碍服务没开:远程只能看,开了之后才能操作。</string>
+    <string name="vnc_group_connection">连接</string>
+    <string name="vnc_port">端口</string>
+    <string name="vnc_password">访问密码</string>
+    <string name="vnc_password_empty">留空 = 免密码</string>
+    <string name="vnc_scale">画面尺寸</string>
+    <string name="vnc_scale_sub">调小省带宽</string>
+    <string name="vnc_address">连接地址</string>
+    <string name="vnc_address_off">未运行</string>
+    <string name="vnc_group_persist">开机与驻留</string>
+    <string name="vnc_boot">开机自启</string>
+    <string name="vnc_boot_sub">重启后在后台继续守着;安卓 14 起开机要重新同意一次录屏</string>
+    <string name="vnc_status_waiting">等待录屏授权</string>
+    <string name="vnc_status_listening">监听端口 %1$d</string>
+    <string name="vnc_notif_title">VNC 远程桌面</string>
+    <string name="vnc_notif_body">电脑上连接:%1$s</string>
+    <string name="vnc_notif_waiting">VNC 等待录屏授权</string>
+    <string name="vnc_notif_waiting_body">打开 App 同意录屏,共享马上开始</string>
+    <string name="vnc_notif_port_busy">端口 %1$d 被占;在设置里换一个</string>
+    <string name="vnc_port_busy">端口被占;在设置里换一个</string>
+    <string name="vnc_turn_off">关闭 VNC</string>
+</resources>

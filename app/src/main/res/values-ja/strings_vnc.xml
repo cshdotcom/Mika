@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">VNC リモートデスクトップ</string>
+    <string name="vnc_entry_sub">パソコンから VNC でこのスマホを表示・操作</string>
+    <string name="vnc_group_control">操作</string>
+    <string name="vnc_switch">VNC サービス</string>
+    <string name="vnc_switch_sub">AI と同じ録画許可を共有します</string>
+    <string name="vnc_projection">画面録画の許可</string>
+    <string name="vnc_projection_sub">AI と VNC の共用。許可した瞬間に VNC が起動します</string>
+    <string name="vnc_a11y">ユーザー補助サービス</string>
+    <string name="vnc_a11y_sub">リモートのマウスとキーボードはこれで操作します</string>
+    <string name="vnc_view_only">閲覧のみ</string>
+    <string name="vnc_view_only_sub">リモート側は見るだけで操作できません</string>
+    <string name="vnc_no_input_note">ユーザー補助がオフのため、リモート側は閲覧のみできます。</string>
+    <string name="vnc_group_connection">接続</string>
+    <string name="vnc_port">ポート</string>
+    <string name="vnc_password">アクセスパスワード</string>
+    <string name="vnc_password_empty">空欄 = パスワードなし</string>
+    <string name="vnc_scale">画面サイズ</string>
+    <string name="vnc_scale_sub">小さいほど帯域を節約</string>
+    <string name="vnc_address">接続アドレス</string>
+    <string name="vnc_address_off">未実行</string>
+    <string name="vnc_group_persist">起動と常駐</string>
+    <string name="vnc_boot">端末起動時に開始</string>
+    <string name="vnc_boot_sub">再起動後もバックグラウンドで待機。Android 14 以降は再同意が必要</string>
+    <string name="vnc_status_waiting">録画許可を待っています</string>
+    <string name="vnc_status_listening">ポート %1$d で待機中</string>
+    <string name="vnc_notif_title">VNC リモートデスクトップ</string>
+    <string name="vnc_notif_body">パソコンから接続:%1$s</string>
+    <string name="vnc_notif_waiting">VNC が録画許可を待機中</string>
+    <string name="vnc_notif_waiting_body">アプリを開いて録画を許可すると共有が始まります</string>
+    <string name="vnc_notif_port_busy">ポート %1$d が使用中です。設定で変更してください</string>
+    <string name="vnc_port_busy">ポートが使用中です。設定で変更してください</string>
+    <string name="vnc_turn_off">VNC を停止</string>
+</resources>

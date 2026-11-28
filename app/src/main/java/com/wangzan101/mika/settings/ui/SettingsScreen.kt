@@ -100,7 +100,7 @@ import com.wangzan101.mika.workflow.ui.WorkflowsScreen
 private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/"
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-private enum class SettingsPage { Home, Advanced, AppAccess, SmsLogin, PhoneOps, Calls, Wechat, DuringWork, AppPace, Capsule, Language, Notifications, Recommendations, Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup, Background }
+private enum class SettingsPage { Home, Advanced, AppAccess, SmsLogin, PhoneOps, Calls, Wechat, DuringWork, AppPace, Capsule, Language, Notifications, Recommendations, Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup, Background, Vnc }
 
 /**
  * 设置页:总状态卡 + 常用 / 我的数据 / 其他。高级与其他只增加一层,各子页返回来时的页面。
@@ -301,6 +301,8 @@ fun SettingsScreen(
             onOpenBackground = { page = SettingsPage.Background },
             showRecovery = status.sdkInt >= Prerequisites.MIN_SDK, onOpenRecovery = { page = SettingsPage.Recovery },
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
+            vncRunning = remember { com.wangzan101.mika.vnc.VncSettings.get(context).config().enabled },
+            onOpenVnc = { page = SettingsPage.Vnc },
             mcpServersCount = mcpServers?.servers?.value?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
@@ -308,6 +310,7 @@ fun SettingsScreen(
             onQuit = { confirmingQuit = true },
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = toHome)
+        SettingsPage.Vnc -> VncScreen(onBack = toHome)
         SettingsPage.Background -> BackgroundCapabilitiesScreen(onBack = toAdvanced)
         SettingsPage.SmsLogin -> SmsLoginSettingsScreen(onBack = toHome)
         SettingsPage.Wechat -> WechatSettingsScreen(wechat, onBack = toHome)
@@ -653,6 +656,9 @@ fun AdvancedSettingsContent(
     onOpenRecovery: () -> Unit = {},
     computerAccess: Boolean? = null,
     onOpenComputerAccess: () -> Unit = {},
+    /** VNC 远程桌面开着与否;null 表示这版不提供(不显示入口)。 */
+    vncRunning: Boolean? = null,
+    onOpenVnc: () -> Unit = {},
     mcpServersCount: Int? = null,
     onOpenMcpServers: () -> Unit = {},
     showRoot: Boolean = false,
@@ -671,6 +677,11 @@ fun AdvancedSettingsContent(
                 fun take(): Boolean = first.also { first = false }
                 computerAccess?.let { on ->
                     ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_title), first = take(), onClick = onOpenComputerAccess) {
+                        RowValue(stringResource(if (on) R.string.state_on else R.string.state_off)); RowChevron()
+                    }
+                }
+                vncRunning?.let { on ->
+                    ListRow(MikaIcons.Screens, stringResource(R.string.vnc_title), stringResource(R.string.vnc_entry_sub), first = take(), onClick = onOpenVnc) {
                         RowValue(stringResource(if (on) R.string.state_on else R.string.state_off)); RowChevron()
                     }
                 }

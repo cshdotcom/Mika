@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">VNC 遠端桌面</string>
+    <string name="vnc_entry_sub">在電腦上用 VNC 觀看、也能操作這支手機</string>
+    <string name="vnc_group_control">控制</string>
+    <string name="vnc_switch">VNC 服務</string>
+    <string name="vnc_switch_sub">與 AI 共用同一份螢幕錄製授權</string>
+    <string name="vnc_projection">螢幕錄製授權</string>
+    <string name="vnc_projection_sub">授權由 AI 與 VNC 共用;一同意,VNC 立即啟動</string>
+    <string name="vnc_a11y">無障礙服務</string>
+    <string name="vnc_a11y_sub">遠端的滑鼠鍵盤靠它在手機上點按、輸入</string>
+    <string name="vnc_view_only">只看不操作</string>
+    <string name="vnc_view_only_sub">遠端只能觀看,不能點按輸入</string>
+    <string name="vnc_no_input_note">無障礙服務未開啟:遠端只能觀看,開啟後才能操作。</string>
+    <string name="vnc_group_connection">連線</string>
+    <string name="vnc_port">連接埠</string>
+    <string name="vnc_password">存取密碼</string>
+    <string name="vnc_password_empty">留空 = 免密碼</string>
+    <string name="vnc_scale">畫面尺寸</string>
+    <string name="vnc_scale_sub">調小省頻寬</string>
+    <string name="vnc_address">連線位址</string>
+    <string name="vnc_address_off">未執行</string>
+    <string name="vnc_group_persist">開機與駐留</string>
+    <string name="vnc_boot">開機自啟</string>
+    <string name="vnc_boot_sub">重新開機後在背景繼續守著;Android 14 起開機要再同意一次錄製</string>
+    <string name="vnc_status_waiting">等待螢幕錄製授權</string>
+    <string name="vnc_status_listening">監聽連接埠 %1$d</string>
+    <string name="vnc_notif_title">VNC 遠端桌面</string>
+    <string name="vnc_notif_body">從電腦連線:%1$s</string>
+    <string name="vnc_notif_waiting">VNC 等待螢幕錄製授權</string>
+    <string name="vnc_notif_waiting_body">開啟 App 同意錄製,共享馬上開始</string>
+    <string name="vnc_notif_port_busy">連接埠 %1$d 被占用;請在設定中更換</string>
+    <string name="vnc_port_busy">連接埠被占用;請在設定中更換</string>
+    <string name="vnc_turn_off">關閉 VNC</string>
+</resources>

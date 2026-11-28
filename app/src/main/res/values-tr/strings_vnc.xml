@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">VNC uzak masaüstü</string>
+    <string name="vnc_entry_sub">Bu telefonu bilgisayardan VNC ile gör ve yönet</string>
+    <string name="vnc_group_control">Denetim</string>
+    <string name="vnc_switch">VNC hizmeti</string>
+    <string name="vnc_switch_sub">Yapay zekâ ile aynı ekran kaydı iznini paylaşır</string>
+    <string name="vnc_projection">Ekran kaydı izni</string>
+    <string name="vnc_projection_sub">Yapay zekâ ve VNC için ortak; izin verilince VNC hemen başlar</string>
+    <string name="vnc_a11y">Erişilebilirlik hizmeti</string>
+    <string name="vnc_a11y_sub">Uzak fare ve klavye bunun üzerinden çalışır</string>
+    <string name="vnc_view_only">Sadece izleme</string>
+    <string name="vnc_view_only_sub">Uzak taraf izleyebilir, dokunamaz</string>
+    <string name="vnc_no_input_note">Erişilebilirlik kapalı; açık olana kadar uzak taraf yalnızca izleyebilir.</string>
+    <string name="vnc_group_connection">Bağlantı</string>
+    <string name="vnc_port">Port</string>
+    <string name="vnc_password">Erişim parolası</string>
+    <string name="vnc_password_empty">Boş = parolasız</string>
+    <string name="vnc_scale">Görüntü boyutu</string>
+    <string name="vnc_scale_sub">Küçük olsun, bant genişliği tasarruf eder</string>
+    <string name="vnc_address">Bağlantı adresi</string>
+    <string name="vnc_address_off">Çalışmıyor</string>
+    <string name="vnc_group_persist">Açılış ve kalıcılık</string>
+    <string name="vnc_boot">Açılışta başlat</string>
+    <string name="vnc_boot_sub">Yeniden başlatıldıktan sonra arka planda sürer; Android 14+ izni yeniden ister</string>
+    <string name="vnc_status_waiting">Ekran kaydı izni bekleniyor</string>
+    <string name="vnc_status_listening">%1$d portunda dinleniyor</string>
+    <string name="vnc_notif_title">VNC uzak masaüstü</string>
+    <string name="vnc_notif_body">Bilgisayardan bağlan: %1$s</string>
+    <string name="vnc_notif_waiting">VNC ekran kaydı izni bekliyor</string>
+    <string name="vnc_notif_waiting_body">Uygulamayı açıp kayda izin ver; paylaşım hemen başlar</string>
+    <string name="vnc_notif_port_busy">Port %1$d kullanımda; ayarlardan değiştir</string>
+    <string name="vnc_port_busy">Port kullanımda; ayarlardan değiştir</string>
+    <string name="vnc_turn_off">VNC\'yi kapat</string>
+</resources>

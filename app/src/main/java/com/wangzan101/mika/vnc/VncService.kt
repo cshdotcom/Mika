@@ -1,0 +1,221 @@
+package com.wangzan101.mika.vnc
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.util.Log
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.task.TaskService
+import java.net.NetworkInterface
+
+/**
+ * VNC 的前台服务:用户打开 VNC 后常驻,常驻通知上写着连接地址、能一键关。
+ *
+ * 生命周期:设置里打开 → [VncController.start];录屏授权到位时自动起;配置改动时重启一遍;
+ * 开机广播按设置拉起(先试还原授权,安卓 14 起还原不了就停在「等授权」状态)。
+ * 被系统回收会重建(START_STICKY),重建走同一套启动逻辑。
+ */
+class VncService : Service() {
+    private var capture: VncCapture? = null
+    private var input: VncInput? = null
+    private var server: VncServer? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        stateAlive = true
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        TaskService.ensureChannels(this)
+        if (intent?.action == ACTION_STOP) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        val config = VncSettings.get(this).config()
+        // 授权还没接住时先试还原(安卓 14 前的重启还原、同进程重拉),再进前台:安卓 10 起带 mediaProjection
+        // 类型的前台服务必须先拿到投影,顺序不能反
+        if (!VncProjection.active()) {
+            VncProjection.restore(this)
+        }
+        // startForegroundService 之后必须尽快进前台,哪怕马上要退出;系统不让进前台时也如实退出
+        runCatching {
+            enterForeground(VncProjection.active())
+        }.onFailure {
+            Log.w(TAG, "vnc service could not enter the foreground", it)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (!config.enabled) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        rebuild(config)
+        return START_STICKY
+    }
+
+    /** 按当前配置重排:先清旧的,再(授权到位时)建捕获、输入和服务器;通知随状态更新。 */
+    private fun rebuild(config: VncConfig) {
+        teardown()
+        if (!VncProjection.active()) {
+            VncProjection.restore(this)
+        }
+        if (!VncProjection.active()) {
+            Log.i(TAG, "vnc waiting for projection consent")
+            notifyWaiting(config)
+            return
+        }
+        // 安卓 14 起:建镜像屏前必须以 mediaProjection 类型的前台服务持住投影;先换类型再建屏
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            runCatching { startForeground(NOTIFICATION_ID, runningOrWaitingNotification(config), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION) }
+        }
+        val capture = VncCapture(this, VncProjection::projection, { VncSettings.get(this).config().scaleShort })
+        val input = VncInput(this, { capture.snapshot() }, { VncSettings.get(this).config().viewOnly })
+        val server = VncServer(this, capture, input) { VncSettings.get(this).config() }
+        val bound = server.start(config.port)
+        this.capture = capture
+        this.input = input
+        this.server = server
+        if (!bound) {
+            Log.w(TAG, "vnc port ${config.port} busy")
+            notifyPortBusy(config)
+            return
+        }
+        stateListening = true
+        statePort = config.port
+        stateWaiting = false
+        stateBusyPort = false
+        notifyRunning(config)
+        Log.i(TAG, "vnc ready on ${localAddress()}:${config.port}")
+    }
+
+    private fun teardown() {
+        server?.stop()
+        server = null
+        capture?.release()
+        capture = null
+        input?.release()
+        input = null
+        stateListening = false
+        stateWaiting = false
+        stateBusyPort = false
+    }
+
+    // ---- 通知 ----
+
+    /** 进前台:授权没到位时用 specialUse(安卓 10 起 mediaProjection 类型必须先有投影);到位后安卓 14 换 mediaProjection。 */
+    private fun enterForeground(projectionActive: Boolean) {
+        val type = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && projectionActive ->
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            else -> 0
+        }
+        val notification = baseNotification(R.string.vnc_notif_waiting, R.string.vnc_notif_waiting_body)
+        if (type != 0) {
+            startForeground(NOTIFICATION_ID, notification, type)
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    /** 换类型时用的通知:还没建监听前先用占位文本,下一拍 rebuild 会换成真实状态。 */
+    private fun runningOrWaitingNotification(config: VncConfig): Notification =
+        baseNotification(R.string.vnc_notif_title, R.string.vnc_notif_waiting_body)
+
+    private fun notifyWaiting(config: VncConfig) {
+        stateWaiting = true
+        stateBusyPort = false
+        stateListening = false
+        statePort = config.port
+        notify(baseNotification(R.string.vnc_notif_waiting, R.string.vnc_notif_waiting_body))
+    }
+
+    private fun notifyPortBusy(config: VncConfig) {
+        stateBusyPort = true
+        statePort = config.port
+        notify(baseNotification(R.string.vnc_notif_title, R.string.vnc_notif_port_busy, config.port.toString()))
+    }
+
+    private fun notifyRunning(config: VncConfig) {
+        val address = localAddress() ?: "127.0.0.1"
+        notify(baseNotification(R.string.vnc_notif_title, R.string.vnc_notif_body, "$address:${config.port}"))
+    }
+
+    private fun baseNotification(title: Int, body: Int, arg: String? = null): Notification {
+        val open = TaskService.openApp(this)
+        val off = PendingIntent.getService(
+            this, 1, Intent(this, VncService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val text = if (arg == null) tr(body) else tr(body, arg)
+        return Notification.Builder(this, TaskService.CHANNEL_PROGRESS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(tr(title))
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(open)
+            .addAction(Notification.Action.Builder(null, tr(R.string.vnc_turn_off), off).build())
+            .build()
+    }
+
+    private fun notify(notification: Notification) {
+        runCatching {
+            getSystemService(android.app.NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
+        }
+    }
+
+    override fun onDestroy() {
+        teardown()
+        runCatching { getSystemService(android.app.NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
+        stateAlive = false
+        super.onDestroy()
+    }
+
+    private fun localAddress(): String? {
+        return runCatching {
+            val candidates = NetworkInterface.getNetworkInterfaces().asSequence()
+                .flatMap { it.inetAddresses.asSequence() }
+                .filter { !it.isLoopbackAddress && it is java.net.Inet4Address }
+                .toList()
+            (candidates.firstOrNull { it.isSiteLocalAddress } ?: candidates.firstOrNull())?.hostAddress
+        }.getOrNull()
+    }
+
+    private companion object {
+        const val TAG = "MikaVnc"
+        const val ACTION_STOP = "stop"
+
+        @Volatile var stateAlive = false
+        @Volatile var stateListening = false
+        @Volatile var stateWaiting = false
+        @Volatile var stateBusyPort = false
+        @Volatile var statePort = VncSettings.DEFAULT_PORT
+    }
+
+    companion object {
+        const val NOTIFICATION_ID = 31_001
+
+        /** 服务进程活着(不代表监听中)。 */
+        fun isRunning(): Boolean = stateAlive
+
+        /** 给设置界面的一行摘要。 */
+        fun summary(): String? {
+            if (!stateAlive) return null
+            return when {
+                stateBusyPort -> tr(R.string.vnc_port_busy)
+                stateWaiting -> tr(R.string.vnc_status_waiting)
+                stateListening -> tr(R.string.vnc_status_listening, statePort)
+                else -> null
+            }
+        }
+    }
+}

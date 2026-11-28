@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">VNC 원격 데스크톱</string>
+    <string name="vnc_entry_sub">컴퓨터에서 VNC로 이 휴대폰을 보고 조작</string>
+    <string name="vnc_group_control">제어</string>
+    <string name="vnc_switch">VNC 서비스</string>
+    <string name="vnc_switch_sub">AI와 같은 화면 녹화 권한을 공유</string>
+    <string name="vnc_projection">화면 녹화 권한</string>
+    <string name="vnc_projection_sub">AI와 VNC가 함께 사용; 동의하는 순간 VNC가 시작됩니다</string>
+    <string name="vnc_a11y">접근성 서비스</string>
+    <string name="vnc_a11y_sub">원격 마우스·키보드가 이것으로 조작합니다</string>
+    <string name="vnc_view_only">보기 전용</string>
+    <string name="vnc_view_only_sub">원격 쪽은 볼 수만 있고 조작할 수 없습니다</string>
+    <string name="vnc_no_input_note">접근성이 꺼져 있어 원격 쪽은 볼 수만 있습니다.</string>
+    <string name="vnc_group_connection">연결</string>
+    <string name="vnc_port">포트</string>
+    <string name="vnc_password">접속 암호</string>
+    <string name="vnc_password_empty">비워 두면 암호 없음</string>
+    <string name="vnc_scale">화면 크기</string>
+    <string name="vnc_scale_sub">작게 하면 대역폭 절약</string>
+    <string name="vnc_address">연결 주소</string>
+    <string name="vnc_address_off">실행 중 아님</string>
+    <string name="vnc_group_persist">부팅 및 상시 실행</string>
+    <string name="vnc_boot">부팅 시 자동 시작</string>
+    <string name="vnc_boot_sub">재부팅 후에도 백그라운드에서 대기; Android 14부터는 재동의 필요</string>
+    <string name="vnc_status_waiting">화면 녹화 권한 대기 중</string>
+    <string name="vnc_status_listening">포트 %1$d 대기 중</string>
+    <string name="vnc_notif_title">VNC 원격 데스크톱</string>
+    <string name="vnc_notif_body">컴퓨터에서 연결: %1$s</string>
+    <string name="vnc_notif_waiting">VNC가 화면 녹화 권한 대기 중</string>
+    <string name="vnc_notif_waiting_body">앱을 열고 녹화를 허용하면 공유가 시작됩니다</string>
+    <string name="vnc_notif_port_busy">포트 %1$d 사용 중. 설정에서 변경하세요</string>
+    <string name="vnc_port_busy">포트가 사용 중입니다. 설정에서 변경하세요</string>
+    <string name="vnc_turn_off">VNC 끄기</string>
+</resources>

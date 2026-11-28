@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">Desktop jarak jauh VNC</string>
+    <string name="vnc_entry_sub">Lihat dan kendalikan ponsel ini dari komputer lewat VNC</string>
+    <string name="vnc_group_control">Kontrol</string>
+    <string name="vnc_switch">Layanan VNC</string>
+    <string name="vnc_switch_sub">Berbagi izin perekaman layar yang sama dengan AI</string>
+    <string name="vnc_projection">Izin perekaman layar</string>
+    <string name="vnc_projection_sub">Dipakai bersama AI dan VNC; begitu disetujui, VNC langsung jalan</string>
+    <string name="vnc_a11y">Layanan aksesibilitas</string>
+    <string name="vnc_a11y_sub">Mouse dan papan tik jarak jauh bekerja lewat ini</string>
+    <string name="vnc_view_only">Hanya melihat</string>
+    <string name="vnc_view_only_sub">Sisi jarak jauh bisa melihat, tidak bisa menyentuh</string>
+    <string name="vnc_no_input_note">Aksesibilitas mati; sisi jarak jauh hanya bisa melihat sampai diaktifkan.</string>
+    <string name="vnc_group_connection">Koneksi</string>
+    <string name="vnc_port">Port</string>
+    <string name="vnc_password">Kata sandi akses</string>
+    <string name="vnc_password_empty">Kosong = tanpa kata sandi</string>
+    <string name="vnc_scale">Ukuran gambar</string>
+    <string name="vnc_scale_sub">Lebih kecil menghemat bandwidth</string>
+    <string name="vnc_address">Alamat koneksi</string>
+    <string name="vnc_address_off">Tidak berjalan</string>
+    <string name="vnc_group_persist">Mulai dan bertahan</string>
+    <string name="vnc_boot">Mulai saat booting</string>
+    <string name="vnc_boot_sub">Tetap berjalan di latar belakang setelah restart; Android 14+ meminta ulang izin</string>
+    <string name="vnc_status_waiting">Menunggu izin perekaman layar</string>
+    <string name="vnc_status_listening">Mendengarkan port %1$d</string>
+    <string name="vnc_notif_title">Desktop jarak jauh VNC</string>
+    <string name="vnc_notif_body">Hubungkan dari komputer: %1$s</string>
+    <string name="vnc_notif_waiting">VNC menunggu perekaman layar</string>
+    <string name="vnc_notif_waiting_body">Buka aplikasi dan beri izin; berbagi langsung dimulai</string>
+    <string name="vnc_notif_port_busy">Port %1$d terpakai; ganti di pengaturan</string>
+    <string name="vnc_port_busy">Port terpakai; ganti di pengaturan</string>
+    <string name="vnc_turn_off">Matikan VNC</string>
+</resources>

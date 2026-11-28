@@ -52,7 +52,8 @@ fun BackgroundCapabilitiesScreen(onBack: () -> Unit) {
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
         if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
-            MainScreenProjection.start(context, result.resultCode, data)
+            // 同一份授权交给主屏通道;VNC 记住授权并(若已开)同一刻拉起,与 AI 共用、不弹第二次
+            com.wangzan101.mika.vnc.VncController.onProjectionGranted(context, result.resultCode, data)
         }
         refresh()
     }
@@ -67,7 +68,11 @@ fun BackgroundCapabilitiesScreen(onBack: () -> Unit) {
                 stringResource(if (belowS) R.string.background_recording_sub_a11 else R.string.background_recording_sub),
                 first = true, note = if (belowS) stringResource(R.string.background_recording_note) else null,
                 onClick = {
-                    if (recording) MainScreenProjection.stop() else consent.launch(MainScreenProjection.consentIntent(context))
+                    if (recording) {
+                        com.wangzan101.mika.vnc.VncController.onProjectionLost(context)
+                    } else {
+                        consent.launch(MainScreenProjection.consentIntent(context))
+                    }
                     refresh()
                 },
             ) { RowValue(if (recording) tr(R.string.background_on) else tr(R.string.background_off)) }
