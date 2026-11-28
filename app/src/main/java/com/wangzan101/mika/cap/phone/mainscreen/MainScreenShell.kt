@@ -84,7 +84,11 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
         mirror?.release()
         mirror = display
         mirrorShown()
-        return display.display.displayId
+        // 关键:镜像屏号不能当任务屏号对外报——无障碍的树/手势/事件都按屏号找窗口,镜像屏不承载窗口,
+        // 报镜像号会让 AI 读到一棵空树、手势发不出去(任务屏「看不见也摸不着」)。主屏通道的任务屏
+        // 就是主屏本身:报 Display.DEFAULT_DISPLAY,整条原生读屏/操作机制真正作用在主屏上;
+        // 画面仍由这块镜像屏供给,两者内容一致(镜像的就是主屏)。
+        return Display.DEFAULT_DISPLAY
     }
 
     override fun releaseDisplay(displayId: Int) {
