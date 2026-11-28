@@ -1,8 +1,3 @@
-    <string name="phone_channel_mode_title">操控模式</string>
-    <string name="phone_channel_auto">自動</string>
-    <string name="phone_channel_helper">助理</string>
-    <string name="phone_channel_mainscreen">主螢幕</string>
-    <string name="phone_channel_mode_sub">自動：助理優先（無線偵錯、Shizuku 或電腦 USB 啟動指令），Android 12 以下拿不到助理時自動退回主螢幕通道（錄影+無障礙）。助理或主螢幕是手動指定單一通道，各版本都生效。</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">設定手機操作</string>
@@ -218,4 +213,9 @@
     <string name="phone_transport_auto">自動</string>
     <string name="phone_transport_wireless">無線偵錯</string>
     <string name="phone_transport_shizuku">Shizuku</string>
+    <string name="phone_channel_mode_title">操控模式</string>
+    <string name="phone_channel_auto">自動</string>
+    <string name="phone_channel_helper">助理</string>
+    <string name="phone_channel_mainscreen">主螢幕</string>
+    <string name="phone_channel_mode_sub">自動：助理優先（無線偵錯、Shizuku 或電腦 USB 啟動指令），Android 12 以下拿不到助理時自動退回主螢幕通道（錄影+無障礙）。助理或主螢幕是手動指定單一通道，各版本都生效。</string>
 </resources>

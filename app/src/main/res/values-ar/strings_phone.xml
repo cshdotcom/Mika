@@ -1,8 +1,3 @@
-    <string name="phone_channel_mode_title">وضع التحكم</string>
-    <string name="phone_channel_auto">تلقائي</string>
-    <string name="phone_channel_helper">المساعد</string>
-    <string name="phone_channel_mainscreen">الشاشة الرئيسية</string>
-    <string name="phone_channel_mode_sub">التلقائي: المساعد أولًا (تصحيح لاسلكي، Shizuku أو أمر USB)؛ في أندرويد الأقدم من 12 إن لم يبدأ المساعد يرجع تلقائيًا إلى قناة الشاشة الرئيسية (تسجيل الشاشة + إمكانية الوصول). «المساعد» أو «الشاشة الرئيسية» يفرضان تلك القناة على أي إصدار.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">إعداد التحكم بالهاتف</string>
@@ -218,4 +213,9 @@
     <string name="phone_transport_auto">تلقائي</string>
     <string name="phone_transport_wireless">التصحيح اللاسلكي</string>
     <string name="phone_transport_shizuku">Shizuku</string>
+    <string name="phone_channel_mode_title">وضع التحكم</string>
+    <string name="phone_channel_auto">تلقائي</string>
+    <string name="phone_channel_helper">المساعد</string>
+    <string name="phone_channel_mainscreen">الشاشة الرئيسية</string>
+    <string name="phone_channel_mode_sub">التلقائي: المساعد أولًا (تصحيح لاسلكي، Shizuku أو أمر USB)؛ في أندرويد الأقدم من 12 إن لم يبدأ المساعد يرجع تلقائيًا إلى قناة الشاشة الرئيسية (تسجيل الشاشة + إمكانية الوصول). «المساعد» أو «الشاشة الرئيسية» يفرضان تلك القناة على أي إصدار.</string>
 </resources>
