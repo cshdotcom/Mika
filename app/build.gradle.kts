@@ -22,7 +22,7 @@ android {
         targetSdk = 35
         // e1 = enhanced edition(增强版):自 v0.1.51 而来;安卓 12 以下手机操作改走主屏通道(录屏+无障碍)
         versionCode = 5305
-        versionName = "0.1.55-e3" (修复安卓九启动即闪退(真机日志定位)+ 全量 NewApi 校对 + CI 双门禁)
+        versionName = "0.1.55-e3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
