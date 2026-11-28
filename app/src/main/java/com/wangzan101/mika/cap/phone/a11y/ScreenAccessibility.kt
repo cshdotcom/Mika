@@ -3,7 +3,7 @@ package com.wangzan101.mika.cap.phone.a11y
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
-import android.annotation.RequiresApi
+import androidx.annotation.RequiresApi
 import android.app.Notification
 import android.content.Intent
 import android.graphics.Bitmap
