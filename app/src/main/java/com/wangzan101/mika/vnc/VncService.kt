@@ -190,19 +190,16 @@ class VncService : Service() {
         }.getOrNull()
     }
 
-    private companion object {
-        const val TAG = "MikaVnc"
-        const val ACTION_STOP = "stop"
-
-        @Volatile var stateAlive = false
-        @Volatile var stateListening = false
-        @Volatile var stateWaiting = false
-        @Volatile var stateBusyPort = false
-        @Volatile var statePort = VncSettings.DEFAULT_PORT
-    }
-
     companion object {
+        private const val TAG = "MikaVnc"
+        private const val ACTION_STOP = "stop"
         const val NOTIFICATION_ID = 31_001
+
+        @Volatile private var stateAlive = false
+        @Volatile private var stateListening = false
+        @Volatile private var stateWaiting = false
+        @Volatile private var stateBusyPort = false
+        @Volatile private var statePort = VncSettings.DEFAULT_PORT
 
         /** 服务进程活着(不代表监听中)。 */
         fun isRunning(): Boolean = stateAlive

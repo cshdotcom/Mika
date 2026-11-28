@@ -43,17 +43,23 @@ class VncServer(
     /** 在 [port] 上开始接受连接;已在听就先关旧的。端口被占等失败如实返回 false。 */
     @Synchronized fun start(port: Int): Boolean {
         stop()
+        val socket = try {
+            ServerSocket().apply {
+                reuseAddress = true
+                bind(InetSocketAddress(port), 4)
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "cannot listen on $port: ${t.javaClass.simpleName}")
+            return false
+        }
         return try {
-            val socket = ServerSocket()
-            socket.reuseAddress = true
-            socket.bind(InetSocketAddress(port), 4)
             serverSocket = socket
             listenPort = port
             acceptThread = Thread({ acceptLoop(socket) }, "vnc-accept").apply { start() }
             Log.i(TAG, "listening on $port")
             true
         } catch (t: Throwable) {
-            Log.w(TAG, "cannot listen on $port: ${t.javaClass.simpleName}")
+            Log.w(TAG, "accept thread failed: ${t.javaClass.simpleName}")
             runCatching { socket.close() }
             serverSocket = null
             listenPort = -1
@@ -443,7 +449,7 @@ class VncServer(
         const val ENC_ZLIB = 6
         const val ENC_DESKTOP_SIZE = 0x100
         /** 32bpp/24depth/大端 1/真彩 1/各分量 max 255/R16 G8 B0 + 3 字节填充。 */
-        val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 255, 0, 255, 0, 255, 16, 8, 0, 0, 0, 0)
+        val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 0xFF.toByte(), 0, 0xFF.toByte(), 0, 0xFF.toByte(), 16, 8, 0, 0, 0, 0)
     }
 }
 
