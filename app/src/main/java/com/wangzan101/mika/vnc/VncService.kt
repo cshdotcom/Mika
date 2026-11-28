@@ -24,6 +24,9 @@ class VncService : Service() {
     private var capture: VncCapture? = null
     private var input: VncInput? = null
     private var server: VncServer? = null
+    /** 上次真正重建时的清晰度与开关;密码/只看不操作这类现读项不参与比对。 */
+    private var appliedScale = -1
+    private var appliedEnabled = false
 
     override fun onCreate() {
         super.onCreate()
@@ -61,8 +64,14 @@ class VncService : Service() {
         return START_STICKY
     }
 
-    /** 按当前配置重排:先清旧的,再(授权到位时)建捕获、输入和服务器;通知随状态更新。 */
+    /** 按当前配置重排:先清旧的,再(授权到位时)建捕获、输入和服务器;通知随状态更新。
+     *  密码、只看不动这些握手时现读的项不触发重排;端口、清晰度、开关变了才真正重建。 */
     private fun rebuild(config: VncConfig) {
+        if (server != null && server?.port() == config.port && appliedScale == config.scaleShort && appliedEnabled == config.enabled) {
+            return
+        }
+        appliedScale = config.scaleShort
+        appliedEnabled = config.enabled
         teardown()
         if (!VncProjection.active()) {
             VncProjection.restore(this)
@@ -110,16 +119,16 @@ class VncService : Service() {
 
     // ---- 通知 ----
 
-    /** 进前台:授权没到位时用 specialUse(安卓 10 起 mediaProjection 类型必须先有投影);到位后安卓 14 换 mediaProjection。 */
+    /** 进前台:安卓 34+ 才能按类型进(授权到位时 mediaProjection、没到位 specialUse);
+     *  更早的系统走两参(系统按清单里的类型算,与 App 里其它服务同一套,实测过的安全路径)。 */
     private fun enterForeground(projectionActive: Boolean) {
-        val type = when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && projectionActive ->
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            else -> 0
-        }
         val notification = baseNotification(R.string.vnc_notif_waiting, R.string.vnc_notif_waiting_body)
-        if (type != 0) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val type = if (projectionActive) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            } else {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            }
             startForeground(NOTIFICATION_ID, notification, type)
         } else {
             startForeground(NOTIFICATION_ID, notification)

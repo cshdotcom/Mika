@@ -31,16 +31,16 @@ class VncInput(
         Thread(runnable, "vnc-input")
     }
 
-    // 指针状态机
+    // 指针状态机(会话线程与手势线程都碰的几个状态加 volatile)
     private var lastMask = 0
-    private var down = false
-    private var startX = 0f
-    private var startY = 0f
+    @Volatile private var down = false
+    @Volatile private var startX = 0f
+    @Volatile private var startY = 0f
     private var lastX = 0f
     private var lastY = 0f
-    private var downAt = 0L
-    private var moved = false
-    private var longPressSent = false
+    @Volatile private var downAt = 0L
+    @Volatile private var moved = false
+    @Volatile private var longPressSent = false
 
     /** VNC 客户端按下了鼠标按键(或移动)。坐标是远程画面坐标,先换算回真机屏幕坐标。 */
     fun pointer(mask: Int, x: Int, y: Int) {
