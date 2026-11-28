@@ -131,11 +131,20 @@ internal object UpdateProbe {
     private fun pickEdition(json: String, edition: String?): String {
         if (edition.isNullOrBlank() || !json.trimStart().startsWith("[")) return json
         return runCatching {
-            val arr = kotlinx.serialization.json.Json.parseToJsonElement(json) as? kotlinx.serialization.json.JsonArray ?: return json
-            arr.firstOrNull { el ->
-                (el as? kotlinx.serialization.json.JsonObject)?.get("tag_name")
-                    ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }?.endsWith(edition) == true
-            }?.toString() ?: json
+            // 纯字符串扫描,不引 JSON 库:从每个 "tag_name":"…" 找它所在的 {...} 对象,取第一个后缀匹配的
+            val tagAt = Regex(""""tag_name"\s*:\s*"([^"]+)"""").findAll(json).toList()
+            val match = tagAt.firstOrNull { it.groupValues[1].endsWith(edition) } ?: return json
+            val start = json.lastIndexOf('{', match.range.first).let { if (it < 0) return json else it }
+            val depth = java.util.ArrayDeque<Char>()
+            var i = start
+            while (i < json.length) {
+                when (json[i]) {
+                    '{' -> depth.push('{')
+                    '}' -> { depth.pop(); if (depth.isEmpty()) return json.substring(start, i + 1) }
+                }
+                i++
+            }
+            json
         }.getOrDefault(json)
     }
 

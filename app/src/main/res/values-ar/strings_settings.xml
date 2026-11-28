@@ -383,4 +383,5 @@
     <string name="background_on">On</string>
     <string name="background_off">Off</string>
     <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
+    <string name="settings_android_below12">التحكم بالهاتف في هذا الأندرويد يتم عبر Shizuku أو أمر USB من الحاسوب (انظر «تحكم الهاتف»)، أو على الشاشة الرئيسية عبر تسجيل الشاشة (انظر «قدرات الخلفية»).</string>
 </resources>

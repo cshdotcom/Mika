@@ -358,4 +358,5 @@
         <item quantity="one">%1$d GB</item>
         <item quantity="other">%1$d GB</item>
     </plurals>
+    <string name="settings_android_below12">Phone control on this Android runs through Shizuku or a USB start command from a computer (see Phone control), or on the main screen via screen recording (see Background capabilities).</string>
 </resources>

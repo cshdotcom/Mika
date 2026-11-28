@@ -338,4 +338,5 @@
     <string name="background_on">On</string>
     <string name="background_off">Off</string>
     <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
+    <string name="settings_android_below12">이 Android에서 휴대폰 조작은 Shizuku 또는 PC의 USB 시작 명령으로 하거나(「휴대폰 조작」 참고), 화면 녹화로 메인 화면에서 할 수 있습니다(「백그라운드 기능」 참고).</string>
 </resources>
