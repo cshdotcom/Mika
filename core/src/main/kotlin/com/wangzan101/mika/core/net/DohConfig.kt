@@ -56,7 +56,7 @@ data class DohConfig(
             if (':' in host) return true
             val parts = host.split('.')
             if (parts.size != 4) return false
-            return parts.all { p -> p.isNotEmpty() && p.toIntOrNull() in 0..255 }
+            return parts.all { p -> p.isNotEmpty() && (p.toIntOrNull() ?: -1) in 0..255 }
         }
 
         /** 域名写法是否合法(前置域名列表用):完整主机名,不是 IP/URL/通配符。 */

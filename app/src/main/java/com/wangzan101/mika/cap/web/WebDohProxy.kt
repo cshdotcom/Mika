@@ -44,11 +44,13 @@ object WebDohProxy {
                     isDaemon = true
                     start()
                 }
-                Running(server, server.localPort, accept).also { running = it }
+                val started = Running(server, server.localPort, accept)
+                running = started
+                started.port
             } catch (e: IOException) {
                 Log.w(TAG, "cannot start local DoH proxy: ${e.message}")
                 null
-            }.also { r -> r?.let { Log.i(TAG, "local DoH proxy listening on 127.0.0.1:${it.port}") } }
+            }.also { port -> if (port != null) Log.i(TAG, "local DoH proxy listening on 127.0.0.1:$port") }
         }
     }
 
