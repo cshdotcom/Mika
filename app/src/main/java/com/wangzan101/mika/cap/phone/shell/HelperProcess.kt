@@ -110,9 +110,8 @@ object HelperProcess {
         private enum class Outcome { Accepted, Rejected, Failed }
 
         /** 经 ActivityManager 拿 Mika 的 provider(同 `content call` 的做法),把 Binder 和自报的 uid/pid 交过去。 */
-        @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
         // 同名 call 带 AttributionSource 的重载是安卓 13+ 才有;旧系统上找不到那个方法就整个落 Failed(外层收 Throwable)
-        @android.annotation.SuppressLint("NewApi")
+        @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "NewApi")
         private fun deliver(n: String?): Outcome {
             if (n == null) return Outcome.Rejected
             // 包名和 uid 可能被重装的别的 App 占用:签名对不上就不交 Binder,撤掉改动退出
