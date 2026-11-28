@@ -30,8 +30,9 @@ class PrerequisitesTest {
         val c = Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true)
         assertTrue(c.canStartTask)
         assertTrue(c.blockers.isEmpty())
-        assertFalse(c.phoneReady)
-        assertEquals(listOf(Problem.PhoneHelper(BuiltinShellStatus.Running)), c.problems)
+        // 助手(Shizuku/USB/root 起的)在跑,<31 同样一切就绪
+        assertTrue(c.phoneReady)
+        assertEquals(emptyList<Problem>(), c.problems)
     }
 
     @Test
