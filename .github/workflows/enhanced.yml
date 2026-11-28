@@ -89,6 +89,13 @@ jobs:
           APK SHA-256：\`${sum}\`
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.enhanced.md\`。
+
+          ## 0.1.53-e1 新增与修复
+          - **支持安卓九（API 28）**：minSdk 29→28，安装门槛与安卓九版一致；0.1.52-e1 在安卓九上装不上（此版已解决）
+          - 修复安卓九启动即闪退、弹窗必崩等 36 处未加门禁的 API>=29 调用（与安卓九版 0.1.53-a9 同源修复）
+          - 主屏通道在安卓九/十上可用：录屏镜像经 createVirtualDisplay 反射兼容、无障碍手势 setDisplayId（API 30）加门禁、事件复制与帧回调均有 API 28 回退
+          - 安卓九上图片/音频/文件导出与沙箱分享改落应用专属目录（Android/data/.../files/ 下），零权限，FileProvider 只读交出；API 29+ 行为不变
+          - 浏览器下载在安卓九改由应用自管到应用专属目录（与安卓九版同一方案）
           EOF
           payload=$(jq -n --arg t "$tag" --rawfile body "$notes" '{tag_name: $t, name: ("Mika v" + $t + " · Enhanced Edition"), body: $body, draft: false, prerelease: true}')
           release_id=$(curl -sf -X POST \
