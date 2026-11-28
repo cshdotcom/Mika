@@ -35,16 +35,42 @@ import java.util.concurrent.atomic.AtomicReference
  */
 class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     private val clipBackup = AtomicReference<String?>(null)
-    private var mirror: android.hardware.display.VirtualDisplay? = null
+    /**
+     * 经反射建「镜像主屏」的虚拟屏。compileSdk 36 的 MediaProjection 换了重载签名(旧的七参重载在新 SDK 里没有了、
+     * 新八参要安卓 14+),而目标设备(安卓 10/11)上是旧七参:直接编译期调用两头都对不上,反射按运行时的实际方法来。
+     */
+    private fun mirrorDisplay(
+        projection: android.media.projection.MediaProjection,
+        surface: Surface?,
+        width: Int,
+        height: Int,
+        dpi: Int,
+    ): android.hardware.display.VirtualDisplay? {
+        val callback = android.hardware.display.VirtualDisplay.Callback::class.java
+        val handler = android.os.Handler::class.java
+        val intT = Int::class.javaPrimitiveType
+        return runCatching {
+            val old = runCatching {
+                projection.javaClass.getMethod("createVirtualDisplay", String::class.java, intT, intT, intT, Surface::class.java, callback, handler)
+            }.getOrNull()
+            if (old != null) {
+                old.invoke(projection, "mika-main", width, height, dpi, surface, null, null) as android.hardware.display.VirtualDisplay
+            } else {
+                val newSignature = projection.javaClass.getMethod(
+                    "createVirtualDisplay", String::class.java, intT, intT, intT, intT, Surface::class.java, callback, handler,
+                )
+                newSignature.invoke(
+                    projection, "mika-main", width, height, dpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, null,
+                ) as android.hardware.display.VirtualDisplay
+            }
+        }.getOrNull()
+    }
 
     // ---- 画面:录屏镜像主屏 ----
 
     override fun createDisplay(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
         val projection = MainScreenProjection.projection() ?: return -1
-        val display = runCatching {
-            @Suppress("DEPRECATION")
-            projection.createVirtualDisplay("mika-main", width, height, dpi, surface, null, null)
-        }.getOrNull() ?: return -1
+        val display = mirrorDisplay(projection, surface, width, height, dpi) ?: return -1
         mirror?.release()
         mirror = display
         return display.display.displayId
@@ -58,10 +84,7 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     override fun resizeDisplay(displayId: Int, surface: Surface?, width: Int, height: Int, dpi: Int): Boolean {
         val projection = MainScreenProjection.projection() ?: return false
         mirror?.release()
-        mirror = runCatching {
-            @Suppress("DEPRECATION")
-            projection.createVirtualDisplay("mika-main", width, height, dpi, surface, null, null)
-        }.getOrNull() ?: return false
+        mirror = mirrorDisplay(projection, surface, width, height, dpi) ?: return false
         return true
     }
 
