@@ -322,5 +322,20 @@
     <string name="doh_invalid">要寫完整的 https:// 伺服器位址，如 https://dns.alidns.com/dns-query</string>
     <string name="doh_ech_title">ECH 前置網域</string>
     <string name="doh_ech_use">列表裡的網域替換 DNS 查詢</string>
+    <string name="background_title">背景能力</string>
+    <string name="background_control">給強力背景執行授權</string>
+    <string name="background_recording">手機操作的錄屏授權</string>
+    <string name="background_recording_sub">Android 12 以下的主畫面通道靠它讀取畫面</string>
+    <string name="background_recording_sub_a11">這個 Android 版本上做手機 App 操作需要它</string>
+    <string name="background_recording_note">點一下同意一次；重新開機後系統會再問一次。手機任務在主畫面上執行，任務的每一步你都看得見。</string>
+    <string name="background_battery">電池最佳化</string>
+    <string name="background_battery_sub">申請豁免，長時間任務在背景也能跑完</string>
+    <string name="background_a11y">無障礙服務</string>
+    <string name="background_a11y_sub">讀屏與主畫面輸入都經它送出</string>
+    <string name="background_boot_group">開機自啟</string>
+    <string name="background_boot">開機自啟動</string>
+    <string name="background_boot_sub">隨安裝授予：重新開機後定時任務與鬧鐘自動恢復</string>
+    <string name="background_on">已開啟</string>
+    <string name="background_off">未開啟</string>
     <string name="doh_ech_summary">列表裡網域的 DNS 查詢換成 Cloudflare 公共 ECH 入口（cloudflare-ech.com），再以真實主機名連線——與 fluxdo 同款機制，本機 DNS 擋不住、改不了這些查詢。完整的 TLS 層 ECH 需要 Android 17+ 的系統 API，這個 WebView 上做不了。</string>
 </resources>

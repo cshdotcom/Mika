@@ -248,6 +248,8 @@ class CapsuleController(
         }
         // 说话面板出来时铺满整屏(压暗背后),收起时显式收掉(见 [syncPanelWindow])
         scope.launch { snapshotFlow { talk.active }.collect { syncPanelWindow() } }
+        // 录屏避让:主屏画面被录屏看走(VNC 客户端连着、主屏镜像通道跑着任务)时三个窗口退场,结束后恢复
+        scope.launch { OverlaySuppression.suppressed.collect { applySuppression(it) } }
         // 排队条:卡片按自己的对话显示还有几件
         scope.launch { (context.applicationContext as MikaApp).followUpQueue.changes.collect { followUps = it } }
         // 停止后的交代写好(或写不成)时那一轮已改进对话:重读记下的轮次

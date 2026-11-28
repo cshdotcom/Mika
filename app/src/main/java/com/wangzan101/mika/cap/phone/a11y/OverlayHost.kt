@@ -365,13 +365,19 @@ class OverlayWindow internal constructor(
         try {
             withTimeoutOrNull(GONE_WAIT_MS) {
                 suspendCancellableCoroutine { cont ->
-                    // registerFrameCommitCallback 是安卓 10 起才有的;安卓九用 Choreographer 的下一帧代替提交回调,都是等一帧的意思
+                    // registerFrameCommitCallback 是安卓 10 起才有的;安卓九用画前一拍顶上,语义一致
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
                         frame.invalidate()
                     } else {
+                        frame.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+                            override fun onPreDraw(): Boolean {
+                                frame.viewTreeObserver.removeOnPreDrawListener(this)
+                                if (cont.isActive) cont.resume(Unit)
+                                return true
+                            }
+                        })
                         frame.invalidate()
-                        Choreographer.getInstance().postFrameCallback { if (cont.isActive) cont.resume(Unit) }
                     }
                 }
             }

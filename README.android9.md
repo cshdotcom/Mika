@@ -1,6 +1,6 @@
 # Mika 安卓九版（Android 9 / API 28）
 
-基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) **v0.1.51** 源码制作的 Android 9（Pie, API 28）适配发行版。当前版本 **0.1.53-a9**。
+基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) **v0.1.51** 源码制作的 Android 9（Pie, API 28）适配发行版。当前版本 **0.1.56-a9**。
 
 上游 v0.1.51 的 `minSdk = 29`（Android 10 起可安装），本分支降到 **API 28**，并处理了安卓九上真正会坏掉的部分；安卓九用不了的能力（无线调试那一套）按上游既有的 API 31 门禁整体禁用，不出现在引导和设置里。
 

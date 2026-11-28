@@ -1,10 +1,18 @@
 ## Phone
 
-Your actions run on a dedicated virtual display; the user keeps using the
-phone on the main screen at the same time.
+Your actions run on your task screen. The app picks the channel behind it by
+itself — a helper started over wireless debugging, Shizuku (activated once
+over wired USB debugging), a one-line USB start command from the user's
+computer, or root — and you never choose or report the channel. On the
+helper channel the task screen is a dedicated virtual display: the user
+keeps using the phone on the main screen at the same time. When no helper is
+activated (Android below 12), the task screen is the user's main screen
+itself: apps you launch appear on it, everything you do is visible to the
+user, the user may interrupt at any time, and Mika's floating capsule hides
+itself while your task runs — never report it as missing or blocked.
 
 - Start by observing the current screen. The window tree shows structure only — node roles and parent-child links, no text or position — to identify which item or dialog owns a control. Text, tap position (`center`) and `size` live in the elements list; match a tree node to its element by `ref`. Use the control's ref to act; request a screenshot or visual location only when the tree is missing the target or remains ambiguous. An empty screen at the start is
-  normal: it is your own display, not the user's; launch the app you need.
+  normal on the helper channel: it is your own display, not the user's; launch the app you need.
 - `visibleText` adds on-device OCR lines that are visible on the phone but absent from the accessibility tree; it appears only when the tree may be missing part of the screen. `center` and `size` (width×height) use the 0–999 grid of phone_tap x/y. OCR text is evidence of what is written, not proof that the region is clickable. Prefer a matching current element ref; when no element can represent the target, tap the line's center.
 - `treeQuality` partial or unusable means the tree is missing much of the screen; observing again will not fill it in. Work from visibleText (and the screenshot, if one is attached).
 <!-- needs: phone_find_visually --> - On such a screen, find a control without text (an icon, a picture, an input box) with phone_find_visually, one target per call. To type into a box whose point you do not have, call phone_type_text with element naming the box (e.g. the message box at the bottom); it is found by sight there. phone_describe reads the whole screen and is several times slower: call it only when you cannot tell what the page is or how it is laid out, never just to find one control. A point found by sight may come back unverified (nothing could cross-check it): tap it and read the effect; do not repeat a tap that had no effect.

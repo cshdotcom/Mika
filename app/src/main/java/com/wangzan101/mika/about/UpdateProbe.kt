@@ -40,6 +40,8 @@ internal object UpdateProbe {
         releasesUrl: String,
         deviceAbis: List<String>,
         userAgent: String,
+        /** 本发布的版本后缀(见 [MikaLinks.EDITION]):发布列表里只认本版本的发布。 */
+        edition: String? = MikaLinks.EDITION,
     ): ReleaseInfo? {
         var apiFailure: Throwable? = null
         val api = try {
@@ -54,7 +56,7 @@ internal object UpdateProbe {
         }
         if (api != null) {
             try {
-                Releases.fromGitHub(api, deviceAbis)
+                Releases.fromGitHub(pickEdition(api, edition), deviceAbis)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -67,7 +69,7 @@ internal object UpdateProbe {
 
         val base = releasesUrl.trimEnd('/')
         val tag = try {
-            latestTag(client, source + base + "/latest", userAgent)
+            latestTag(client, source + base + "/latest", userAgent, edition)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -108,18 +110,34 @@ internal object UpdateProbe {
     /**
      * 最新 tag:有的镜像把 `/releases/latest` 原样跳转,`Location` 里就带着 tag;
      * 有的镜像自己跟到底,返回 200 的发布页,再从页面里找。两种都认。
+     * 给了 [edition] 时只认本版本的 tag(发布页两条线混着列)。
      */
-    private suspend fun latestTag(client: OkHttpClient, url: String, userAgent: String): String? {
+    private suspend fun latestTag(client: OkHttpClient, url: String, userAgent: String, edition: String? = null): String? {
         val noRedirect = client.newBuilder().followRedirects(false).build()
         val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
         return execute(noRedirect, request) { resp ->
-            if (resp.code in 300..399) resp.header("Location")?.let(::tagIn)
+            if (resp.code in 300..399) resp.header("Location")?.let { tagIn(it, edition) }
             else if (!resp.isSuccessful) null
-            else tagIn(resp.readMetadata())
+            else tagIn(resp.readMetadata(), edition)
         }
     }
 
-    private fun tagIn(text: String): String? = TAG.find(text)?.groupValues?.get(1)
+    private fun tagIn(text: String, edition: String? = null): String? {
+        val tags = TAG.findAll(text).map { it.groupValues[1] }
+        return if (edition.isNullOrBlank()) tags.firstOrNull() else (tags.filter { it.endsWith(edition) } + tags).distinct().firstOrNull()
+    }
+
+    /** 发布清单是数组时,挑出本版本([edition] 后缀)最新的那条发布再交给 GitHub 解析;单个对象原样返回。 */
+    private fun pickEdition(json: String, edition: String?): String {
+        if (edition.isNullOrBlank() || !json.trimStart().startsWith("[")) return json
+        return runCatching {
+            val arr = kotlinx.serialization.json.Json.parseToJsonElement(json) as? kotlinx.serialization.json.JsonArray ?: return json
+            arr.firstOrNull { el ->
+                (el as? kotlinx.serialization.json.JsonObject)?.get("tag_name")
+                    ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }?.endsWith(edition) == true
+            }?.toString() ?: json
+        }.getOrDefault(json)
+    }
 
     private suspend fun get(client: OkHttpClient, url: String, userAgent: String, json: Boolean): String {
         val builder = Request.Builder().url(url).header("User-Agent", userAgent)

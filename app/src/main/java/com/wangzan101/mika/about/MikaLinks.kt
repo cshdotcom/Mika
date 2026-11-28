@@ -6,15 +6,21 @@ import java.net.URLEncoder
 
 /** Mika 对外的地址都在这里:仓库、问题、检查更新用的两个来源。换地址只改这一处。 */
 object MikaLinks {
-    const val REPO = "https://github.com/wangzan101/Mika"
-    const val REPO_LABEL = "github.com/wangzan101/Mika"
+    /** 本仓库(二次开发版):检查更新、问题反馈、发布页都指向这里。 */
+    const val REPO = "https://github.com/cshdotcom/Mika"
+    const val REPO_LABEL = "github.com/cshdotcom/Mika"
     const val README = "$REPO#readme"
     const val RELEASES = "$REPO/releases"
     const val NEW_ISSUE = "$REPO/issues/new"
+    /** 原作者(上游)仓库:关于页保留入口,二次开发基于 wangzan101 的 Mika。 */
+    const val UPSTREAM_REPO = "https://github.com/wangzan101/Mika"
+    const val UPSTREAM_REPO_LABEL = "github.com/wangzan101/Mika"
     const val X = "https://x.com/wangzan101"
     const val X_HANDLE = "@wangzan101"
-    /** 检查更新只问 GitHub 发布页(不登录,每小时有次数限制)。 */
-    const val LATEST_RELEASE_API = "https://api.github.com/repos/wangzan101/Mika/releases/latest"
+    /** 本发布的版本后缀(如 -a9):检查更新只认本版本的发布,另一条线的更新不推给这边。 */
+    const val EDITION = "-a9"
+    /** 检查更新只问 GitHub 发布页(不登录,每小时有次数限制);取发布列表,按 [EDITION] 挑本版本最新一条。 */
+    const val LATEST_RELEASE_API = "https://api.github.com/repos/cshdotcom/Mika/releases?per_page=30"
 
     /** 反馈时预先填进问题模板的设备与版本信息。 */
     data class Device(

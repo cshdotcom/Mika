@@ -106,4 +106,6 @@
     <string name="trigger_failed_streak">المهمة المجدولة: عدد مرات الفشل المتتالية %1$d</string>
     <string name="trigger_failed_streak_hint">يمكنك إيقاف هذه الخطة مؤقتًا أو تغييرها من صفحة المهام المجدولة.</string>
     <string name="task_no_phone_helper_shizuku">التحكم بالهاتف غير جاهز. ابدأ Shizuku وامنح Mika الإذن (أو تحقق من التحكم بالهاتف في الإعدادات). مهام الويب والملفات غير متأثرة.</string>
+
+    <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
 </resources>

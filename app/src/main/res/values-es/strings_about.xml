@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">Probando…</string>
     <string name="about_mirrors_test_ok">Sirve para comprobar actualizaciones.</string>
     <string name="about_mirrors_test_fail">Esta réplica no sirve para comprobar actualizaciones. La descarga aún podría funcionar.</string>
+    <string name="about_upstream">Repositorio del autor original</string>
+    <string name="about_upstream_sub">Desarrollo secundario basado en Mika de %1$s</string>
+    <string name="about_author_fork">Desarrollo secundario por cshdotcom, basado en Mika de Wang Zan · © 2026</string>
 </resources>

@@ -194,6 +194,8 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     BackHandler(onBack = close)
     PhoneSetupContent(
         view = view,
+        // 安卓 12 以下没有无线配对:那一步换义成「激活助手」(Shizuku/有线调试/电脑 USB 命令)
+        wirelessCapable = status.sdkInt >= com.wangzan101.mika.settings.Prerequisites.MIN_SDK,
         onStepAction = { step ->
             when (step) {
                 SetupStep.DeveloperOptions -> onFix(Fix.OpenAboutPhone)
@@ -257,6 +259,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
 @Composable
 fun PhoneSetupContent(
     view: SetupView,
+    wirelessCapable: Boolean = true,
     onStepAction: (SetupStep) -> Unit,
     onFailureFix: (BuiltinShellFix) -> Unit,
     onAllowNotifications: () -> Unit,
@@ -312,6 +315,7 @@ fun PhoneSetupContent(
                         SetupStep.entries.forEach { step ->
                             StepRow(
                                 step, view.marks.getValue(step), current = step == view.current, first = step.ordinal == 0,
+                                wirelessCapable = wirelessCapable,
                                 onClick = if (revisitable(step)) ({ onRevisit(step) }) else null,
                             ) {
                                 if (step == view.current) CurrentStepBody(
@@ -382,8 +386,8 @@ private fun UsbStartCard(restart: HelperRestart, command: String, onCopy: () -> 
 }
 
 @Composable
-private fun StepRow(step: SetupStep, mark: StepMark, current: Boolean, first: Boolean, onClick: (() -> Unit)?, body: @Composable () -> Unit) {
-    val copy = PhoneSetupCopy.step(step)
+private fun StepRow(step: SetupStep, mark: StepMark, current: Boolean, first: Boolean, wirelessCapable: Boolean = true, onClick: (() -> Unit)?, body: @Composable () -> Unit) {
+    val copy = PhoneSetupCopy.step(step, wirelessCapable)
     val c = MikaTheme.colors
     Box(Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).testTag("setup-step-${step.name}")) {
         if (!first) Box(Modifier.padding(start = 58.dp).fillMaxWidth().height(0.5.dp).background(c.hair))

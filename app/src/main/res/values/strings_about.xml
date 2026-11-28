@@ -106,4 +106,7 @@
     <string name="about_mirrors_test_ok">Works for update checks.</string>
     <string name="about_mirrors_test_fail">Update checks can’t use this mirror. Downloads may still work.</string>
     <string name="about_mirrors_count" translatable="false">%1$d</string>
+    <string name="about_upstream">Original author’s repository</string>
+    <string name="about_upstream_sub">Secondary development based on Mika by %1$s</string>
+    <string name="about_author_fork">Secondary development by cshdotcom, based on Mika by Wang Zan · © 2026</string>
 </resources>

@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">正在測試…</string>
     <string name="about_mirrors_test_ok">可以用來檢查更新。</string>
     <string name="about_mirrors_test_fail">檢查更新用不了這個鏡像；下載仍可能可用。</string>
+    <string name="about_upstream">原作者儲存庫</string>
+    <string name="about_upstream_sub">基於 %1$s 的 Mika 二次開發</string>
+    <string name="about_author_fork">cshdotcom 二次開發 · 基於 Wang Zan 的 Mika · © 2026</string>
 </resources>

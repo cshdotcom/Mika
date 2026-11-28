@@ -26,7 +26,10 @@ import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.cap.phone.display.AgentDisplay
 import com.wangzan101.mika.cap.phone.display.LazyAgentDisplay
+import com.wangzan101.mika.cap.phone.mainscreen.MainScreenProjection
+import com.wangzan101.mika.cap.phone.mainscreen.MainScreenShell
 import com.wangzan101.mika.settings.FeatureFlags
+import com.wangzan101.mika.settings.PhoneChannelMode
 import com.wangzan101.mika.settings.Prerequisites
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -100,21 +103,44 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     var dispatcher by a::dispatcher
     val resources = a.resources
     val side = a.side
-    // 版本要求只属于手机操作;旧系统仍可聊天、使用网页和沙箱,也不应被引导去配对不支持的助手。
-    if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
+    // 通道选择(设置 › 手机操作 › 操控模式):自动(默认)助手优先,安卓 12 以下拿不到助手再落主屏;
+    // 助手/主屏是用户指定的单一通道,任何版本都照办。不再按系统版本报「系统过旧」。
+    val belowS = Build.VERSION.SDK_INT < Prerequisites.MIN_SDK
+    val mode = FeatureFlags.get(service).phoneChannel()
     val conn = connection ?: phoneServices.sharedShell.acquire().also { connection = it }
-    val shell = withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }
-        ?: run {
-            phoneServices.setupPrompt.request(conversationId, runState.runId.value)
-            // 只用 USB 命令起过的助手停了:照实说要再运行命令,不让人去找无线调试
-            throw PhoneUnavailable(
-                when (phoneServices.shellControl.restart) {
-                    HelperRestart.UsbCommand -> NO_PHONE_HELPER_USB
-                    HelperRestart.Shizuku -> NO_PHONE_HELPER_SHIZUKU
-                    HelperRestart.Wireless, HelperRestart.None -> NO_PHONE_HELPER
-                },
-            )
+    // 自动模式下,只有真有可能起助手(已在跑/Shizuku 就绪/root 开着/正在连)才等它,不然直接看主屏,不给任务白等超时
+    val helperLikely = !belowS || conn.shell.value != null ||
+        phoneServices.shellControl.let { it.shizukuStart || it.rootStart || it.status.value is com.wangzan101.mika.core.device.shell.BuiltinShellStatus.Connecting }
+    suspend fun helperOrNull(): com.wangzan101.mika.shell.IMikaShell? =
+        conn.shell.value ?: withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }
+    fun mainScreenOrNull(): com.wangzan101.mika.shell.IMikaShell? =
+        if (MainScreenProjection.active()) MainScreenShell(service) else null
+    fun promptHelper(): Nothing {
+        phoneServices.setupPrompt.request(conversationId, runState.runId.value)
+        // 只用 USB 命令起过的助手停了:照实说要再运行命令,不让人去找无线调试
+        throw PhoneUnavailable(
+            when (phoneServices.shellControl.restart) {
+                HelperRestart.UsbCommand -> NO_PHONE_HELPER_USB
+                HelperRestart.Shizuku -> NO_PHONE_HELPER_SHIZUKU
+                HelperRestart.Wireless, HelperRestart.None -> if (belowS) TaskService.NEED_SCREEN_RECORDING else NO_PHONE_HELPER
+            },
+        )
+    }
+    val shell: com.wangzan101.mika.shell.IMikaShell = when (mode) {
+        // 只在主屏:用户指定,没给录屏授权就照实要
+        PhoneChannelMode.MainScreen -> mainScreenOrNull() ?: throw PhoneUnavailable(TaskService.NEED_SCREEN_RECORDING)
+        // 只用助手:起不来引导激活(Shizuku/USB/root),不悄悄换通道
+        PhoneChannelMode.Helper -> helperOrNull() ?: promptHelper()
+        PhoneChannelMode.Auto -> when {
+            // 高版本默认最新方式(助手,与官方一致);12 以下助手拿不到再自动退回主屏
+            helperLikely -> helperOrNull() ?: (if (belowS) mainScreenOrNull() else null) ?: promptHelper()
+            belowS -> mainScreenOrNull() ?: throw PhoneUnavailable(TaskService.NEED_SCREEN_RECORDING)
+            else -> promptHelper()
         }
+    }
+    // 主屏通道是本进程的对象,没有死活要跟;助手才有(交接到新实例时旧 recipient 一并失效)
+    val localShell = shell is MainScreenShell
+    if (localShell) shellUp.value = true else side.launch { conn.shell.map { it != null }.collect { shellUp.value = it } }
     // 服务卡在「开着却没运行」、正在自动重启时多等一会儿,修好了接着做,放弃了照常报错
     val a11y = AccessibilityRepair.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)
         ?: throw PhoneUnavailable(StatusCopy.accessibilityUnavailable(phoneServices.recovery.accessibility.value.enabled))
@@ -126,7 +152,6 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
         if (running != null) running.cancel() else job?.cancel()
     }.also { shell.asBinder().linkToDeath(it, 0) }
     shellBinder = shell.asBinder()
-    side.launch { conn.shell.map { it != null }.collect { shellUp.value = it } }
     val agentDisplay = LazyAgentDisplay(metrics.widthPixels, metrics.heightPixels, sizeOf = { it.width to it.height }) {
         suspend fun create() = resources.acquire(Dispatchers.IO, AgentDisplay::release) { AgentDisplay(shell, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi, service.getSystemService(DisplayManager::class.java)) }
         try {

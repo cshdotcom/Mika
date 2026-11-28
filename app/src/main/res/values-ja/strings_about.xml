@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">テスト中…</string>
     <string name="about_mirrors_test_ok">更新の確認に使えます。</string>
     <string name="about_mirrors_test_fail">このミラーは更新の確認に使えません。ダウンロードは使える場合があります。</string>
+    <string name="about_upstream">原作者のリポジトリ</string>
+    <string name="about_upstream_sub">%1$s の Mika をもとにした二次開発</string>
+    <string name="about_author_fork">cshdotcom による二次開発 · Wang Zan の Mika がベース · © 2026</string>
 </resources>

@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.55-android9.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.56-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.55-android9.apk
+          APK: dist/Mika-v0.1.56-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -84,7 +84,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.55-android9
+          # Mika 安卓九版 v0.1.56-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -110,6 +110,14 @@ jobs:
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
 
+          ## 0.1.56-a9 新增与修复
+          - **修复 VNC 启动后无法连接**：accept 偶发失败不再退出循环（缓一口气接着接，之前服务挂着「监听中」却谁也连不上）；每次启动后自检真实监听——自己连一回 127.0.0.1 端口把握手横幅读回来，证明真的能接受新连接；设置页连接地址直接显示真实的 IP:端口
+          - **VNC 开关一键授权**：打开 VNC 开关时还没给过录屏授权就直接拉起系统授权框，不再停在「等待授权」让人找不到入口
+          - **悬浮窗不再被录进录屏画面**：AI 主屏任务、VNC 客户端连着时，胶囊/卡片/说话面板和口袋守护整块从画面里退场——AI 再也不会被自己的悬浮窗挡住视线陷入死循环，结束时自动回来
+          - **安卓 12 以下手机操控解禁（不再显示「设备不支持」）**：助手通道全开——装 Shizuku 用电脑经 USB 调试激活一次、在 Shizuku 里给 Mika 授权，或直接跑电脑 USB 一条命令启动（引导页给命令与复制按钮），root 同样可用；配对向导换成「激活助手」步骤，配对码步骤不再出现
+          - **主屏通道（无障碍+录屏）加入安卓九版**：助手起不来时自动落到主屏通道——录屏镜像读画面、无障碍手势操作；设置 › 高级 › 后台能力 一处授权，AI 与 VNC 共用，不再弹第二次；任务在主屏上进行，悬浮窗自动避让
+          - **助手优先、主屏兜底**：安卓 12 以下同时可用时优先完整管线（自己的虚拟屏、不打扰主屏），拿不到助手才落主屏通道，不白等超时
+          - **AI 提示词升级**：模型明确知道任务屏的两条通道（私有虚拟屏/用户主屏）、悬浮窗避让行为与多种激活方式（无线调试/Shizuku/USB 命令/root），工具提示词全面通道中性化
           ## 0.1.54-a9 与 0.1.55-a9 新增与修复
           - **内置 VNC 远程桌面（合并进一个 App，不再要两个软件）**：设置 › 高级 › VNC 远程桌面；同意录屏的那一刻 VNC 立刻拉起，与 AI 共用同一份录屏授权（不弹第二次）；远程画面进电脑上的 VNC 客户端（TightVNC/TigerVNC/AVNC 等），鼠标点按、拖动、滚轮、右键=返回、文字输入走无障碍服务
           - VNC 配置界面：端口（默认 5900）、访问密码（可留空）、只看不操作、画面尺寸（360/720/1080 或原始）、开机自启；常驻通知显示连接地址、可一键关
@@ -137,7 +145,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.55-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.56-android9.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: Upload test reports on failure
         if: failure()

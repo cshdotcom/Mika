@@ -459,7 +459,7 @@ List the apps installed on the phone, as package + label. Use an exact returned 
 {"type":"object","properties":{"reason":{"type":"string","description":"Short note shown to the user as the step label."}},"required":[],"additionalProperties":false}
 
 ## phone_launch_app
-Open an installed app on the phone's virtual display by exact package name (cold=true restarts it from its initial screen). From your next call on you also get the tools that read and operate the phone screen (phone_observe, phone_tap, phone_type_text, ...).
+Open an installed app on the phone's task screen by exact package name (cold=true restarts it from its initial screen). From your next call on you also get the tools that read and operate the phone screen (phone_observe, phone_tap, phone_type_text, ...).
 {"type":"object","properties":{"package":{"type":"string","description":"Exact package name, e.g. com.example.app."},"cold":{"type":"boolean","description":"Restart the app first (default false)."},"user":{"type":"integer","description":"Only to open another copy of the app (a clone or work-profile copy): the user value of that copy's phone_list_apps entry. Leave out for the main app.","minimum":0,"maximum":99999},"wait":{"type":"integer","description":"Only when another task is using this app: seconds to wait for it to be free, then open it (at most 180). Leave out to get the in-use result at once.","minimum":1,"maximum":180},"reason":{"type":"string","description":"Short note shown to the user as the step label."}},"required":["package"],"additionalProperties":false}
 
 ## phone_set_alarm

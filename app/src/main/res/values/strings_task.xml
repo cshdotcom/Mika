@@ -55,6 +55,7 @@
     <string name="task_interrupted">The task was interrupted. You can start it again</string>
     <string name="task_takeover_queued">Finish the other task’s takeover first, then this one</string>
     <string name="task_too_old">Phone app control needs Android 12 or later. Chat, web and sandbox tasks are still available.</string>
+    <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
     <string name="task_shell_died">The phone control helper disconnected and the virtual screen closed. Try again once it reconnects.</string>
     <string name="task_running">Running</string>
     <string name="chip_thinking">Thinking</string>

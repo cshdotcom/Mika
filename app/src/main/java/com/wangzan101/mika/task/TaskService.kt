@@ -433,6 +433,8 @@ class TaskService : Service() {
         internal val TAKEOVER_QUEUED: String get() = tr(R.string.task_takeover_queued)
         internal const val TAG = "MikaTask"
         val TOO_OLD: String get() = tr(R.string.task_too_old)
+        /** 增强版:安卓 12 以下主屏后备通道要先在设置里给一次录屏授权。 */
+        val NEED_SCREEN_RECORDING: String get() = tr(R.string.task_need_screen_recording)
         internal val PREPARING: String get() = tr(R.string.runtime_preparing)
         val SHELL_DIED: String get() = tr(R.string.task_shell_died)
 

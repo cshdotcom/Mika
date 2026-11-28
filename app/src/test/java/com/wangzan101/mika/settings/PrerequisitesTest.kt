@@ -26,29 +26,55 @@ class PrerequisitesTest {
 
     @Test
     fun android11CanStartWithoutPhoneControl() {
+        // 12 以下不再一票「系统过旧」:助手没起、录屏也没授时,照常提示去把其中一条弄好
         val c = Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true)
         assertTrue(c.canStartTask)
         assertTrue(c.blockers.isEmpty())
         assertFalse(c.phoneReady)
-        assertEquals(listOf(Problem.SystemTooOld), c.problems)
+        assertEquals(listOf(Problem.PhoneHelper(BuiltinShellStatus.Running)), c.problems)
     }
 
     @Test
     fun oldAndroidDoesNotAskToSetUpUnsupportedPhoneFeatures() {
+        // <31 时两条通道都没着落:提示助手(文案引导 Shizuku/USB/录屏)+ 无障碍,不再说系统过旧
         val c = Prerequisites.check(
             ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired, accessibility = AccessibilityState.Off),
             hasMainModel = true,
         )
         assertTrue(c.canStartTask)
         assertFalse(c.phoneReady)
-        assertEquals(listOf(Problem.SystemTooOld), c.problems)
+        assertEquals(
+            listOf(Problem.PhoneHelper(BuiltinShellStatus.NotPaired), Problem.Accessibility(AccessibilityState.Off)),
+            c.problems,
+        )
+    }
+
+    @Test
+    fun oldAndroidWithScreenRecordingOnlyNeedsAccessibility() {
+        // <31 主屏通道(录屏已授)就绪:只差无障碍,不再提示助手
+        val c = Prerequisites.check(
+            ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired, screenRecording = true, accessibility = AccessibilityState.Off),
+            hasMainModel = true,
+        )
+        assertEquals(listOf(Problem.Accessibility(AccessibilityState.Off)), c.problems)
+        assertTrue(c.problems.none { it is Problem.PhoneHelper })
+    }
+
+    @Test
+    fun oldAndroidWithHelperRunningNeedsOnlyAccessibility() {
+        // <31 助手(Shizuku/USB/root 起的)在跑:同样只差无障碍
+        val c = Prerequisites.check(
+            ready.copy(sdkInt = 28, builtinShell = BuiltinShellStatus.Running, accessibility = AccessibilityState.Off),
+            hasMainModel = true,
+        )
+        assertEquals(listOf(Problem.Accessibility(AccessibilityState.Off)), c.problems)
     }
 
     @Test
     fun oldAndroidStillNeedsAMainModel() {
-        val c = Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = false)
+        val c = Prerequisites.check(ready.copy(sdkInt = 30, screenRecording = true), hasMainModel = false)
         assertFalse(c.canStartTask)
-        assertFalse(c.phoneReady)
+        assertTrue(c.phoneReady)
         assertEquals(listOf(Problem.NoModel), c.blockers)
     }
 
@@ -98,7 +124,8 @@ class PrerequisitesTest {
             assertEquals(listOf(Problem.FocusMayLeak), c.problems)
         }
         assertTrue(Prerequisites.check(ready.copy(sdkInt = 34), hasMainModel = true).problems.isEmpty())
-        assertEquals(listOf(Problem.SystemTooOld), Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true).problems)
+        // <31 已有助手在跑(ready 里 Running):不再有「系统过旧」
+        assertTrue(Prerequisites.check(ready.copy(sdkInt = 30), hasMainModel = true).problems.isEmpty())
     }
 
     @Test
@@ -169,9 +196,9 @@ class PrerequisitesTest {
             assertFalse(c.phoneReady)
             assertEquals(listOf<Problem>(Problem.PhoneHelper(s)), c.problems)
         }
-        // 安卓 12 以下只报系统太旧
+        // 安卓 12 以下同样报助手没就绪(文案引导 Shizuku/USB/录屏授权),不再报系统太旧
         assertEquals(
-            listOf<Problem>(Problem.SystemTooOld),
+            listOf<Problem>(Problem.PhoneHelper(BuiltinShellStatus.NotPaired)),
             Prerequisites.check(ready.copy(sdkInt = 30, builtinShell = BuiltinShellStatus.NotPaired), hasMainModel = true).problems,
         )
     }

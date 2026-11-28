@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">Control mode</string>
+    <string name="phone_channel_auto">Auto</string>
+    <string name="phone_channel_helper">Helper</string>
+    <string name="phone_channel_mainscreen">Main screen</string>
+    <string name="phone_channel_mode_sub">Auto: the helper goes first (wireless debugging, Shizuku or a USB start command) and, on Android below 12, falls back to the main-screen channel (screen recording + accessibility) when no helper is up. Helper or Main screen forces that channel on any Android version.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">Set up phone control</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">Turn on Wireless debugging</string>
     <string name="phone_step_wireless_body">In “Developer options”, find “Wireless debugging” and turn it on. When asked, choose “Allow” and tick “Always allow on this network” so you won’t be asked again. You need to be on Wi-Fi (internet access not required).</string>
     <string name="phone_step_wireless_brief">Just be on Wi-Fi; no internet needed</string>
+    <string name="phone_step_activate">Activate the helper (Shizuku or USB)</string>
+    <string name="phone_step_activate_body">Android below 12 has no wireless debugging Mika can use. Pick one of two paths: install the Shizuku app, activate it once from a computer over USB debugging, then grant Mika inside Shizuku — the helper starts by itself and comes back after reboots while Shizuku runs; or, with the computer connected, just run the one-line command below and the helper starts right away.</string>
+    <string name="phone_step_activate_brief">One-time only: a computer and a USB cable</string>
     <string name="phone_step_pair">Pair with a code</string>
     <string name="phone_step_pair_body">Open “Wireless debugging”, then tap “Pair device with pairing code”. A 6-digit code appears on screen.</string>
     <string name="phone_step_pair_action">Open Wireless debugging</string>

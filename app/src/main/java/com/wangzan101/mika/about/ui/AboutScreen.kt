@@ -172,7 +172,9 @@ fun AboutScreen(
         }
         GroupCard {
             ListRow(MikaIcons.Code, AboutCopy.REPO, first = true, onClick = { onOpenUrl(MikaLinks.REPO) }) { RowChevron() }
-            ListRow(MikaIcons.Book, AboutCopy.GUIDE, onClick = { onOpenUrl(MikaLinks.README) }) { RowChevron() }
+            // 原作者(上游)仓库:二次开发基于它,保留入口与署名
+            ListRow(MikaIcons.Code, AboutCopy.UPSTREAM, note = AboutCopy.UPSTREAM_SUB, onClick = { onOpenUrl(MikaLinks.UPSTREAM_REPO) }) { RowChevron() }
+            ListRow(MikaIcons.Book, AboutCopy.GUIDE, onClick = { onOpenUrl(MikaLinks.UPSTREAM_REPO + "#readme") }) { RowChevron() }
         }
 
         Row(

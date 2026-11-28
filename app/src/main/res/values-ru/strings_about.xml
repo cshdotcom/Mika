@@ -105,4 +105,7 @@
     <string name="about_mirrors_testing">Проверка…</string>
     <string name="about_mirrors_test_ok">Подходит для проверки обновлений.</string>
     <string name="about_mirrors_test_fail">Это зеркало не подходит для проверки обновлений. Загрузка может работать.</string>
+    <string name="about_upstream">Репозиторий исходного автора</string>
+    <string name="about_upstream_sub">Вторичная разработка на основе Mika от %1$s</string>
+    <string name="about_author_fork">Вторичная разработка: cshdotcom, на основе Mika от Wang Zan · © 2026</string>
 </resources>

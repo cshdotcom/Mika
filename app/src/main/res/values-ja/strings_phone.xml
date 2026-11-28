@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">操作モード</string>
+    <string name="phone_channel_auto">自動</string>
+    <string name="phone_channel_helper">ヘルパー</string>
+    <string name="phone_channel_mainscreen">メイン画面</string>
+    <string name="phone_channel_mode_sub">自動：ヘルパー優先（無線デバッグ、Shizuku、PC の USB コマンド）。Android 12 未満でヘルパーが起動できないときはメイン画面チャネル（画面収録+ユーザー補助）へ自動的に切り替わります。ヘルパー/メイン画面は手動指定で、どのバージョンでも有効です。</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">スマホの操作を設定</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">ワイヤレス デバッグをオンにする</string>
     <string name="phone_step_wireless_body">「開発者向けオプション」で「ワイヤレス デバッグ」を探してオンにします。確認が出たら「許可」を選び、「このネットワークで常に許可」にチェックを入れると、次回から確認されません。Wi-Fi に接続している必要があります(インターネットにつながっていなくてもかまいません)。</string>
     <string name="phone_step_wireless_brief">Wi-Fi に接続するだけ。インターネットは不要です</string>
+    <string name="phone_step_activate">ヘルパーを有効化（Shizuku または USB コマンド）</string>
+    <string name="phone_step_activate_body">Android 12 未満では Mika が使える無線デバッグがありません。どちらか一方を選べます：Shizuku アプリをインストールし、PC から USB デバッグで一度有効化してから、Shizuku の中で Mika に許可を与えます。ヘルパーは自動で起動し、Shizuku が動いていれば再起動後も自動的に戻ります。または PC を接続した状態で下の 1 行コマンドを実行するだけで、ヘルパーがすぐ起動します。</string>
+    <string name="phone_step_activate_brief">初回のみ：PC と USB ケーブル</string>
     <string name="phone_step_pair">ペア設定コードでペア設定する</string>
     <string name="phone_step_pair_body">「ワイヤレス デバッグ」を開き、「ペア設定コードによるデバイスのペア設定」をタップします。画面に 6 桁のコードが表示されます。</string>
     <string name="phone_step_pair_action">ワイヤレス デバッグを開く</string>

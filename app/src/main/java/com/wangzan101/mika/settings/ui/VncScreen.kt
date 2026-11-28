@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.i18n.tr
@@ -54,6 +56,8 @@ fun VncScreen(onBack: () -> Unit) {
     }
 
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { refresh() } }
+    // 从授权框/系统设置回来时状态已经变了,回来就重读一遍
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh() }
 
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
@@ -84,6 +88,8 @@ fun VncScreen(onBack: () -> Unit) {
                     } else {
                         save(config.copy(enabled = true))
                         VncController.start(context)
+                        // 开开关时还没给过录屏授权:直接把系统的授权框拉出来,不给「开了却连不上」留机会
+                        if (!VncProjection.active()) consent.launch(VncProjection.consentIntent(context))
                     }
                 },
             ) { MikaSwitch(config.enabled, { save(config.copy(enabled = it)) }) }
@@ -130,8 +136,17 @@ fun VncScreen(onBack: () -> Unit) {
                     save(config.copy(scaleShort = next))
                 },
             ) { RowValue(scaleLabel) }
-            ListRow(MikaIcons.Link, stringResource(R.string.vnc_address)) {
-                RowValue(summary ?: tr(R.string.vnc_address_off))
+            ListRow(
+                MikaIcons.Link, stringResource(R.string.vnc_address),
+                // 副行说状态(等待授权/端口被占/已核实);值给真实可连的 地址:端口
+                if (VncService.isRunning()) summary else null,
+            ) {
+                RowValue(
+                    when {
+                        !VncService.isRunning() -> tr(R.string.vnc_address_off)
+                        else -> VncService.addressSummary(config.port)
+                    }
+                )
             }
         }
         GroupLabel(stringResource(R.string.vnc_group_persist))

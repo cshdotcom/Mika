@@ -1,3 +1,8 @@
+    <string name="phone_channel_mode_title">Kontrol modu</string>
+    <string name="phone_channel_auto">Otomatik</string>
+    <string name="phone_channel_helper">Yardımcı</string>
+    <string name="phone_channel_mainscreen">Ana ekran</string>
+    <string name="phone_channel_mode_sub">Otomatik: önce yardımcı (kablosuz hata ayıklama, Shizuku veya USB başlatma komutu); Android 12 altında yardımcı yoksa ana ekran kanalına (ekran kaydı + erişilebilirlik) düşer. Yardımcı veya Ana ekran her sürümde o kanalı zorlar.</string>
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_title">Telefon kontrolünü kur</string>
@@ -23,6 +28,9 @@
     <string name="phone_step_wireless">Kablosuz hata ayıklamayı aç</string>
     <string name="phone_step_wireless_body">\“Geliştirici seçenekleri\”nde \“Kablosuz hata ayıklama\”yı bulun ve açın. Sorulduğunda \“İzin ver\”i seçin ve bir daha sorulmaması için \“Bu ağda her zaman izin ver\”i işaretleyin. Wi-Fi\'da olmanız gerekir (internet erişimi gerekmez).</string>
     <string name="phone_step_wireless_brief">Yalnızca Wi-Fi\'da olun; internet gerekmez</string>
+    <string name="phone_step_activate">Yardımcıyı etkinleştir (Shizuku veya USB)</string>
+    <string name="phone_step_activate_body">Android 12'nin altında Mika'nın kullanabileceği kablosuz hata ayıklama yok. İki yoldan birini seçin: Shizuku uygulamasını kurun, bir bilgisayarla USB hata ayıklamasından bir kez etkinleştirin ve Shizuku içinde Mika'ya izin verin — yardımcı kendiliğinden başlar ve Shizuku çalışırken yeniden başlatmalardan sonra da geri gelir. Ya da bilgisayar bağlıyken aşağıdaki tek satır komutu çalıştırın; yardımcı hemen başlar.</string>
+    <string name="phone_step_activate_brief">Yalnızca bir kez: bilgisayar ve USB kablosu</string>
     <string name="phone_step_pair">Bir kodla eşleştir</string>
     <string name="phone_step_pair_body">\“Kablosuz hata ayıklama\”yı açın, ardından \“Cihazı eşleştirme koduyla eşleştir\”e dokunun. Ekranda 6 haneli bir kod belirir.</string>
     <string name="phone_step_pair_action">Kablosuz hata ayıklamayı aç</string>
