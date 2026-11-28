@@ -338,4 +338,5 @@
     <string name="background_on">已開啟</string>
     <string name="background_off">未開啟</string>
     <string name="doh_ech_summary">列表裡網域的 DNS 查詢換成 Cloudflare 公共 ECH 入口（cloudflare-ech.com），再以真實主機名連線——與 fluxdo 同款機制，本機 DNS 擋不住、改不了這些查詢。完整的 TLS 層 ECH 需要 Android 17+ 的系統 API，這個 WebView 上做不了。</string>
+    <string name="settings_android_below12">這版 Android 的手機操作經 Shizuku 或電腦 USB 啟動指令進行（見「手機操作」），也可以經錄影在主螢幕進行（見「背景能力」）。</string>
 </resources>
