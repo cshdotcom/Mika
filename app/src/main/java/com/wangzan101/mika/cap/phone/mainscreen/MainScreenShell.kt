@@ -6,12 +6,12 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.app.PendingIntent
 import android.graphics.Path
 import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
-import android.os.PendingIntent
 import android.os.Process
 import android.view.Display
 import android.view.KeyEvent
@@ -42,7 +42,8 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     override fun createDisplay(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
         val projection = MainScreenProjection.projection() ?: return -1
         val display = runCatching {
-            projection.createVirtualDisplay("mika-main", width, height, dpi, surface, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, null, null)
+            @Suppress("DEPRECATION")
+            projection.createVirtualDisplay("mika-main", width, height, dpi, surface, null, null)
         }.getOrNull() ?: return -1
         mirror?.release()
         mirror = display
@@ -58,7 +59,8 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
         val projection = MainScreenProjection.projection() ?: return false
         mirror?.release()
         mirror = runCatching {
-            projection.createVirtualDisplay("mika-main", width, height, dpi, surface, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, null, null)
+            @Suppress("DEPRECATION")
+            projection.createVirtualDisplay("mika-main", width, height, dpi, surface, null, null)
         }.getOrNull() ?: return false
         return true
     }
