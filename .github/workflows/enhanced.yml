@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.54-enhanced.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.55-enhanced.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -64,7 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.54-enhanced.apk
+          APK: dist/Mika-v0.1.55-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -72,7 +72,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 增强版 v0.1.54-e2
+          # Mika 增强版 v0.1.55-e3
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的增强发行版（**Android 9+ / API 28+**，与安卓九版同门槛）。
 
@@ -80,7 +80,7 @@ jobs:
           - **安全 DNS（DoH）与 ECH 前置域名（可自定义）**：设置 › 高级 › 安全 DNS；DoH 服务器可选预设（AliDNS / DNSPod / Cloudflare / Google / Quad9）或任意自定义地址，同时覆盖 App 自身请求与内置浏览器；「ECH 前置域名」把列表内域名的 DNS 查询换成 Cloudflare 公共 ECH 入口（cloudflare-ech.com）再以真实主机名连接——与 fluxdo 同款方案
           - **安卓 12 以下自动主屏通道**：没有无线调试的设备（Android 10/11）上，手机 App 操作自动改走主屏：录屏（MediaProjection）镜像读画面 + 无障碍手势输入 + 主屏启动 App；任务执行过程在真实屏幕上可见
           - **后台能力页**：设置 › 高级 › 后台能力——录屏授权、电池优化豁免（REQUEST_IGNORE_BATTERY_OPTIMIZATIONS）、无障碍服务状态集中一处；开机自启随安装授予（定时任务与闹钟重启后自动恢复）
-          - 版本 0.1.54-e2（versionCode 5304），与原版同源同版本区分
+          - 版本 0.1.55-e3（versionCode 5305），与原版同源同版本区分
 
           ## 其余行为
           与原版 v0.1.51 一致（内置浏览器谷歌 WebView 内核、Linux 沙箱、模型对话、定时任务等）；安卓 12 及以上仍优先走无线调试内置助手通道，主屏通道只作后备。
@@ -90,8 +90,10 @@ jobs:
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.enhanced.md\`。
 
-          ## 0.1.54-e2 新增
+          ## 0.1.54-e2 与 0.1.55-e3 新增与修复
           - **内置 VNC 远程桌面（与 AI 合并为一个 App，不再两个软件换来换去）**：设置 › 高级 › VNC 远程桌面；**与主屏通道共用同一份录屏授权**——在后台能力页同意录屏的那一刻 VNC 同时拉起，不弹第二次授权框，AI 看画面与远程桌面看画面互不干扰
+          - **修复 0.1.53 启动即闪退（安卓九真机日志定位）**：PairingNotifier.ensureChannel 的 NotificationChannel.hasUserSetImportance() 是安卓 10 起的方法，安卓九启动路径必踩 NoSuchMethodError；已加门禁。另有事件复制、配对 TLS、浮层窗口测量等 11 处 NewApi 全量校对修复
+          - CI 新增 NewApi 强制门禁与高危符号审计（tools/api_audit.sh）两道关卡；flaky 超时测试放宽至 120 秒
           - 远程画面进电脑上的 VNC 客户端（TightVNC/TigerVNC/AVNC 等）：RFB 3.8 协议、VNC-Auth DES 密码认证、Zlib 压缩 + 32px 瓦片差量刷新、旋转经 DesktopSize 无感换画布
           - 远程操作：鼠标点按/拖动/长按、滚轮滚动、右键=返回、中键=最近任务、键盘文字经无障碍 SET_TEXT 输入（需无障碍服务，页面有状态与开关入口）
           - 配置界面：端口（默认 5900）、访问密码（可留空=免密）、只看不操作、画面尺寸（360/720/1080 或原始）、开机自启；常驻通知显示连接地址、一键关
@@ -115,7 +117,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.54-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.55-enhanced.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: Upload test reports on failure
         if: failure()
