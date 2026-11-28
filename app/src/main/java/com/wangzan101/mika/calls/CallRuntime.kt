@@ -422,7 +422,7 @@ class CallRuntime(internal val app: MikaApp) {
         val taskBinding = CallTaskBinding(call)
         val dtmfBudget = CallDtmfBudget()
         val number get() = numberOf(call)
-        val direction get() = when (call.details?.callDirection) {
+        val direction get() = when (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) call.details?.callDirection else null) {
             Call.Details.DIRECTION_INCOMING -> CallDirection.INCOMING
             Call.Details.DIRECTION_OUTGOING -> CallDirection.OUTGOING
             else -> null
@@ -515,8 +515,10 @@ class CallRuntime(internal val app: MikaApp) {
 
         fun numberOf(call: Call): String? {
             val details = call.details ?: return null
-            if (details.callDirection == Call.Details.DIRECTION_INCOMING &&
-                details.handlePresentation != TelecomManager.PRESENTATION_ALLOWED) return null
+            // callDirection 是 API 29 的;安卓九拿不到方向,一律按可显示处理
+            val incoming = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                details.callDirection == Call.Details.DIRECTION_INCOMING
+            if (incoming && details.handlePresentation != TelecomManager.PRESENTATION_ALLOWED) return null
             return details.handle?.takeIf { it.scheme == PhoneAccount.SCHEME_TEL }
                 ?.schemeSpecificPart?.let(CallPolicy::incomingNumber)
         }

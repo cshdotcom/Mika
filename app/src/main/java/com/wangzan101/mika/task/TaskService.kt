@@ -9,6 +9,7 @@ import android.app.RemoteInput
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import com.wangzan101.mika.core.action.ConfirmChoice
@@ -313,7 +314,13 @@ class TaskService : Service() {
         /** 打开 Mika;给了 [threadId] 时直接到那个对话。通知和悬浮胶囊共用。 */
         internal fun openAppIntent(context: Context, threadId: String? = null): Intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            .apply { if (threadId != null) setIdentifier(threadId).putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, threadId) }
+            .apply {
+                if (threadId != null) {
+                    // setIdentifier 是 API 29 的;安卓九上靠附加字段区分即可
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) setIdentifier(threadId)
+                    putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, threadId)
+                }
+            }
 
         /** 并行时结果通知的下一个编号(循环使用)。 */
         internal fun nextResultId() = ID_RESULT_FIRST + resultCount.getAndIncrement() % RESULT_IDS

@@ -5,4 +5,9 @@
     <!-- 安卓九(API<29)浏览器下载落应用专属目录 files/Download,打开/分享也经这个只读地址交出 -->
     <external-files-path name="webdownloads" path="Download/" />
     <files-path name="webdownloads-internal" path="Download/" />
+    <!-- 安卓九(API<29)媒体导出落应用专属目录 files/Music 和 files/Pictures,只读交出 -->
+    <external-files-path name="webmusic" path="Music/" />
+    <files-path name="webmusic-internal" path="Music/" />
+    <external-files-path name="webpictures" path="Pictures/" />
+    <files-path name="webpictures-internal" path="Pictures/" />
 </paths>

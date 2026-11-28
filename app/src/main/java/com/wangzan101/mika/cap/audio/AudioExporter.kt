@@ -4,9 +4,11 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import com.wangzan101.mika.core.model.SavedAudio
+import com.wangzan101.mika.media.LegacyShareStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -16,6 +18,12 @@ import java.io.ByteArrayInputStream
 /** 把一段音频存到手机的「音乐/Mika」(MediaStore.Audio,不需要存储权限)。 */
 class AudioExporter(private val context: Context) {
     suspend fun save(bytes: ByteArray, mime: String, name: String): SavedAudio = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            // 安卓九:MediaStore 音乐集合不可用,落应用专属目录 files/Music/Mika,地址只读交出
+            val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
+            val (uri, target) = LegacyShareStore.save(context, DIRECTORY, display, bytes)
+            return@withContext SavedAudio("$DIRECTORY/${target.name}", uri.toString(), bytes.size.toLong())
+        }
         val resolver = context.contentResolver
         val display = if (name.substringAfterLast('.', "").isEmpty()) "$name.${extensionOf(mime)}" else name
         val values = ContentValues().apply {
@@ -49,6 +57,7 @@ class AudioExporter(private val context: Context) {
 
     /** 删掉上次进程留下的、没写完的音乐库条目;启动时调用。 */
     fun cleanPending() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return // 安卓九不趟 MediaStore,专属目录里没有 IS_PENDING 空壳
         val resolver = context.contentResolver
         val args = Bundle().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,

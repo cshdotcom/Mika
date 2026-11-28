@@ -195,7 +195,10 @@ internal fun CallRuntime.confirmedEnded(t: Tracked): Boolean = t.call.state == C
 
 internal fun CallRuntime.managedCallPresent(): Boolean? = runCatching { telecom?.isInManagedCall }.getOrNull()
 
-internal fun CallRuntime.isEmergency(number: String): Boolean? = runCatching { telephony?.isEmergencyNumber(number) }.getOrNull()
+internal fun CallRuntime.isEmergency(number: String): Boolean? = runCatching {
+    // isEmergencyNumber 是 API 29 的;安卓九一律按非紧急号处理(保守:不影响接打普通电话)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) telephony?.isEmergencyNumber(number) else false
+}.getOrNull()
 
 internal fun CallRuntime.carrierCall(call: Call): Boolean {
     val d = call.details ?: return false
@@ -239,7 +242,12 @@ internal suspend fun CallRuntime.readSims() {
 }
 
 internal fun CallRuntime.subscription(handle: PhoneAccountHandle): Int? = runCatching {
-    telephony?.createForPhoneAccountHandle(handle)?.subscriptionId?.takeIf { it >= 0 }
+    // createForPhoneAccountHandle(handle).subscriptionId 是 API 30 的;更早的系统拿不到这个映射
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        telephony?.createForPhoneAccountHandle(handle)?.subscriptionId?.takeIf { it >= 0 }
+    } else {
+        null
+    }
 }.getOrNull()
 
 internal fun CallRuntime.callEndMessage(call: Tracked): String = when (call.call.details?.disconnectCause?.code) {

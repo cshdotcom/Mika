@@ -10,6 +10,7 @@ import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
+import android.os.Build
 import android.os.SystemClock
 import com.wangzan101.mika.calls.CallPlaybackQueue
 import com.wangzan101.mika.calls.CallInputPacer
@@ -100,7 +101,9 @@ internal class AndroidVoiceBriefingAudio(context: Context) : VoiceBriefingAudio 
                     checkGate(mayUseAudio)
                     val count = synchronized(lock) {
                         checkGate(mayUseAudio)
-                        if (recorder!!.activeRecordingConfiguration?.isClientSilenced == true) {
+                        // API 29 才有这个查询;安卓九没有,跳过(未拨号前的系统静音提示拿不到)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                            recorder!!.activeRecordingConfiguration?.isClientSilenced == true) {
                             throw VoiceBriefingFailure("系统已停止提供麦克风声音，未拨号")
                         }
                         recorder!!.read(frame, filled, frame.size - filled, AudioRecord.READ_NON_BLOCKING)
