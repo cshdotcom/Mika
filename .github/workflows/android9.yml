@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.56-android9.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.57-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,15 +76,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.56-android9.apk
+          APK: dist/Mika-v0.1.57-android9.apk
         shell: bash
         run: |
           set -euo pipefail
           tag="${GITHUB_REF#refs/tags/}"
+          if curl -sf -H "Authorization: token $GH_TOKEN" "https://api.github.com/repos/$REPO/releases/tags/$tag" >/dev/null 2>&1; then
+            echo "release for $tag already exists; skip duplicate release"
+            exit 0
+          fi
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.56-android9
+          # Mika 安卓九版 v0.1.57-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -111,7 +115,7 @@ jobs:
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
 
           - **修复 AI 读不到屏幕内容（核心）**：主屏通道此前把镜像屏号当任务屏号，无障碍树/元素永远为空、手势发不出去——AI 只看得到画面截图、读不到任何控件。现在主屏通道的任务屏就是主屏本身：无障碍树、元素、ref、手势、事件、输入整条原生机制真正生效；安卓 9/10 上助手虚拟屏读不了树时按原样走 OCR+画面识别的降级路径
-          ## 0.1.56-a9 新增与修复
+          ## 0.1.57-a9 新增与修复
           - **修复 VNC 启动后无法连接**：accept 偶发失败不再退出循环（缓一口气接着接，之前服务挂着「监听中」却谁也连不上）；每次启动后自检真实监听——自己连一回 127.0.0.1 端口把握手横幅读回来，证明真的能接受新连接；设置页连接地址直接显示真实的 IP:端口
           - **VNC 开关一键授权**：打开 VNC 开关时还没给过录屏授权就直接拉起系统授权框，不再停在「等待授权」让人找不到入口
           - **悬浮窗不再被录进录屏画面**：AI 主屏任务、VNC 客户端连着时，胶囊/卡片/说话面板和口袋守护整块从画面里退场——AI 再也不会被自己的悬浮窗挡住视线陷入死循环，结束时自动回来
@@ -146,8 +150,49 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.56-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.57-android9.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
+      - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/android9'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          APK: dist/Mika-v0.1.57-android9.apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          tag="v$ver"
+          if curl -sf -H "Authorization: token $GH_TOKEN" "https://api.github.com/repos/$REPO/releases/tags/$tag" >/dev/null 2>&1; then
+            echo "release for $tag already exists; skip auto release"
+            exit 0
+          fi
+          notes=$(mktemp)
+          cat > "$notes" <<EOF
+          # Mika 安卓九版 v0.1.57
+
+          ## 0.1.57 修复
+          - **修复安全 DNS（DoH/ECH）一开就全站 net::ERR_EMPTY_RESPONSE**：本机代理读请求头的行缓冲只有 64 字节，Chromium 的 User-Agent/Cookie 等常见头一行就超长，整条连接一个字节都不回直接关闭；行缓冲扩到 64KB、超长行改为截断续读不再断链；代理 accept 偶发失败改为退避重试不再整体退出
+          - VNC 真实监听自检、录屏期间悬浮窗退场、安卓 12 以下 Shizuku（有线调试激活）/电脑 USB 一条命令/root 全通道操控、主屏通道 AI 屏读与手势根因修复（详见 v0.1.56 发行说明）
+          - CI 改为分支构建全绿后自动打 tag 并发行，不再多等一轮
+          EOF
+          payload=$(jq -n --arg t "$tag" --arg sha "$GITHUB_SHA" --rawfile body "$notes" '{tag_name: $t, target_commitish: $sha, name: ("Mika v" + $t), body: $body, draft: false, prerelease: true}')
+          release_id=$(curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/releases" -d "$payload" | jq -r .id)
+          upload_url=$(curl -sf -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/$REPO/releases/$release_id" | jq -r .upload_url | cut -d'{' -f1)
+          curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @"$APK" \
+            "${upload_url}?name=Mika-v0.1.57-android9.apk" | jq -r .browser_download_url
+          curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" \
+            --data-binary @dist/SHA256SUMS.txt \
+            "${upload_url}?name=SHA256SUMS.txt" >/dev/null
+          echo "Auto release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
