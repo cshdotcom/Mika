@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.53-android9.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.54-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -65,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.53-android9.apk
+          APK: dist/Mika-v0.1.54-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -73,7 +73,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.53-android9
+          # Mika 安卓九版 v0.1.54-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -92,11 +92,19 @@ jobs:
           - 安全 DNS（DoH）与 ECH 前置域名
           - Linux 沙箱（arm64）
           - 定时任务、记忆、MCP 网络通道、通知监听、语音输入
+          - **VNC 远程桌面（0.1.54 新增）**
 
           ## 校验
           APK SHA-256：\`${sum}\`
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
+
+          ## 0.1.54-a9 新增与修复
+          - **内置 VNC 远程桌面（合并进一个 App，不再要两个软件）**：设置 › 高级 › VNC 远程桌面；同意录屏的那一刻 VNC 立刻拉起，与 AI 共用同一份录屏授权（不弹第二次）；远程画面进电脑上的 VNC 客户端（TightVNC/TigerVNC/AVNC 等），鼠标点按、拖动、滚轮、右键=返回、文字输入走无障碍服务
+          - VNC 配置界面：端口（默认 5900）、访问密码（可留空）、只看不操作、画面尺寸（360/720/1080 或原始）、开机自启；常驻通知显示连接地址、可一键关
+          - **开机自启 + 后台驻留**：前台服务常驻（START_STICKY 被杀重建）；安卓 9 上录屏授权重启后自动还原，开机即恢复远程桌面，无需重新点授权；安卓 14 起系统不再允许复用，需重新同意一次
+          - 画面优化：Zlib 压缩矩形 + 32px 瓦片差量刷新，720p 档位局域网 5-10 帧可用；旋转时经 DesktopSize 通知客户端改画布，不掉线重连
+          - **修复手机操作手势在安卓九上必然崩溃**：GestureDescription.Builder.setDisplayId 是 API 30 方法，安卓 9/10 上未门禁直接 NoSuchMethodError；已加 Build.VERSION 分支（旧系统手势落主屏）
 
           ## 0.1.53-a9 修复（安卓九真机实测反馈）
           - 修复安卓九启动即闪退：启动时清理 MediaStore 待定条目的五处调用直接触碰 API 29 类，安卓九上无此 API 即崩
@@ -114,7 +122,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.53-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.54-android9.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: Upload test reports on failure
         if: failure()

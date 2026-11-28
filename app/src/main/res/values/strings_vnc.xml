@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">VNC remote desktop</string>
+    <string name="vnc_entry_sub">View and control this phone from a computer over VNC</string>
+    <string name="vnc_group_control">Control</string>
+    <string name="vnc_switch">VNC server</string>
+    <string name="vnc_switch_sub">Shares the screen with the same recording consent as the AI</string>
+    <string name="vnc_projection">Screen recording consent</string>
+    <string name="vnc_projection_sub">Granted once for both AI and VNC; VNC starts the moment it is granted</string>
+    <string name="vnc_a11y">Accessibility service</string>
+    <string name="vnc_a11y_sub">Remote mouse and keyboard work through it</string>
+    <string name="vnc_view_only">View only</string>
+    <string name="vnc_view_only_sub">Remote side can watch but not touch</string>
+    <string name="vnc_no_input_note">Accessibility is off; the remote side can only watch until it is turned on.</string>
+    <string name="vnc_group_connection">Connection</string>
+    <string name="vnc_port">Port</string>
+    <string name="vnc_password">Password</string>
+    <string name="vnc_password_empty">Empty = no password</string>
+    <string name="vnc_scale">Picture size</string>
+    <string name="vnc_scale_sub">Smaller saves bandwidth</string>
+    <string name="vnc_address">Connection address</string>
+    <string name="vnc_address_off">Not running</string>
+    <string name="vnc_group_persist">Startup and persistence</string>
+    <string name="vnc_boot">Start on boot</string>
+    <string name="vnc_boot_sub">Keeps running in the background after reboot; Android 14+ asks again after reboot</string>
+    <string name="vnc_status_waiting">Waiting for screen recording consent</string>
+    <string name="vnc_status_listening">Listening on port %1$d</string>
+    <string name="vnc_notif_title">VNC remote desktop</string>
+    <string name="vnc_notif_body">Connect from your computer: %1$s</string>
+    <string name="vnc_notif_waiting">VNC waiting for screen recording</string>
+    <string name="vnc_notif_waiting_body">Open the app and grant screen recording; sharing starts right away</string>
+    <string name="vnc_notif_port_busy">Port %1$d is in use; pick another in settings</string>
+    <string name="vnc_port_busy">Port is in use; change it in settings</string>
+    <string name="vnc_turn_off">Turn off</string>
+</resources>

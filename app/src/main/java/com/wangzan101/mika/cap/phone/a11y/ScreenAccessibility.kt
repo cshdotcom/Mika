@@ -134,10 +134,10 @@ open class ScreenAccessibility : AccessibilityService() {
 
     private suspend fun dispatch(displayId: Int, strokes: List<GestureDescription.StrokeDescription>): Boolean {
         val service = instance.value ?: return false
-        val gesture = GestureDescription.Builder()
-            .setDisplayId(displayId)
-            .apply { strokes.forEach(::addStroke) }
-            .build()
+        val builder = GestureDescription.Builder().apply { strokes.forEach(::addStroke) }
+        // setDisplayId 是安卓 11(API 30)才有的;更早的系统手势只落在主屏(不指定屏号的默认行为),这里照旧落主屏
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) builder.setDisplayId(displayId)
+        val gesture = builder.build()
         suspend fun send(): Boolean = suspendCancellableCoroutine { cont ->
             val callback = object : GestureResultCallback() {
                 override fun onCompleted(gestureDescription: GestureDescription) {

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">Удалённый рабочий стол VNC</string>
+    <string name="vnc_entry_sub">Смотрите и управляйте этим телефоном с компьютера по VNC</string>
+    <string name="vnc_group_control">Управление</string>
+    <string name="vnc_switch">Служба VNC</string>
+    <string name="vnc_switch_sub">Использует то же разрешение на запись экрана, что и ИИ</string>
+    <string name="vnc_projection">Разрешение на запись экрана</string>
+    <string name="vnc_projection_sub">Общее для ИИ и VNC; как только дано — VNC сразу запускается</string>
+    <string name="vnc_a11y">Служба специальных возможностей</string>
+    <string name="vnc_a11y_sub">Удалённые мышь и клавиатура работают через неё</string>
+    <string name="vnc_view_only">Только просмотр</string>
+    <string name="vnc_view_only_sub">Удалённая сторона может смотреть, но не трогать</string>
+    <string name="vnc_no_input_note">Специальные возможности выключены: удалённая сторона может только смотреть.</string>
+    <string name="vnc_group_connection">Соединение</string>
+    <string name="vnc_port">Порт</string>
+    <string name="vnc_password">Пароль доступа</string>
+    <string name="vnc_password_empty">Пусто = без пароля</string>
+    <string name="vnc_scale">Размер картинки</string>
+    <string name="vnc_scale_sub">Меньше — экономия трафика</string>
+    <string name="vnc_address">Адрес подключения</string>
+    <string name="vnc_address_off">Не запущено</string>
+    <string name="vnc_group_persist">Запуск и удержание</string>
+    <string name="vnc_boot">Автозапуск при загрузке</string>
+    <string name="vnc_boot_sub">После перезагрузки продолжает работать в фоне; на Android 14+ нужно повторно разрешить</string>
+    <string name="vnc_status_waiting">Ожидание разрешения на запись экрана</string>
+    <string name="vnc_status_listening">Ожидание на порту %1$d</string>
+    <string name="vnc_notif_title">Удалённый рабочий стол VNC</string>
+    <string name="vnc_notif_body">Подключайтесь с компьютера: %1$s</string>
+    <string name="vnc_notif_waiting">VNC ждёт разрешение на запись экрана</string>
+    <string name="vnc_notif_waiting_body">Откройте приложение и разрешите запись — трансляция сразу начнётся</string>
+    <string name="vnc_notif_port_busy">Порт %1$d занят; смените его в настройках</string>
+    <string name="vnc_port_busy">Порт занят; смените его в настройках</string>
+    <string name="vnc_turn_off">Выключить VNC</string>
+</resources>

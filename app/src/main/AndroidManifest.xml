@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- VNC 远程桌面:录屏共享的前台服务类型(安卓 10 起声明确保类型可用) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- 语音通话:通话期间后台持麦走麦克风型前台服务；安卓 12 以下免提切换要改音频路由(普通权限,安装即授)。 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
@@ -316,6 +318,24 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps user-enabled computer access available through a private-network or USB endpoint, or an outbound connection to the user's remote gateway, so authorized clients can hand tasks to the app" />
         </service>
+
+        <!-- VNC 远程桌面:用户在设置 › 高级 › VNC 里打开才运行;常驻通知上显示连接地址、可一键停。
+             录屏授权与主屏通道共用同一份;输入用无障碍手势,不走特权通道。 -->
+        <service
+            android:name=".vnc.VncService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Serves the user-enabled remote desktop by mirroring the phone screen to the user's own VNC client on the local network, with a visible ongoing notification showing the connection address" />
+        </service>
+
+        <!-- VNC 开机自启:设置里勾了才生效;拉起 VNC 服务(录屏授权还原由服务自己做) -->
+        <receiver android:name=".vnc.VncBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- 用 ChatGPT 登录期间:用户在浏览器里登录时撑住进程,本机回调才有人接;登录一结束就停 -->
         <service

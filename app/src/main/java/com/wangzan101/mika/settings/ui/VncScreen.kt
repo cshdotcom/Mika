@@ -1,0 +1,159 @@
+package com.wangzan101.mika.settings.ui
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.R
+import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import com.wangzan101.mika.i18n.tr
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import com.wangzan101.mika.ui.components.*
+import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.vnc.VncConfig
+import com.wangzan101.mika.vnc.VncController
+import com.wangzan101.mika.vnc.VncProjection
+import com.wangzan101.mika.vnc.VncService
+import com.wangzan101.mika.vnc.VncSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * 设置 › 高级 › VNC 远程查看:同意录屏、打开 VNC、改端口/密码/清晰度、开机自启,都在这一页。
+ * 录屏授权一同意,VNC(若已开)立刻拉起——和手机操作共用同一份授权,不再弹第二次。
+ */
+@Composable
+fun VncScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val store = remember { VncSettings.get(context) }
+    var config by remember { mutableStateOf(store.config()) }
+    var projectionOn by remember { mutableStateOf(VncProjection.active()) }
+    var a11yOn by remember { mutableStateOf(false) }
+    var summary by remember { mutableStateOf<String?>(null) }
+    var scaleLabel by remember { mutableStateOf(scaleText(config.scaleShort)) }
+
+    fun refresh() {
+        config = store.config()
+        projectionOn = VncProjection.active()
+        a11yOn = ScreenAccessibility.instance.value != null
+        summary = VncService.summary()
+    }
+
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { refresh() } }
+
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
+            // 关键:同意录屏的同一刻,VNC 拉起来;授权由 AI/远程桌面共用
+            VncController.onProjectionGranted(context, result.resultCode, data)
+        }
+        refresh()
+    }
+    val a11ySettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
+
+    fun save(next: VncConfig) {
+        store.save(next)
+        config = next
+        refresh()
+    }
+
+    PageScaffold(stringResource(R.string.vnc_title), onBack) {
+        GroupLabel(stringResource(R.string.vnc_group_control))
+        GroupCard {
+            ListRow(
+                MikaIcons.Desktop, stringResource(R.string.vnc_switch), stringResource(R.string.vnc_switch_sub),
+                first = true,
+                onClick = {
+                    if (config.enabled) {
+                        save(config.copy(enabled = false))
+                        VncController.stop(context)
+                    } else {
+                        save(config.copy(enabled = true))
+                        VncController.start(context)
+                    }
+                },
+            ) { MikaSwitch(config.enabled, { save(config.copy(enabled = it)) }) }
+            ListRow(
+                MikaIcons.Shield, stringResource(R.string.vnc_projection), stringResource(R.string.vnc_projection_sub),
+                onClick = {
+                    if (projectionOn) {
+                        VncController.onProjectionLost(context)
+                    } else {
+                        consent.launch(VncProjection.consentIntent(context))
+                    }
+                    refresh()
+                },
+            ) { RowValue(if (projectionOn) tr(R.string.state_on) else tr(R.string.state_off)) }
+            ListRow(
+                MikaIcons.Gear, stringResource(R.string.vnc_a11y), stringResource(R.string.vnc_a11y_sub),
+                onClick = { a11ySettings.launch(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+            ) { RowValue(if (a11yOn) tr(R.string.state_on) else tr(R.string.state_off)) }
+            ListRow(
+                MikaIcons.Eye, stringResource(R.string.vnc_view_only), stringResource(R.string.vnc_view_only_sub),
+                onClick = { save(config.copy(viewOnly = !config.viewOnly)) },
+            ) { MikaSwitch(config.viewOnly, { save(config.copy(viewOnly = it)) }) }
+        }
+        GroupLabel(stringResource(R.string.vnc_group_connection))
+        GroupCard {
+            if (!config.viewOnly && !a11yOn) {
+                Text(
+                    stringResource(R.string.vnc_no_input_note),
+                    Modifier.fillMaxWidth().padding(start = 60.dp, end = 16.dp, bottom = 10.dp),
+                    style = MikaType.Hint, color = MikaTheme.colors.warn,
+                )
+            }
+            InputRow(stringResource(R.string.vnc_port), config.port.toString(), { text ->
+                text.toIntOrNull()?.let { save(config.copy(port = it)) }
+            }, stringResource(R.string.vnc_port), keyboard = androidx.compose.ui.text.input.KeyboardType.Number)
+            InputRow(stringResource(R.string.vnc_password), config.password, { text ->
+                save(config.copy(password = text))
+            }, stringResource(R.string.vnc_password_empty), secret = true)
+            ListRow(
+                MikaIcons.Screens, stringResource(R.string.vnc_scale), stringResource(R.string.vnc_scale_sub),
+                onClick = {
+                    val next = nextScale(config.scaleShort)
+                    scaleLabel = scaleText(next)
+                    save(config.copy(scaleShort = next))
+                },
+            ) { RowValue(scaleLabel) }
+            ListRow(MikaIcons.Link, stringResource(R.string.vnc_address)) {
+                RowValue(summary ?: tr(R.string.vnc_address_off))
+            }
+        }
+        GroupLabel(stringResource(R.string.vnc_group_persist))
+        GroupCard {
+            ListRow(
+                MikaIcons.Clock, stringResource(R.string.vnc_boot), stringResource(R.string.vnc_boot_sub), first = true,
+                onClick = { save(config.copy(bootStart = !config.bootStart)) },
+            ) { MikaSwitch(config.bootStart, { save(config.copy(bootStart = it)) }) }
+        }
+    }
+}
+
+private fun nextScale(current: Int): Int {
+    val scales = VncSettings.SCALES
+    val index = scales.indexOf(current).let { if (it < 0) 1 else it }
+    return scales[(index + 1) % scales.size]
+}
+
+private fun scaleText(value: Int): String = when (value) {
+    0 -> "100%"
+    360 -> "360 px"
+    720 -> "720 px"
+    1080 -> "1080 px"
+    else -> "$value px"
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">سطح المكتب البعيد VNC</string>
+    <string name="vnc_entry_sub">شاهد وتحكم في هذا الهاتف من الحاسوب عبر VNC</string>
+    <string name="vnc_group_control">التحكم</string>
+    <string name="vnc_switch">خدمة VNC</string>
+    <string name="vnc_switch_sub">تشارك نفس إذن تسجيل الشاشة مع المساعد</string>
+    <string name="vnc_projection">إذن تسجيل الشاشة</string>
+    <string name="vnc_projection_sub">مشترك بين المساعد وVNC؛ بموافقته يبدأ VNC فورًا</string>
+    <string name="vnc_a11y">خدمة إمكانية الوصول</string>
+    <string name="vnc_a11y_sub">الفأرة ولوحة المفاتيح البعيدتان تعملان عبرها</string>
+    <string name="vnc_view_only">عرض فقط</string>
+    <string name="vnc_view_only_sub">الطرف البعيد يشاهد ولا يلمس</string>
+    <string name="vnc_no_input_note">خدمة إمكانية الوصول متوقفة؛ الطرف البعيد يشاهد فقط.</string>
+    <string name="vnc_group_connection">الاتصال</string>
+    <string name="vnc_port">المنفذ</string>
+    <string name="vnc_password">كلمة مرور الوصول</string>
+    <string name="vnc_password_empty">فارغة = بدون كلمة مرور</string>
+    <string name="vnc_scale">حجم الصورة</string>
+    <string name="vnc_scale_sub">الأصغر يوفر النطاق الترددي</string>
+    <string name="vnc_address">عنوان الاتصال</string>
+    <string name="vnc_address_off">غير مشغّل</string>
+    <string name="vnc_group_persist">التشغيل والبقاء</string>
+    <string name="vnc_boot">التشغيل مع بدء الجهاز</string>
+    <string name="vnc_boot_sub">يستمر في الخلفية بعد إعادة التشغيل؛ Android 14+ يطلب الإذن مجددًا</string>
+    <string name="vnc_status_waiting">بانتظار إذن تسجيل الشاشة</string>
+    <string name="vnc_status_listening">بانتظار اتصال على المنفذ %1$d</string>
+    <string name="vnc_notif_title">سطح المكتب البعيد VNC</string>
+    <string name="vnc_notif_body">اتصل من الحاسوب: %1$s</string>
+    <string name="vnc_notif_waiting">VNC بانتظار تسجيل الشاشة</string>
+    <string name="vnc_notif_waiting_body">افتح التطبيق ووافق على التسجيل ليبدأ المشاركة فورًا</string>
+    <string name="vnc_notif_port_busy">المنفذ %1$d مشغول؛ غيّره من الإعدادات</string>
+    <string name="vnc_port_busy">المنفذ مشغول؛ غيّره من الإعدادات</string>
+    <string name="vnc_turn_off">إيقاف VNC</string>
+</resources>

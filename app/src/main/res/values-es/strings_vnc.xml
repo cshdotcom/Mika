@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">Escritorio remoto VNC</string>
+    <string name="vnc_entry_sub">Ver y controlar este teléfono desde el ordenador por VNC</string>
+    <string name="vnc_group_control">Control</string>
+    <string name="vnc_switch">Servicio VNC</string>
+    <string name="vnc_switch_sub">Comparte el mismo permiso de grabación que la IA</string>
+    <string name="vnc_projection">Permiso de grabación de pantalla</string>
+    <string name="vnc_projection_sub">Compartido por la IA y VNC; al concederlo, VNC arranca al instante</string>
+    <string name="vnc_a11y">Servicio de accesibilidad</string>
+    <string name="vnc_a11y_sub">El ratón y teclado remotos operan a través de él</string>
+    <string name="vnc_view_only">Solo visualizar</string>
+    <string name="vnc_view_only_sub">El lado remoto puede mirar, no tocar</string>
+    <string name="vnc_no_input_note">Accesibilidad desactivada: el lado remoto solo puede mirar hasta activarla.</string>
+    <string name="vnc_group_connection">Conexión</string>
+    <string name="vnc_port">Puerto</string>
+    <string name="vnc_password">Contraseña de acceso</string>
+    <string name="vnc_password_empty">Vacía = sin contraseña</string>
+    <string name="vnc_scale">Tamaño de imagen</string>
+    <string name="vnc_scale_sub">Más pequeño ahorra ancho de banda</string>
+    <string name="vnc_address">Dirección de conexión</string>
+    <string name="vnc_address_off">No en ejecución</string>
+    <string name="vnc_group_persist">Inicio y permanencia</string>
+    <string name="vnc_boot">Arranque al encender</string>
+    <string name="vnc_boot_sub">Sigue en segundo tras reiniciar; Android 14+ pide el permiso otra vez</string>
+    <string name="vnc_status_waiting">Esperando permiso de grabación</string>
+    <string name="vnc_status_listening">Escuchando en el puerto %1$d</string>
+    <string name="vnc_notif_title">Escritorio remoto VNC</string>
+    <string name="vnc_notif_body">Conéctate desde el ordenador: %1$s</string>
+    <string name="vnc_notif_waiting">VNC espera la grabación de pantalla</string>
+    <string name="vnc_notif_waiting_body">Abre la app y concede el permiso; el uso compartido empieza enseguida</string>
+    <string name="vnc_notif_port_busy">Puerto %1$d ocupado; cámbialo en ajustes</string>
+    <string name="vnc_port_busy">Puerto ocupado; cámbialo en ajustes</string>
+    <string name="vnc_turn_off">Apagar VNC</string>
+</resources>

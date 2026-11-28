@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vnc_title">میزکار از راه دور VNC</string>
+    <string name="vnc_entry_sub">دیدن و کنترل این گوشی از رایانه با VNC</string>
+    <string name="vnc_group_control">کنترل</string>
+    <string name="vnc_switch">خدمت VNC</string>
+    <string name="vnc_switch_sub">همان مجوز ضبط صفحه را با دستیار هوشمند به اشتراک می‌گذارد</string>
+    <string name="vnc_projection">مجوز ضبط صفحه</string>
+    <string name="vnc_projection_sub">مشترک میان دستیار و VNC؛ با موافقت، VNC فوراً اجرا می‌شود</string>
+    <string name="vnc_a11y">خدمت دسترس‌پذیری</string>
+    <string name="vnc_a11y_sub">موس و کیبورد از راه دور از طریق آن کار می‌کنند</string>
+    <string name="vnc_view_only">فقط نمایش</string>
+    <string name="vnc_view_only_sub">طرف دور فقط می‌بیند، دست نمی‌زند</string>
+    <string name="vnc_no_input_note">دسترس‌پذیری خاموش است؛ طرف دور فقط می‌تواند ببیند.</string>
+    <string name="vnc_group_connection">اتصال</string>
+    <string name="vnc_port">درگاه</string>
+    <string name="vnc_password">گذرواژه دسترسی</string>
+    <string name="vnc_password_empty">خالی = بدون گذرواژه</string>
+    <string name="vnc_scale">اندازه تصویر</string>
+    <string name="vnc_scale_sub">کوچک‌تر یعنی پهنای باند کمتر</string>
+    <string name="vnc_address">نشانی اتصال</string>
+    <string name="vnc_address_off">در حال اجرا نیست</string>
+    <string name="vnc_group_persist">روشن‌ماندن</string>
+    <string name="vnc_boot">اجرای خودکار در راه‌اندازی</string>
+    <string name="vnc_boot_sub">پس از ری‌استارت در پس‌زمینه می‌ماند؛ در Android 14+ دوباره اجازه می‌خواهد</string>
+    <string name="vnc_status_waiting">در انتظار مجوز ضبط صفحه</string>
+    <string name="vnc_status_listening">گوش‌دادن روی درگاه %1$d</string>
+    <string name="vnc_notif_title">میزکار از راه دور VNC</string>
+    <string name="vnc_notif_body">از رایانه وصل شوید: %1$s</string>
+    <string name="vnc_notif_waiting">VNC در انتظار ضبط صفحه</string>
+    <string name="vnc_notif_waiting_body">برنامه را باز کنید و ضبط را بپذیرید تا هم‌رسانی شروع شود</string>
+    <string name="vnc_notif_port_busy">درگاه %1$d اشغال است؛ در تنظیمات عوضش کنید</string>
+    <string name="vnc_port_busy">درگاه اشغال است؛ در تنظیمات عوضش کنید</string>
+    <string name="vnc_turn_off">خاموش کردن VNC</string>
+</resources>

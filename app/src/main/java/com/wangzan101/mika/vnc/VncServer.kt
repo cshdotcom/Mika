@@ -1,0 +1,464 @@
+package com.wangzan101.mika.vnc
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.util.Log
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.SocketException
+import java.security.SecureRandom
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.zip.Deflater
+import javax.crypto.Cipher
+import javax.crypto.spec.SecretKeySpec
+
+/**
+ * VNC(RFB 3.8)服务器:在同一进程里把手机画面发给远程的 VNC 客户端、把客户端的鼠标键盘转成无障碍操作。
+ *
+ * 画面走 [VncCapture](与 AI 的主屏通道共用同一份录屏授权,不重复要权限);输入走 [VncInput](无障碍手势与 SET_TEXT)。
+ * 每个客户端连接一条独立线程,经典的一问一答节奏:客户端请求一帧、服务器送一帧,自然限速、也最省电。
+ *
+ * 协议要点(按 RFB 3.8 规范;老客户端自动落回 3.3 的握手):
+ * - 安全:没设密码时列表里只给 None;设了密码给 VNC-Auth(DES 挑战应答,密码最多取 8 字节、按位反转成 DES 密钥)。
+ * - 编码:像素一律 32bpp 0RGB888,字节序写成 R,G,B,0xFF(客户端按位移自解);矩形用 Raw(0) 或 Zlib(6),
+ *   Zlib 每个矩形独立成流,逐块压缩;旋转/改尺寸用 DesktopSize 伪矩形(0x100)通知客户端改画布,不认识的客户端断线重连。
+ * - 增量刷新:32 像素瓦片与上一帧比,脏瓦片拼成横条发送;脏得太多就整幅发一条,省海量小矩形的开销。
+ */
+class VncServer(
+    private val context: Context,
+    private val capture: VncCapture,
+    private val input: VncInput,
+    private val config: () -> VncConfig,
+) {
+    private var serverSocket: ServerSocket? = null
+    private var acceptThread: Thread? = null
+    private val sessions = CopyOnWriteArrayList<Session>()
+    @Volatile private var listenPort = -1
+
+    /** 在 [port] 上开始接受连接;已在听就先关旧的。端口被占等失败如实返回 false。 */
+    @Synchronized fun start(port: Int): Boolean {
+        stop()
+        return try {
+            val socket = ServerSocket()
+            socket.reuseAddress = true
+            socket.bind(InetSocketAddress(port), 4)
+            serverSocket = socket
+            listenPort = port
+            acceptThread = Thread({ acceptLoop(socket) }, "vnc-accept").apply { start() }
+            Log.i(TAG, "listening on $port")
+            true
+        } catch (t: Throwable) {
+            Log.w(TAG, "cannot listen on $port: ${t.javaClass.simpleName}")
+            runCatching { socket.close() }
+            serverSocket = null
+            listenPort = -1
+            false
+        }
+    }
+
+    /** 停掉服务器:不再接受连接、所有客户端断开。 */
+    @Synchronized fun stop() {
+        val socket = serverSocket
+        serverSocket = null
+        val thread = acceptThread
+        acceptThread = null
+        listenPort = -1
+        runCatching { socket?.close() }
+        sessions.forEach { it.close() }
+        sessions.clear()
+        thread?.let { runCatching { it.interrupt() } }
+    }
+
+    fun port(): Int = listenPort
+
+    fun clientCount(): Int = sessions.count { it.isAlive }
+
+    private fun acceptLoop(socket: ServerSocket) {
+        while (!socket.isClosed) {
+            val client = try {
+                socket.accept()
+            } catch (t: Throwable) {
+                if (socket.isClosed) return
+                Log.w(TAG, "accept failed: ${t.javaClass.simpleName}")
+                return
+            }
+            if (serverSocket == null) {
+                runCatching { client.close() }
+                return
+            }
+            val session = Session(client)
+            sessions.add(session)
+            session.start()
+        }
+    }
+
+    /** 一个远程客户端:握手完成后进入消息循环,画面按请求推送;线程结束前把自己从列表里摘掉。 */
+    private inner class Session(private val socket: java.net.Socket) : Thread("vnc-session") {
+        private lateinit var fromClient: DataInputStream
+        private lateinit var toClient: DataOutputStream
+        /** 客户端声明支持的编码;Raw 恒可用。 */
+        private var zlibOk = false
+        private var desktopSizeOk = false
+        /** 本会话告知客户端的画布尺寸;与捕获帧不符时先发 DesktopSize 通知。 */
+        private var fbW = -1
+        private var fbH = -1
+        /** 上一帧已发的像素,供增量比对;为 null 表示下一帧整幅发。 */
+        private var lastSent: IntArray? = null
+        private val deflater = Deflater(6)
+        @Volatile private var closed = false
+
+        fun close() {
+            closed = true
+            runCatching { socket.close() }
+        }
+
+        override fun run() {
+            try {
+                socket.soTimeout = 0
+                socket.tcpNoDelay = true
+                fromClient = DataInputStream(socket.getInputStream().buffered(16 * 1024))
+                toClient = DataOutputStream(socket.getOutputStream().buffered(64 * 1024))
+                handshake()
+                serve()
+            } catch (t: Throwable) {
+                Log.i(TAG, "session ended: ${t.javaClass.simpleName}")
+            } finally {
+                close()
+                sessions.remove(this)
+            }
+        }
+
+        private fun handshake() {
+            toClient.write(PROTOCOL_VERSION)
+            toClient.flush()
+            val clientVersion = ByteArray(12)
+            readFully(clientVersion)
+            val text = clientVersion.decodeToString()
+            val major = text.substring(3, 6).trimStart('0').ifEmpty { "3" }.toIntOrNull() ?: 3
+            val minor = text.substring(7, 10).trimStart('0').ifEmpty { "3" }.toIntOrNull() ?: 3
+            if (major != 3) throw IOException("unsupported RFB major $major")
+            val rfbMinor = minor.coerceAtMost(8)
+            val password = config().password
+            if (rfbMinor >= 7) {
+                if (password.isNullOrEmpty()) {
+                    toClient.writeByte(1)
+                    toClient.writeByte(SECURITY_NONE)
+                } else {
+                    toClient.writeByte(1)
+                    toClient.writeByte(SECURITY_VNC_AUTH)
+                }
+                toClient.flush()
+                val choice = fromClient.read()
+                when (choice) {
+                    SECURITY_NONE -> if (rfbMinor >= 8) toClient.writeInt(0)
+                    SECURITY_VNC_AUTH -> vncAuth(password, rfbMinor)
+                    else -> throw IOException("unsupported security type $choice")
+                }
+                toClient.flush()
+            } else {
+                // 3.3 的握手:服务器直接给一个 u32 安全类型
+                if (password.isNullOrEmpty()) {
+                    toClient.writeInt(SECURITY_NONE)
+                } else {
+                    toClient.writeInt(SECURITY_VNC_AUTH)
+                    vncAuth(password, rfbMinor)
+                }
+                toClient.flush()
+            }
+            // ClientInit:1 字节共享标志(忽略),回 ServerInit
+            fromClient.read()
+            val frame = capture.snapshot()
+            val w = frame?.w ?: capture.expectedWidth
+            val h = frame?.h ?: capture.expectedHeight
+            fbW = w
+            fbH = h
+            toClient.writeShort(w)
+            toClient.writeShort(h)
+            toClient.write(PIXEL_FORMAT)
+            val name = "Mika".toByteArray(Charsets.ISO_8859_1)
+            toClient.writeInt(name.size)
+            toClient.write(name)
+            toClient.flush()
+        }
+
+        /** DES 挑战应答:密码按 VNC 规则(至多 8 字节、逐字节位反转)当密钥加密 16 字节挑战,比对客户端的应答。 */
+        private fun vncAuth(password: String, rfbMinor: Int) {
+            val challenge = ByteArray(16)
+            SecureRandom().nextBytes(challenge)
+            toClient.write(challenge)
+            toClient.flush()
+            val response = ByteArray(16)
+            readFully(response)
+            val ok = runCatching {
+                val cipher = Cipher.getInstance("DES/ECB/NoPadding")
+                cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(vncKey(password), "DES"))
+                cipher.doFinal(challenge).contentEquals(response)
+            }.getOrDefault(false)
+            // 认证结果字 3.7/3.8 都要回;失败原因文本的长度字只有 3.8 要(这里给零长)
+            toClient.writeInt(if (ok) 0 else 1)
+            if (!ok && rfbMinor >= 8) toClient.writeInt(0)
+            if (!ok) throw IOException("vnc auth failed")
+        }
+
+        private fun serve() {
+            while (!closed) {
+                val type = try {
+                    fromClient.read()
+                } catch (t: SocketException) {
+                    break
+                }
+                if (type < 0) break
+                when (type) {
+                    MSG_SET_PIXEL_FORMAT -> skipFully(3 + 16)
+                    MSG_SET_ENCODINGS -> {
+                        skipFully(1)
+                        val count = fromClient.readShort().toInt()
+                        repeat(maxOf(0, count)) {
+                            val encoding = fromClient.readInt()
+                            if (encoding == ENC_ZLIB) zlibOk = true
+                            if (encoding == ENC_DESKTOP_SIZE) desktopSizeOk = true
+                        }
+                    }
+                    MSG_FRAMEBUFFER_UPDATE_REQUEST -> {
+                        val incremental = fromClient.read()
+                        skipFully(1)
+                        val x = fromClient.readShort().toInt()
+                        val y = fromClient.readShort().toInt()
+                        val w = fromClient.readShort().toInt()
+                        val h = fromClient.readShort().toInt()
+                        sendUpdate(incremental != 0)
+                    }
+                    MSG_KEY_EVENT -> {
+                        val down = fromClient.read()
+                        skipFully(2)
+                        val keysym = fromClient.readInt()
+                        if (down != 0) input.key(keysym)
+                    }
+                    MSG_POINTER_EVENT -> {
+                        val mask = fromClient.read()
+                        val x = fromClient.readShort().toInt()
+                        val y = fromClient.readShort().toInt()
+                        input.pointer(mask, x, y)
+                    }
+                    MSG_CLIENT_CUT_TEXT -> {
+                        skipFully(3)
+                        val length = fromClient.readInt()
+                        if (length < 0 || length > 1_000_000) break
+                        val text = ByteArray(length)
+                        readFully(text)
+                        runCatching {
+                            val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return@runCatching
+                            clipboard.setPrimaryClip(ClipData.newPlainText("vnc", text.decodeToString()))
+                        }
+                    }
+                    else -> throw IOException("unknown message $type")
+                }
+            }
+        }
+
+        /** 把当前画面(与上一帧的差量)发给客户端;画布尺寸变了先发 DesktopSize 通知。 */
+        private fun sendUpdate(incremental: Boolean) {
+            // 还没画面:等一小会儿(捕获一般几百毫秒内出第一帧);再没有就发空更新,客户端稍后再要
+            var frame = capture.snapshot()
+            if (frame == null) {
+                capture.awaitFrame(400)
+                frame = capture.snapshot() ?: run {
+                    toClient.writeByte(MSG_SERVER_FRAMEBUFFER_UPDATE)
+                    toClient.writeByte(0)
+                    toClient.writeShort(0)
+                    toClient.flush()
+                    return
+                }
+            }
+            if (frame.w != fbW || frame.h != fbH) {
+                if (!desktopSizeOk) throw IOException("framebuffer resized without desktop-size support")
+                toClient.writeByte(MSG_SERVER_FRAMEBUFFER_UPDATE)
+                toClient.writeByte(0)
+                toClient.writeShort(1)
+                toClient.writeShort(0)
+                toClient.writeShort(0)
+                toClient.writeShort(frame.w)
+                toClient.writeShort(frame.h)
+                toClient.writeInt(ENC_DESKTOP_SIZE)
+                toClient.flush()
+                fbW = frame.w
+                fbH = frame.h
+                lastSent = null
+                return
+            }
+            val pixels = frame.pixels
+            val previous = lastSent
+            val full = !incremental || previous == null || previous.size != pixels.size
+            val rects: List<Rect> = if (full) {
+                listOf(Rect(0, 0, frame.w, frame.h))
+            } else {
+                diffTiles(previous!!, pixels, frame.w, frame.h)
+            }
+            if (rects.isEmpty()) {
+                toClient.writeByte(MSG_SERVER_FRAMEBUFFER_UPDATE)
+                toClient.writeByte(0)
+                toClient.writeShort(0)
+                toClient.flush()
+                return
+            }
+            toClient.writeByte(MSG_SERVER_FRAMEBUFFER_UPDATE)
+            toClient.writeByte(0)
+            toClient.writeShort(rects.size)
+            for (rect in rects) {
+                toClient.writeShort(rect.x)
+                toClient.writeShort(rect.y)
+                toClient.writeShort(rect.w)
+                toClient.writeShort(rect.h)
+                val raw = pixelsToBytes(rect, pixels, frame.w)
+                if (zlibOk && rect.w * rect.h >= 64) {
+                    toClient.writeInt(ENC_ZLIB)
+                    val compressed = deflate(raw)
+                    toClient.writeInt(compressed.size)
+                    toClient.write(compressed)
+                } else {
+                    toClient.writeInt(ENC_RAW)
+                    toClient.write(raw)
+                }
+            }
+            toClient.flush()
+            lastSent = pixels.copyOf()
+        }
+
+        private fun pixelsToBytes(rect: Rect, pixels: IntArray, stride: Int): ByteArray {
+            val out = ByteArray(rect.w * rect.h * 4)
+            var o = 0
+            for (row in 0 until rect.h) {
+                val base = (rect.y + row) * stride + rect.x
+                for (column in 0 until rect.w) {
+                    val color = pixels[base + column]
+                    out[o++] = (color shr 16).toByte()
+                    out[o++] = (color shr 8).toByte()
+                    out[o++] = color.toByte()
+                    out[o++] = 0xFF.toByte()
+                }
+            }
+            return out
+        }
+
+        private fun deflate(data: ByteArray): ByteArray {
+            deflater.reset()
+            deflater.setInput(data)
+            deflater.finish()
+            val buffer = ByteArray(maxOf(1024, data.size / 2))
+            val out = ByteArrayOutputStream(data.size / 2 + 32)
+            while (!deflater.finished()) {
+                val n = deflater.deflate(buffer)
+                if (n > 0) out.write(buffer, 0, n)
+            }
+            return out.toByteArray()
+        }
+
+        private fun readFully(target: ByteArray) {
+            var read = 0
+            while (read < target.size) {
+                val n = fromClient.read(target, read, target.size - read)
+                if (n < 0) throw IOException("eof")
+                read += n
+            }
+        }
+
+        private fun skipFully(n: Int) {
+            var left = n
+            while (left > 0) {
+                val skipped = fromClient.skip(left.toLong()).toInt()
+                if (skipped <= 0) {
+                    if (fromClient.read() < 0) throw IOException("eof")
+                    left--
+                } else {
+                    left -= skipped
+                }
+            }
+        }
+    }
+
+    /** 差量:32 像素瓦片比对,同一行里相邻的脏瓦片拼成横条;脏得太多(超 256 瓦)就整幅发。 */
+    private fun diffTiles(previous: IntArray, current: IntArray, w: Int, h: Int): List<Rect> {
+        val tile = 32
+        val cols = (w + tile - 1) / tile
+        val rows = (h + tile - 1) / tile
+        val rects = ArrayList<Rect>()
+        var dirtyTiles = 0
+        for (row in 0 until rows) {
+            val y0 = row * tile
+            val y1 = minOf(h, y0 + tile)
+            var runStart = -1
+            var runEnd = 0
+            for (column in 0 until cols) {
+                val x0 = column * tile
+                val x1 = minOf(w, x0 + tile)
+                var dirty = false
+                var y = y0
+                while (!dirty && y < y1) {
+                    val base = y * w + x0
+                    if (intMismatch(previous, current, base, x1 - x0)) dirty = true
+                    y++
+                }
+                if (dirty) {
+                    dirtyTiles++
+                    if (runStart < 0) runStart = x0
+                    runEnd = x1
+                } else if (runStart >= 0) {
+                    rects.add(Rect(runStart, y0, runEnd - runStart, y1 - y0))
+                    runStart = -1
+                }
+            }
+            if (runStart >= 0) rects.add(Rect(runStart, y0, runEnd - runStart, y1 - y0))
+        }
+        if (dirtyTiles > 256) return listOf(Rect(0, 0, w, h))
+        return rects
+    }
+
+    private fun intMismatch(a: IntArray, b: IntArray, base: Int, width: Int): Boolean {
+        for (i in 0 until width) {
+            if (a[base + i] != b[base + i]) return true
+        }
+        return false
+    }
+
+    internal data class Rect(val x: Int, val y: Int, val w: Int, val h: Int)
+
+    private companion object {
+        const val TAG = "MikaVnc"
+        val PROTOCOL_VERSION = "RFB 003.008\n".toByteArray(Charsets.ISO_8859_1)
+        const val SECURITY_NONE = 1
+        const val SECURITY_VNC_AUTH = 2
+        const val MSG_SET_PIXEL_FORMAT = 0
+        const val MSG_SET_ENCODINGS = 2
+        const val MSG_FRAMEBUFFER_UPDATE_REQUEST = 3
+        const val MSG_KEY_EVENT = 4
+        const val MSG_POINTER_EVENT = 5
+        const val MSG_CLIENT_CUT_TEXT = 6
+        const val MSG_SERVER_FRAMEBUFFER_UPDATE = 0
+        const val ENC_RAW = 0
+        const val ENC_ZLIB = 6
+        const val ENC_DESKTOP_SIZE = 0x100
+        /** 32bpp/24depth/大端 1/真彩 1/各分量 max 255/R16 G8 B0 + 3 字节填充。 */
+        val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 255, 0, 255, 0, 255, 16, 8, 0, 0, 0, 0)
+    }
+}
+
+/** VNC 密码按规范取前 8 字节、逐字节按位反转当 DES 密钥。 */
+internal fun vncKey(password: String): ByteArray {
+    val bytes = password.take(8).toByteArray(Charsets.ISO_8859_1)
+    val key = ByteArray(8)
+    for (i in bytes.indices) key[i] = reverseBits(bytes[i].toInt() and 0xFF).toByte()
+    return key
+}
+
+internal fun reverseBits(value: Int): Int {
+    var x = value and 0xFF
+    x = ((x and 0x55) shl 1) or ((x shr 1) and 0x55)
+    x = ((x and 0x33) shl 2) or ((x shr 2) and 0x33)
+    x = ((x and 0x0F) shl 4) or ((x shr 4) and 0x0F)
+    return x
+}
