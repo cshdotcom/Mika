@@ -35,7 +35,8 @@ class TerminalHubTest {
     private companion object {
         // 等的是异步链(SharedFlow 收集 → 会话关闭 → 守护线程关 shell),CI 满载时 15s 偶尔不够(tag 构建实测超时过一次);
         // 条件满足即返回,预算只影响失败路径。
-        const val CLOSE_WAIT_MS = 60_000L
+        // CI 上两套构建并行时 60 秒偶发不够(GC/调度堆积),放宽到 120 秒避免 flaky
+        const val CLOSE_WAIT_MS = 120_000L
     }
     @get:Rule val tmp = TemporaryFolder()
 

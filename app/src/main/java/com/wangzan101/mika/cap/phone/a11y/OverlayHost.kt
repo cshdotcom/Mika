@@ -178,7 +178,10 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         }
     }
 
-    /** 此刻屏幕的大小和四边被系统栏、刘海占掉的部分(转屏后跟着变)。读不到时退回显示尺寸,上下各留一条状态栏常见的高度。 */
+    /** 此刻屏幕的大小和四边被系统栏、刘海占掉的部分(转屏后跟着变)。读不到时退回显示尺寸,上下各留一条状态栏常见的高度。
+     * (WindowMetrics 一族是安卓 11 起的;安卓九/十上抛的 NoSuchMethodError 是 Error 不是 Exception,
+     * 但 runCatching 收 Throwable,照样落到回退分支——故意不改写法,保持一个兜底。)**/
+    @android.annotation.SuppressLint("NewApi")
     fun area(): OverlayArea = runCatching {
         val m = wm().currentWindowMetrics
         val i = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -197,7 +200,9 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         .map { readImeTop() }
         .distinctUntilChanged()
 
-    /** Enabled only for the optional fullscreen preference. No screenshots, text or app content. */
+    /** Enabled only for the optional fullscreen preference. No screenshots, text or app content.
+     * (同上:安卓九/十拿不到 WindowMetrics 时,runCatching 收 Throwable 落回 false。)**/
+    @android.annotation.SuppressLint("NewApi")
     fun fullscreenChanges(): Flow<Boolean> = flow {
         while (currentCoroutineContext().isActive) {
             emit(runCatching {
@@ -360,11 +365,11 @@ class OverlayWindow internal constructor(
         try {
             withTimeoutOrNull(GONE_WAIT_MS) {
                 suspendCancellableCoroutine { cont ->
+                    // registerFrameCommitCallback 是安卓 10 起才有的;安卓九用画前一拍顶上,语义一致
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
                         frame.invalidate()
                     } else {
-                        // registerFrameCommitCallback 是 API 29 的;安卓九用画前一拍顶上,语义一致
                         frame.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
                             override fun onPreDraw(): Boolean {
                                 frame.viewTreeObserver.removeOnPreDrawListener(this)

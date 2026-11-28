@@ -33,6 +33,8 @@ import android.os.Build
 internal class ShellContext private constructor(base: Context) : ContextWrapper(base) {
     override fun getPackageName(): String = SHELL_PACKAGE
     override fun getOpPackageName(): String = SHELL_PACKAGE
+    // AttributionSource 是安卓 12 起才有的类;这个重写只有系统(12+)才会调,旧系统不会走到
+    @SuppressLint("NewApi")
     override fun getAttributionSource(): AttributionSource =
         AttributionSource.Builder(SHELL_UID).setPackageName(SHELL_PACKAGE).build()
     override fun getApplicationContext(): Context = this

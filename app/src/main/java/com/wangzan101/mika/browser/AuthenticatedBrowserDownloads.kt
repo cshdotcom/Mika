@@ -22,7 +22,9 @@ import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
-/** Downloads carrying WebView credentials need control of the headers on each HTTP hop. */
+/** Downloads carrying WebView credentials need control of the headers on each HTTP hop.
+ * (安卓九(API<29)不实例化这个类:MediaStore.Downloads 集合与 IS_PENDING 都是安卓 10 起才有的,BrowserDownloads 在旧系统早退到 LegacyBrowserDownloads。) */
+@android.annotation.SuppressLint("NewApi")
 internal class AuthenticatedBrowserDownloads(context: Context) {
     private val resolver = context.contentResolver
     private val packageName = context.packageName

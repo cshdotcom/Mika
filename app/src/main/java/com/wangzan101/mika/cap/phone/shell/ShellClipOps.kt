@@ -34,8 +34,10 @@ internal fun ShellService.canReadClipboard(): Boolean = runCatching {
     val granted = context.checkPermission(READ_CLIPBOARD_IN_BACKGROUND, Process.myPid(), Process.myUid()) ==
         PackageManager.PERMISSION_GRANTED
     val ops = context.getSystemService(AppOpsManager::class.java)
-    granted && ops.unsafeCheckOpNoThrow(OPSTR_READ_CLIPBOARD, Process.myUid(), ShellContext.SHELL_PACKAGE) ==
-        AppOpsManager.MODE_ALLOWED
+    // unsafeCheckOpNoThrow 是安卓 10 起才有的;更早的系统没有这条查法,按权限授予与否判断(shell 助手本就只在安卓 11+ 上运行)
+    granted && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+        ops.unsafeCheckOpNoThrow(OPSTR_READ_CLIPBOARD, Process.myUid(), ShellContext.SHELL_PACKAGE) ==
+        AppOpsManager.MODE_ALLOWED)
 }.getOrDefault(false)
 
 internal fun ShellService.suppressOverlay(clip: ClipData): ClipData {
