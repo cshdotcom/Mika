@@ -207,8 +207,10 @@ class VncServer(
             val clientVersion = ByteArray(12)
             readFully(clientVersion)
             val text = clientVersion.decodeToString()
-            val major = text.substring(3, 6).trimStart('0').ifEmpty { "3" }.toIntOrNull() ?: 3
-            val minor = text.substring(7, 10).trimStart('0').ifEmpty { "3" }.toIntOrNull() ?: 3
+            // RFB 003.008\n:「RFB 」占 0-3,major 4-6,「.」在 7,minor 8-10。之前读偏了一位
+            // (把 ".00" 当 minor,解不出来落到 3),所有 3.7/3.8 客户端都被按 3.3 应答,握手字节流整个错位。
+            val major = text.substring(4, 7).trimStart('0').ifEmpty { "3" }.toIntOrNull() ?: 3
+            val minor = text.substring(8, 11).trimStart('0').ifEmpty { "3" }.toIntOrNull() ?: 3
             if (major != 3) throw IOException("unsupported RFB major $major")
             val rfbMinor = minor.coerceAtMost(8)
             val password = config().password
@@ -267,9 +269,11 @@ class VncServer(
                 cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(vncKey(password), "DES"))
                 cipher.doFinal(challenge).contentEquals(response)
             }.getOrDefault(false)
-            // 认证结果字 3.7/3.8 都要回;失败原因文本的长度字只有 3.8 要(这里给零长)
+            // 认证结果字 3.7/3.8 都要回;失败原因文本的长度字只有 3.8 要(这里给零长)。
+            // 抛异常断线前必须先 flush:结果字还在 64K 缓冲里没发出去的话,客户端收不到「认证失败」、只能干等到超时
             toClient.writeInt(if (ok) 0 else 1)
             if (!ok && rfbMinor >= 8) toClient.writeInt(0)
+            toClient.flush()
             if (!ok) throw IOException("vnc auth failed")
         }
 
@@ -539,6 +543,8 @@ class VncServer(
         val redShift: Int,
         val greenShift: Int,
         val blueShift: Int,
+        /** 未被位移占用的最低 8 位(默认格式)写什么;客户端按规范忽略它,默认沿用一直发的 0xFF。 */
+        private val pad: Int = 0,
     ) {
         val bytesPerPixel: Int = bitsPerPixel / 8
 
@@ -552,9 +558,9 @@ class VncServer(
                     out[offset] = (value ushr 24).toByte()
                     out[offset + 1] = (value ushr 16).toByte()
                     out[offset + 2] = (value ushr 8).toByte()
-                    out[offset + 3] = value.toByte()
+                    out[offset + 3] = (value or pad).toByte()
                 } else {
-                    out[offset] = value.toByte()
+                    out[offset] = (value or pad).toByte()
                     out[offset + 1] = (value ushr 8).toByte()
                     out[offset + 2] = (value ushr 16).toByte()
                     out[offset + 3] = (value ushr 24).toByte()
@@ -639,8 +645,8 @@ class VncServer(
         const val ENC_DESKTOP_SIZE = 0x100
         /** 32bpp/24depth/大端 1/真彩 1/各分量 max 255/R24 G16 B8 + 3 字节填充:线上每像素按 R,G,B,0xFF 发,大端下分量位移就是 24/16/8。 */
         val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 0xFF.toByte(), 0, 0xFF.toByte(), 0, 0xFF.toByte(), 24, 16, 8, 0, 0, 0)
-        /** 服务器默认像素格式(客户端没另设时):与 ServerInit 里的 [PIXEL_FORMAT] 逐字节对应。 */
-        val DEFAULT_FORMAT = ClientFormat(32, true, true, 255, 255, 255, 24, 16, 8)
+        /** 服务器默认像素格式(客户端没另设时):与 ServerInit 里的 [PIXEL_FORMAT] 逐字节对应,低位填充沿用 0xFF。 */
+        val DEFAULT_FORMAT = ClientFormat(32, true, true, 255, 255, 255, 24, 16, 8, 0xFF)
     }
 }
 
