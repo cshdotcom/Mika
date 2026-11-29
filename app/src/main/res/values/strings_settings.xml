@@ -359,4 +359,9 @@
         <item quantity="other">%1$d GB</item>
     </plurals>
     <string name="settings_android_below12">Phone control on this Android runs through Shizuku or a USB start command from a computer (see Phone control), or on the main screen via screen recording (see Background capabilities).</string>
+    <string name="doh_ipv6">Prefer IPv6</string>
+    <string name="doh_ipv6_sub">When a name resolves to both IPv4 and IPv6, connect over IPv6 first (the same switch as preferIPv6 in fluxdo)</string>
+    <string name="doh_test">Test servers</string>
+    <string name="doh_testing">Testing…</string>
+    <string name="doh_test_note">Tap to time one real lookup against each preset; the fastest is tagged on its button.</string>
 </resources>

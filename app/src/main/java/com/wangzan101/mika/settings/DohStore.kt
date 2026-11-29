@@ -24,7 +24,10 @@ class DohStore(private val prefs: SharedPreferences, private val onChange: () ->
         val echEnabled = prefs.getBoolean(KEY_ECH_ENABLED, false)
         val domains = prefs.getStringSet(KEY_ECH_DOMAINS, null).orEmpty()
             .filter { it.isNotBlank() }.sorted()
-        return DohConfig(enabled, server, bootstrap, com.wangzan101.mika.core.net.EchFronting(echEnabled, domains))
+        return DohConfig(
+            enabled, server, bootstrap, com.wangzan101.mika.core.net.EchFronting(echEnabled, domains),
+            preferIpv6 = prefs.getBoolean(KEY_IPV6, false),
+        )
     }
 
     /** 存下配置;非法域名丢弃。 */
@@ -37,6 +40,7 @@ class DohStore(private val prefs: SharedPreferences, private val onChange: () ->
             .putString(KEY_BOOTSTRAP, config.bootstrap.trim())
             .putBoolean(KEY_ECH_ENABLED, config.ech.enabled)
             .putStringSet(KEY_ECH_DOMAINS, domains.toSet())
+            .putBoolean(KEY_IPV6, config.preferIpv6)
             .apply()
         onChange()
     }
@@ -48,6 +52,7 @@ class DohStore(private val prefs: SharedPreferences, private val onChange: () ->
         private const val KEY_BOOTSTRAP = "bootstrap"
         private const val KEY_ECH_ENABLED = "ech_enabled"
         private const val KEY_ECH_DOMAINS = "ech_domains"
+        private const val KEY_IPV6 = "prefer_ipv6"
 
         @Volatile private var instance: DohStore? = null
 

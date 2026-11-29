@@ -22,7 +22,7 @@
     <string name="vnc_address_off">未執行</string>
     <string name="vnc_group_persist">開機與駐留</string>
     <string name="vnc_boot">開機自啟</string>
-    <string name="vnc_boot_sub">重新開機後在背景繼續守著;Android 14 起開機要再同意一次錄製</string>
+    <string name="vnc_boot_sub">重新開機後自己起來守著;打開 Mika 系統錄製畫面框自動彈回來,點一下「開始」即恢復</string>
     <string name="vnc_status_waiting">等待螢幕錄製授權</string>
     <string name="vnc_status_listening">監聽連接埠 %1$d</string>
     <string name="vnc_notif_title">VNC 遠端桌面</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">連接埠 %1$d 被占用;請在設定中更換</string>
     <string name="vnc_port_busy">連接埠被占用;請在設定中更換</string>
     <string name="vnc_turn_off">關閉 VNC</string>
+    <string name="projection_holder_notif">Mika 保持錄幕授權中（供 AI 操作手機和 VNC 使用）</string>
+    <string name="vnc_address_more">其他可連位址：</string>
+    <string name="vnc_copy_hint">點按複製位址</string>
+    <string name="vnc_address_copied">位址已複製</string>
+    <string name="vnc_adb_title">從電腦遠端開啟（adb / shell）</string>
+    <string name="vnc_command_copied">指令已複製</string>
 </resources>

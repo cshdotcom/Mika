@@ -48,4 +48,5 @@
     <string name="and_more">" dan lainnya"</string>
     <string name="capsule_hide">Matikan kapsul</string>
     <string name="capsule_hidden_hint">Kapsul mengambang dimatikan. Aktifkan lagi di %1$s › %2$s.</string>
+    <string name="capsule_dot_desc">Mika sedang mengontrol ponsel. Ketuk untuk menampilkan kembali jendela mengambang</string>
 </resources>

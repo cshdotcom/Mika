@@ -18,7 +18,8 @@ import java.net.NetworkInterface
  * VNC 的前台服务:用户打开 VNC 后常驻,常驻通知上写着连接地址、能一键关。
  *
  * 生命周期:设置里打开 → [VncController.start];录屏授权到位时自动起;配置改动时重启一遍;
- * 开机广播按设置拉起(先试还原授权,安卓 14 起还原不了就停在「等授权」状态)。
+ * 开机广播按设置拉起:录屏票据跟不了重启(系统规则,各版本皆然),开机后停在「等授权」,
+ * 用户一打开 App 系统录屏框就弹回来(VncController.promptConsentOnOpen),同意后立刻开始共享。
  * 被系统回收会重建(START_STICKY),重建走同一套启动逻辑。
  */
 class VncService : Service() {
@@ -43,12 +44,18 @@ class VncService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val config = VncSettings.get(this).config()
-        // 授权还没接住时先试还原(安卓 14 前的重启还原、同进程重拉),再进前台:安卓 10 起带 mediaProjection
-        // 类型的前台服务必须先拿到投影,顺序不能反
-        if (!VncProjection.active()) {
-            VncProjection.restore(this)
+        // 电脑经 adb、或经 Shizuku 的 shell 直接点亮/关停:--ez enable true|false(可选 --ei port 端口);
+        // 不带参数就是按手机上存的开关(重新)拉起
+        intent?.let { i ->
+            val stored = VncSettings.get(this).config()
+            val enable = if (i.hasExtra(EXTRA_ENABLE)) i.getBooleanExtra(EXTRA_ENABLE, true) else null
+            val port = if (i.hasExtra(EXTRA_PORT)) i.getIntExtra(EXTRA_PORT, stored.port) else null
+            if (enable != null || port != null) {
+                VncSettings.get(this).save(stored.copy(enabled = enable ?: stored.enabled, port = port ?: stored.port))
+            }
         }
+        val config = VncSettings.get(this).config()
+        // 安卓 10 起带 mediaProjection 类型的前台服务必须先拿到投影,顺序不能反:没授权先按 specialUse 进前台等着
         // startForegroundService 之后必须尽快进前台,哪怕马上要退出;系统不让进前台时也如实退出
         runCatching {
             enterForeground(VncProjection.active())
@@ -74,9 +81,6 @@ class VncService : Service() {
         appliedScale = config.scaleShort
         appliedEnabled = config.enabled
         teardown()
-        if (!VncProjection.active()) {
-            VncProjection.restore(this)
-        }
         if (!VncProjection.active()) {
             Log.i(TAG, "vnc waiting for projection consent")
             notifyWaiting(config)
@@ -208,6 +212,9 @@ class VncService : Service() {
     companion object {
         private const val TAG = "MikaVnc"
         private const val ACTION_STOP = "stop"
+        /** adb/shell 直接点亮用的两个 intent 扩展(见 onStartCommand)。 */
+        const val EXTRA_ENABLE = "enable"
+        const val EXTRA_PORT = "port"
         const val NOTIFICATION_ID = 31_001
         /** 悬浮窗避让录屏的理由键:有 VNC 客户端连着。 */
         private const val CLIENTS_REASON = "vnc-clients"
@@ -225,15 +232,35 @@ class VncService : Service() {
         /** 端口自检通过:127.0.0.1 真连上并读回了握手横幅,不是只挂在「监听中」。 */
         fun verifiedListening(): Boolean = stateVerified
 
-        /** 本机能用来连接的全部 IPv4(局域网地址排前面);一台都没有时为空。 */
+        /**
+         * 本机能用来连接的全部 IPv4,按「照着连得上的把握」排:Wi-Fi(wlan)最前,其余局域网接口(以太网/USB/热点)随后,
+         * 蜂窝(rmnet 等)与隧道(VPN)最后——蜂窝的 10.x 也是「局域网地址」,以前常抢在 Wi-Fi 前面,照着连不上。一台都没有时为空。
+         */
         fun localAddresses(): List<String> = runCatching {
             NetworkInterface.getNetworkInterfaces().asSequence()
-                .flatMap { it.inetAddresses.asSequence() }
-                .filter { !it.isLoopbackAddress && it is java.net.Inet4Address }
-                .let { all -> all.filter { it.isSiteLocalAddress } + all.filter { !it.isSiteLocalAddress } }
-                .map { it.hostAddress!! }
+                .filter { runCatching { it.isUp }.getOrDefault(true) }
+                .flatMap { nic ->
+                    val rank = addressRank(nic)
+                    nic.inetAddresses.asSequence()
+                        .filter { !it.isLoopbackAddress && it is java.net.Inet4Address }
+                        .map { rank to it.hostAddress!! }
+                }
+                .sortedBy { it.first }
+                .map { it.second }
+                .distinct()
                 .toList()
         }.getOrDefault(emptyList())
+
+        /** 接口优先级:0 = Wi-Fi,1 = 其余局域网接口,2 = 蜂窝,3 = 隧道/VPN。 */
+        private fun addressRank(nic: NetworkInterface): Int {
+            val name = nic.name.lowercase()
+            return when {
+                name.startsWith("wlan") -> 0
+                name.startsWith("rmnet") || name.startsWith("ccmni") || name.startsWith("pdp") || name.startsWith("seth") -> 2
+                name.startsWith("tun") || name.startsWith("tap") || name.startsWith("ppp") || name.startsWith("vpn") || name.startsWith("ipsec") -> 3
+                else -> 1
+            }
+        }
 
         /** 给界面显示/复制用:首选地址加端口。 */
         fun addressSummary(port: Int): String = localAddresses().firstOrNull()?.let { "$it:$port" } ?: "127.0.0.1:$port"

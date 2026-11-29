@@ -22,7 +22,7 @@
     <string name="vnc_address_off">실행 중 아님</string>
     <string name="vnc_group_persist">부팅 및 상시 실행</string>
     <string name="vnc_boot">부팅 시 자동 시작</string>
-    <string name="vnc_boot_sub">재부팅 후에도 백그라운드에서 대기; Android 14부터는 재동의 필요</string>
+    <string name="vnc_boot_sub">재부팅 후 스스로 올라와 대기;Mika를 열면 화면 기록 요청이 다시 떠서 시작을 누르면 이어집니다</string>
     <string name="vnc_status_waiting">화면 녹화 권한 대기 중</string>
     <string name="vnc_status_listening">포트 %1$d 대기 중</string>
     <string name="vnc_notif_title">VNC 원격 데스크톱</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">포트 %1$d 사용 중. 설정에서 변경하세요</string>
     <string name="vnc_port_busy">포트가 사용 중입니다. 설정에서 변경하세요</string>
     <string name="vnc_turn_off">VNC 끄기</string>
+    <string name="projection_holder_notif">Mika가 화면 녹화 권한을 유지하고 있습니다(AI 휴대전화 제어 및 VNC용)</string>
+    <string name="vnc_address_more">기타 주소: </string>
+    <string name="vnc_copy_hint">탭하여 주소 복사</string>
+    <string name="vnc_address_copied">주소가 복사되었습니다</string>
+    <string name="vnc_adb_title">컴퓨터에서 켜기(adb / shell)</string>
+    <string name="vnc_command_copied">명령이 복사되었습니다</string>
 </resources>

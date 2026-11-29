@@ -17,6 +17,8 @@ data class DohConfig(
     /** DoH 服务器自己的 bootstrap IP,逗号分隔;预设服务器自动填。 */
     val bootstrap: String = "",
     val ech: EchFronting = EchFronting(),
+    /** IPv6 优先(与 fluxdo 的 preferIPv6 同款):同一个名字 IPv4/IPv6 都解析到时,IPv6 排在前面先连。 */
+    val preferIpv6: Boolean = false,
 ) {
     /** DoH 配置是否实际生效(开了且有合法服务器地址)。 */
     val active: Boolean get() = enabled && validServer(server)

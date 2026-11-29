@@ -165,6 +165,12 @@ class MainActivity : ComponentActivity() {
     private var shareHandled = false
     private var verifiedShareUris: List<String> = emptyList()
 
+    // 打开 App 时自动弹回的系统录屏框(见 onResume):同意了就按「用户同意录屏」走,远程桌面/主屏通道立刻恢复
+    private val vncConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK && result.data != null) {
+            com.wangzan101.mika.vnc.VncController.onProjectionGranted(this, result.resultCode, result.data!!)
+        }
+    }
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // 用户选过「不再询问」时系统不再弹窗,只能去设置里打开
         if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) openNotificationSettings()
@@ -314,6 +320,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         foreground = true
         monitor.refresh()
+        // VNC 开着、或以前同意过录屏,而授权没了(重启、进程被杀后系统要重新同意):系统的录屏框直接弹回来,
+        // 点一下就恢复;界面刚画出来时才弹,每个进程只提一次(VncController 里把关)
+        com.wangzan101.mika.vnc.VncController.promptConsentOnOpen(this) { vncConsent.launch(it) }
         // 回到前台时按最新设置查一次自动归档(启动时也查过,这里照顾长期不退出的进程)
         (application as MikaApp).autoArchiveNow()
     }

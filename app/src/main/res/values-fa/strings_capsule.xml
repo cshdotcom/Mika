@@ -50,4 +50,5 @@
     <string name="and_more">" و موارد دیگر"</string>
     <string name="capsule_hide">خاموش کردن کپسول</string>
     <string name="capsule_hidden_hint">کپسول شناور خاموش شد. می‌توانید آن را در %1$s › %2$s دوباره روشن کنید.</string>
+    <string name="capsule_dot_desc">Mika در حال کنترل گوشی است. برای بازگرداندن پنجره شناور ضربه بزنید</string>
 </resources>

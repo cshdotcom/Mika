@@ -18,7 +18,6 @@ import android.view.KeyEvent
 import android.view.Surface
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
-import com.wangzan101.mika.cap.phone.a11y.OverlaySuppression
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.shell.IMikaShell
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -72,18 +71,15 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
 
     // ---- 画面:录屏镜像主屏 ----
 
-    /** 镜像屏活着 = 主屏正被录屏看着:胶囊/卡片/口袋守护从画面里退场(不然挡住要看的界面,把任务逼进死循环)。 */
-    private fun mirrorShown() = OverlaySuppression.claim("mika-main-${System.identityHashCode(this)}")
-
-    /** 镜像屏没了,避让跟着退出;每个实例用自己那把键,几个任务各开各的镜像互不干扰。 */
-    private fun mirrorGone() = OverlaySuppression.release("mika-main-${System.identityHashCode(this)}")
+    // 浮层避让不在这里登记:主屏通道的避让跟任务走(任务开始收成小圆点、结束自动恢复),
+    // 不跟镜像屏走——镜像在任务里建了又拆、拆了又建,按镜像登记会漏(finishDisplay 只拆镜像),
+    // 任务结束浮层回不来,正是「悬浮窗突然不见了」的根子。见 RunPhoneStage。
 
     override fun createDisplay(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
         val projection = MainScreenProjection.projection() ?: return -1
         val display = mirrorDisplay(projection, surface, width, height, dpi) ?: return -1
         mirror?.release()
         mirror = display
-        mirrorShown()
         // 关键:镜像屏号不能当任务屏号对外报——无障碍的树/手势/事件都按屏号找窗口,镜像屏不承载窗口,
         // 报镜像号会让 AI 读到一棵空树、手势发不出去(任务屏「看不见也摸不着」)。主屏通道的任务屏
         // 就是主屏本身:报 Display.DEFAULT_DISPLAY,整条原生读屏/操作机制真正作用在主屏上;
@@ -94,21 +90,18 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     override fun releaseDisplay(displayId: Int) {
         mirror?.release()
         mirror = null
-        mirrorGone()
     }
 
     override fun resizeDisplay(displayId: Int, surface: Surface?, width: Int, height: Int, dpi: Int): Boolean {
         val projection = MainScreenProjection.projection() ?: return false
         mirror?.release()
         mirror = mirrorDisplay(projection, surface, width, height, dpi) ?: return false
-        mirrorShown()
         return true
     }
 
     override fun releaseAll() {
         mirror?.release()
         mirror = null
-        mirrorGone()
         clipBackup.set(null)
     }
 
@@ -325,10 +318,23 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
         if (packageName.isNullOrBlank()) return NO_ENTRY
         val launch = runCatching { context.packageManager.getLaunchIntentForPackage(packageName) }.getOrNull() ?: return NO_ENTRY
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return runCatching {
-            context.startActivity(launch)
-            STARTED
-        }.getOrElse { _ -> START_ERROR }
+        runCatching { context.startActivity(launch) }.getOrElse { _ -> return START_ERROR }
+        // startActivity 不报错不代表真打开了(后台启动被系统拦下时就是不报错):核实目标 App 的窗口真的上了屏,
+        // 没上屏如实报错——不然模型「以为打开了」,反复截到的都是自己(AI 死循环的一大根子)。
+        // 按目标自己的包名认(启动入口可能在别的包里);它上面压着权限框之类也算打开,桌面还停在前面不算
+        val target = launch.component?.packageName ?: packageName
+        if (target == context.packageName) return STARTED
+        val deadline = android.os.SystemClock.uptimeMillis() + STARTED_WAIT_MS
+        while (android.os.SystemClock.uptimeMillis() < deadline) {
+            if (visibleOnMainScreen(target, -1)) return STARTED
+            try {
+                Thread.sleep(120)
+            } catch (interrupted: InterruptedException) {
+                Thread.currentThread().interrupt()
+                break
+            }
+        }
+        return START_ERROR
     }
 
     private fun a11yService(): AccessibilityService? = ScreenAccessibility.instance.value
@@ -381,5 +387,7 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
         const val DISPATCH_UNCONFIRMED = 2
         const val CLIP_SET = 0
         const val CLIP_FAILED = 2
+        /** 启动 App 后等它的窗口真的上屏的最长时间(见 [startOnMain])。 */
+        const val STARTED_WAIT_MS = 2500L
     }
 }

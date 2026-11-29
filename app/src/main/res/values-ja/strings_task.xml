@@ -93,4 +93,5 @@
     <string name="task_no_phone_helper_shizuku">電話操作の準備ができていません。Shizuku を起動して Mika に権限を与えてください（または「設定 › 電話操作」を確認）。Web・ファイルタスクには影響しません。</string>
 
     <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
+    <string name="task_projection_blocked">スマホのタスクには画面録画のフォアグラウンドサービスが必要ですが、この Android バージョンではシステムがバックグラウンドからの起動を許可していません。画面録画の許可を維持したまま Mika を一度開いてから、もう一度お試しください。</string>
 </resources>

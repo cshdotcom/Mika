@@ -339,4 +339,9 @@
     <string name="background_off">Off</string>
     <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
     <string name="settings_android_below12">この Android でのスマホ操作は Shizuku または PC からの USB コマンドで行うか（「スマホ操作」を参照）、画面収録でメイン画面上で行えます（「バックグラウンド機能」を参照）。</string>
+    <string name="doh_ipv6">IPv6 を優先</string>
+    <string name="doh_ipv6_sub">名前が IPv4 と IPv6 の両方に解決される場合は、先に IPv6 で接続します（fluxdo の preferIPv6 と同じスイッチ）</string>
+    <string name="doh_test">サーバーをテスト</string>
+    <string name="doh_testing">テスト中…</string>
+    <string name="doh_test_note">タップすると各プリセットで実際の名前解決を 1 回計測し、最速のものがボタンに表示されます。</string>
 </resources>

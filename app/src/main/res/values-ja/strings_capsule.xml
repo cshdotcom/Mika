@@ -48,4 +48,5 @@
     <string name="and_more">" など"</string>
     <string name="capsule_hide">カプセルをオフ</string>
     <string name="capsule_hidden_hint">フローティングカプセルをオフにしました。「%1$s › %2$s」でもう一度オンにできます</string>
+    <string name="capsule_dot_desc">Mika がスマホを操作しています。タップするとフローティングウィンドウを戻します</string>
 </resources>

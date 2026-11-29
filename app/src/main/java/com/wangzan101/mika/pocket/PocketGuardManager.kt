@@ -131,7 +131,7 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
         if (!monitoring) return
         // 录屏画面正看着主屏(VNC 客户端连着、AI 主屏镜像通道跑着任务):整屏黑盖先撤下,
         // 不进画面、不挡 AI 要看的界面;避让结束后按新的覆盖重新计时
-        if (OverlaySuppression.active()) {
+        if (OverlaySuppression.active() || OverlaySuppression.minimized.value) {
             removeGuard()
             detector.failed()
             return

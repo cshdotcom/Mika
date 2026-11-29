@@ -668,6 +668,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         capsule.start()
         // 内置助手的真实现,并开始看着助手(Mika 进程起来后,还活着的助手会自己交接 Binder)
         phone.shellManager.start()
+        // VNC 开着时进程一起来就把服务拉起来(用户重新打开 App、系统把进程拉回都算);稍等界面进了前台再起,安卓 12+ 只许从前台起前台服务
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ com.wangzan101.mika.vnc.VncController.onAppStart(this) }, 1500)
         // 连接一可用就补上默认打开的几项能力
         phone.recovery.start()
         // 告诉内置助手:Mika 被杀后要不要把它拉起来(胶囊一直显示或有任务在跑时才要;退出期间都不要)

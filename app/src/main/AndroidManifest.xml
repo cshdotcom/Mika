@@ -322,10 +322,13 @@
         </service>
 
         <!-- VNC 远程桌面:用户在设置 › 高级 › VNC 里打开才运行;常驻通知上显示连接地址、可一键停。
-             录屏授权与主屏通道共用同一份;输入用无障碍手势,不走特权通道。 -->
+             录屏授权与主屏通道共用同一份;输入用无障碍手势,不走特权通道。
+             对外开放只为让 adb shell / Shizuku 的 shell 能直接点亮它(am start-foreground-service,与电脑连接服务同一模式):
+             调用方必须持有 INTERACT_ACROSS_USERS_FULL,shell 有,普通 App 拿不到;没有 intent-filter 不会误触发 -->
         <service
             android:name=".vnc.VncService"
-            android:exported="false"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             android:foregroundServiceType="mediaProjection|specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -338,6 +341,17 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- 持住录屏投影的前台服务(主屏通道 AI 操作手机用;安卓 10 起 createVirtualDisplay 的硬前提):
+             用户同意录屏时拉起、授权期内常驻,授权撤了收掉。不对外 -->
+        <service
+            android:name=".cap.phone.mainscreen.ProjectionHolderService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Holds the user-granted screen projection while the AI controls the phone on the main screen between tasks, so the mirror display the task reads from can be created; removed when the user revokes screen recording" />
+        </service>
 
         <!-- 用 ChatGPT 登录期间:用户在浏览器里登录时撑住进程,本机回调才有人接;登录一结束就停 -->
         <service

@@ -22,7 +22,7 @@
     <string name="vnc_address_off">در حال اجرا نیست</string>
     <string name="vnc_group_persist">روشن‌ماندن</string>
     <string name="vnc_boot">اجرای خودکار در راه‌اندازی</string>
-    <string name="vnc_boot_sub">پس از ری‌استارت در پس‌زمینه می‌ماند؛ در Android 14+ دوباره اجازه می‌خواهد</string>
+    <string name="vnc_boot_sub">پس از ری‌استارت خودش بالا می‌آید و منتظر می‌ماند؛ با باز کردن Mika درخواست ضبط صفحه دوباره می‌آید — برای ادامه «شروع» را بزنید</string>
     <string name="vnc_status_waiting">در انتظار مجوز ضبط صفحه</string>
     <string name="vnc_status_listening">گوش‌دادن روی درگاه %1$d</string>
     <string name="vnc_notif_title">میزکار از راه دور VNC</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">درگاه %1$d اشغال است؛ در تنظیمات عوضش کنید</string>
     <string name="vnc_port_busy">درگاه اشغال است؛ در تنظیمات عوضش کنید</string>
     <string name="vnc_turn_off">خاموش کردن VNC</string>
+    <string name="projection_holder_notif">Mika اجازهٔ ضبط صفحه را نگه می‌دارد (برای کنترل گوشی با هوش مصنوعی و VNC)</string>
+    <string name="vnc_address_more">سایر آدرس‌ها: </string>
+    <string name="vnc_copy_hint">برای کپی آدرس ضربه بزنید</string>
+    <string name="vnc_address_copied">آدرس کپی شد</string>
+    <string name="vnc_adb_title">روشن کردن از رایانه (adb / shell)</string>
+    <string name="vnc_command_copied">دستور کپی شد</string>
 </resources>

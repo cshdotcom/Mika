@@ -14,7 +14,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +25,7 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.web.WebProxy
 import com.wangzan101.mika.core.net.DohConfig
 import com.wangzan101.mika.core.net.DOH_PRESETS
+import com.wangzan101.mika.core.net.Doh
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.DetailNote
 import com.wangzan101.mika.ui.components.MikaDialog
@@ -30,6 +33,10 @@ import com.wangzan101.mika.ui.components.MikaSwitch
 import com.wangzan101.mika.ui.components.MikaTextField
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
 
 /**
  * 设置 › 安全 DNS 的文案(纯函数,便于测试)。
@@ -68,6 +75,11 @@ fun DohDialog(initial: DohConfig, onDismiss: () -> Unit, onSave: (DohConfig) -> 
     var bootstrap by remember { mutableStateOf(initial.bootstrap) }
     var echEnabled by remember { mutableStateOf(initial.ech.enabled) }
     var domains by remember { mutableStateOf(initial.ech.domains.joinToString("\n")) }
+    var preferIpv6 by remember { mutableStateOf(initial.preferIpv6) }
+    // 服务器测速:每个预设实测一次真实解析的毫秒数(失败为 null);测之前是空表
+    val scope = rememberCoroutineScope()
+    val latencies = remember { mutableStateMapOf<String, Long?>() }
+    var testing by remember { mutableStateOf(false) }
 
     val serverOk = server.isBlank() || DohConfig.validServer(server)
     // 服务器地址每行一个;填了地址但写不对时不能存
@@ -94,8 +106,24 @@ fun DohDialog(initial: DohConfig, onDismiss: () -> Unit, onSave: (DohConfig) -> 
                         TextButton({
                             server = preset.url
                             bootstrap = preset.bootstrap
-                        }) { Text(preset.name, style = MikaType.Hint) }
+                        }) { Text(latencies[preset.url]?.let { "${preset.name} ${it} ms" } ?: preset.name, style = MikaType.Hint) }
                     }
+                }
+                // 一键测速:各预设并行实测一次真实解析(含建连和 TLS),延迟标在按钮上,照着最快的选
+                Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(tr(R.string.doh_test_note), Modifier.padding(top = 12.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3)
+                    TextButton(
+                        enabled = !testing,
+                        onClick = {
+                            testing = true
+                            scope.launch {
+                                DOH_PRESETS.map { preset ->
+                                    async(Dispatchers.IO) { preset.url to Doh.probe(preset) }
+                                }.awaitAll().forEach { (url, ms) -> latencies[url] = ms }
+                                testing = false
+                            }
+                        },
+                    ) { Text(tr(if (testing) R.string.doh_testing else R.string.doh_test)) }
                 }
                 MikaTextField(
                     server, { server = it; }, Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -110,6 +138,14 @@ fun DohDialog(initial: DohConfig, onDismiss: () -> Unit, onSave: (DohConfig) -> 
                     singleLine = true, enabled = enabled,
                     placeholder = { Text(DohCopy.SERVER_HINT) },
                 )
+                // IPv6 优先(与 fluxdo 的 preferIPv6 同款)
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text(tr(R.string.doh_ipv6))
+                        Text(tr(R.string.doh_ipv6_sub), style = MikaType.Hint, color = MikaTheme.colors.ink3)
+                    }
+                    MikaSwitch(preferIpv6, { preferIpv6 = it })
+                }
                 Text(tr(R.string.doh_ech_title), Modifier.padding(top = 16.dp), style = MikaType.Label, color = MikaTheme.colors.ink2)
                 Text(tr(R.string.doh_ech_summary), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3)
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -131,6 +167,7 @@ fun DohDialog(initial: DohConfig, onDismiss: () -> Unit, onSave: (DohConfig) -> 
                         server = server.trim(),
                         bootstrap = bootstrap.trim(),
                         ech = initial.ech.copy(enabled = echEnabled, domains = parseDomains(domains)),
+                        preferIpv6 = preferIpv6,
                     ),
                 )
             }, enabled = valid) { Text(stringResource(R.string.save)) }

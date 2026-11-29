@@ -95,4 +95,5 @@
     <string name="trigger_failed_streak">Scheduled task failed %1$d times in a row</string>
     <string name="trigger_failed_streak_hint">You can pause or change this plan on the Scheduled tasks page.</string>
     <string name="task_no_phone_helper_shizuku">Phone control isn’t ready. Start Shizuku and grant Mika permission (or check Phone control in Settings). Web and file tasks aren’t affected.</string>
+    <string name="task_projection_blocked">The phone task needs the screen-recording foreground service, but the system will not let Mika start it from the background on this Android version. Open Mika once with screen recording still granted, then try again.</string>
 </resources>

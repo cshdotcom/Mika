@@ -22,7 +22,7 @@
     <string name="vnc_address_off">Tidak berjalan</string>
     <string name="vnc_group_persist">Mulai dan bertahan</string>
     <string name="vnc_boot">Mulai saat booting</string>
-    <string name="vnc_boot_sub">Tetap berjalan di latar belakang setelah restart; Android 14+ meminta ulang izin</string>
+    <string name="vnc_boot_sub">Naik sendiri setelah restart dan menunggu; membuka Mika memunculkan lagi permintaan rekam layar — ketuk Mulai untuk lanjut</string>
     <string name="vnc_status_waiting">Menunggu izin perekaman layar</string>
     <string name="vnc_status_listening">Mendengarkan port %1$d</string>
     <string name="vnc_notif_title">Desktop jarak jauh VNC</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">Port %1$d terpakai; ganti di pengaturan</string>
     <string name="vnc_port_busy">Port terpakai; ganti di pengaturan</string>
     <string name="vnc_turn_off">Matikan VNC</string>
+    <string name="projection_holder_notif">Mika menjaga izin perekaman layar tetap aktif (untuk kendali ponsel oleh AI dan VNC)</string>
+    <string name="vnc_address_more">Juga: </string>
+    <string name="vnc_copy_hint">Ketuk untuk menyalin alamat</string>
+    <string name="vnc_address_copied">Alamat disalin</string>
+    <string name="vnc_adb_title">Nyalakan dari komputer (adb / shell)</string>
+    <string name="vnc_command_copied">Perintah disalin</string>
 </resources>

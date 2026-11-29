@@ -6,6 +6,7 @@ import okhttp3.OkHttpClient
 import okhttp3.dnsoverhttps.DnsOverHttps
 import java.io.IOException
 import java.net.InetAddress
+import java.util.concurrent.TimeUnit
 
 /**
  * 把 [DohConfig] 变成可用的 DNS 解析([Dns]):
@@ -23,14 +24,20 @@ object Doh {
             val config = provider() ?: return Dns.SYSTEM.lookup(hostname)
             if (DohConfig.isIpLiteral(hostname) || LocalHosts.isLocal(hostname)) return Dns.SYSTEM.lookup(hostname)
             val query = config.queryName(hostname)
-            if (!config.active) return system(query)
+            if (!config.active) return preferIpv6(config, system(query))
             return try {
-                resolver(config).lookup(query)
+                preferIpv6(config, resolver(config).lookup(query))
             } catch (e: IOException) {
-                system(query)
+                preferIpv6(config, system(query))
             } catch (e: RuntimeException) {
-                system(query)
+                preferIpv6(config, system(query))
             }
+        }
+
+        /** IPv6 优先:解析结果里 IPv6 排到 IPv4 前面(OkHttp 按顺序试连,排前面就是先连);没开或只有一种地址时原样。 */
+        private fun preferIpv6(config: DohConfig, addresses: List<InetAddress>): List<InetAddress> {
+            if (!config.preferIpv6) return addresses
+            return addresses.filter { it is java.net.Inet6Address } + addresses.filter { it !is java.net.Inet6Address }
         }
 
         private fun system(host: String): List<InetAddress> = Dns.SYSTEM.lookup(host)
@@ -46,7 +53,27 @@ object Doh {
     @Synchronized
     fun resolver(config: DohConfig): Dns = cached?.takeIf { it.first == config }?.second ?: build(config).also { cached = config to it }
 
-    private fun build(config: DohConfig): Dns {
+    /** 测速用的探针名与单步超时。 */
+    private const val PROBE_HOST = "example.com"
+    private const val PROBE_TIMEOUT_MS = 3500L
+
+    /**
+     * 给一个预设服务器实测一次真实解析(含建连和 TLS 握手)的延迟,毫秒;连不上、超时、解析不出都返回 null。
+     * 设置页「服务器测速」用;阻塞调用,放到 IO 线程上跑。不走 [resolver] 的缓存,也不影响正在用的解析器。
+     */
+    fun probe(preset: DohPreset, host: String = PROBE_HOST): Long? = runCatching {
+        val quick = NetProxy.shared.client(OkHttpClient.Builder()).newBuilder()
+            .connectTimeout(PROBE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            .readTimeout(PROBE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            .callTimeout(PROBE_TIMEOUT_MS * 2, TimeUnit.MILLISECONDS)
+            .build()
+        val config = DohConfig(enabled = true, server = preset.url, bootstrap = preset.bootstrap)
+        val started = System.nanoTime()
+        build(config, quick).lookup(host)
+        (System.nanoTime() - started) / 1_000_000
+    }.getOrNull()
+
+    private fun build(config: DohConfig, client: OkHttpClient? = null): Dns {
         val url = config.server.trim().toHttpUrl()
         // 预设服务器带 bootstrap IP(字面量解析,不发 DNS 查询);给自定义地址留空时用系统解析
         val bootstrapHosts = mutableListOf<InetAddress>()
@@ -55,7 +82,7 @@ object Doh {
         }
         return DnsOverHttps.Builder()
             // DoH 查询的传输层:走用户的网络代理,和 App 其余连接一致;它自己的 DNS 是 bootstrap(系统或预设 IP)
-            .client(NetProxy.shared.client(OkHttpClient.Builder()))
+            .client(client ?: NetProxy.shared.client(OkHttpClient.Builder()))
             .url(url)
             .includeIPv6(true)
             .apply { if (bootstrapHosts.isNotEmpty()) bootstrapDnsHosts(bootstrapHosts) }

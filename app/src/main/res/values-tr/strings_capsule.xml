@@ -48,4 +48,5 @@
     <string name="and_more">" ve daha fazlası"</string>
     <string name="capsule_hide">Kapsülü kapat</string>
     <string name="capsule_hidden_hint">Yüzen kapsül kapatıldı. %1$s › %2$s\'de yeniden açabilirsiniz.</string>
+    <string name="capsule_dot_desc">Mika telefonu kontrol ediyor. Yüzen pencereyi geri getirmek için dokunun</string>
 </resources>

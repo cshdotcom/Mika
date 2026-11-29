@@ -339,4 +339,9 @@
     <string name="background_off">Off</string>
     <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
     <string name="settings_android_below12">Kontrol telepon di Android ini lewat Shizuku atau perintah USB dari komputer (lihat «Kontrol telepon»), atau di layar utama lewat perekaman layar (lihat «Kemampuan latar belakang»).</string>
+    <string name="doh_ipv6">Utamakan IPv6</string>
+    <string name="doh_ipv6_sub">Saat sebuah nama di-resolve ke IPv4 dan IPv6, sambungkan lewat IPv6 terlebih dahulu (sakelar yang sama dengan preferIPv6 di fluxdo)</string>
+    <string name="doh_test">Uji server</string>
+    <string name="doh_testing">Menguji…</string>
+    <string name="doh_test_note">Ketuk untuk mengukur satu kueri nyata di setiap preset; yang tercepat ditandai di tombolnya.</string>
 </resources>

@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.57-enhanced.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.58-enhanced.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.57-enhanced.apk
+          APK: dist/Mika-v0.1.58-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -88,11 +88,24 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 增强版 v0.1.57-e3
+          # Mika 增强版 v0.1.58-e3
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的增强发行版（**Android 9+ / API 28+**，与安卓九版同门槛）。
 
           - **修复 AI 读不到屏幕内容（核心）**：主屏通道此前把镜像屏号当任务屏号，无障碍树/元素永远为空、手势发不出去——AI 只看得到画面截图、读不到任何控件。现在主屏通道的任务屏就是主屏本身：无障碍树、元素、ref、手势、事件、输入整条原生机制真正生效；安卓 9/10 上助手虚拟屏读不了树时按原样走 OCR+画面识别的降级路径
+          ## 0.1.58-e3 新增与修复
+          - **修复 VNC「能识别到连接、就是连不上」的根因**：镜像帧按显存行对齐后的宽度上报（1080 像素的行被补到 1088），第一帧尺寸与握手时宣告的画布不一致，客户端没声明 DesktopSize 就被服务器直接断开。现在每行只取真实像素、尺寸恒等于宣告值；不认改画布通知的客户端改为自动缩放照发，不再断线
+          - **VNC 协议修正**：像素格式分量位移改为大端正确的 R24/G16/B8（原来写成 R16/G8/B0，客户端取色错位、画面偏色）；握手 10 秒限时，连上不说话的不再永久占着「有客户端」；自检探针不再被当成客户端（不再因此收起悬浮窗）；压缩等级 6 降到 3，出帧更快
+          - **VNC 监听地址修正**：Wi-Fi 排最前，蜂窝 10.x 不再抢在 Wi-Fi 前面；设置页列出全部可连地址（首选在值里、其余在副行），点一下即复制
+          - **VNC 镜像看门狗**：投影在手而镜像一帧没出（建不出来、静默死掉）时每 5 秒自动重建，不再挂着「监听中」却一片黑
+          - **AI 打不开应用、看不到屏幕、工具全报错的根因修复**：安卓 10 起 App 没有 mediaProjection 类型的前台服务在跑时 createVirtualDisplay 被系统直接拒绝。新增持投影的前台服务（ProjectionHolderService）：用户同意录屏那一刻就拉起、授权期内常驻，AI 任务用主屏通道时拿用零等待；起不来时如实提示，不再带着假象往下走
+          - **无 Shizuku 的后台保活**：录屏 + 无障碍授权过之后，持投影的前台服务一直把进程留在后台、投影不丢（安卓 10+；安卓 9 没有这个硬要求、不挂通知），关屏、切后台、任务反复用都不用再授
+          - **AI「说打开了却只截到自己」**：主屏通道启动 App 后核实目标 App 的窗口真的上了屏才报成功（最多等 2.5 秒），没上屏照实报错，模型不再被假成功骗着打转
+          - **悬浮窗「突然不见了」**：避让登记改挂任务的资源表，任务怎么收场（取消、出错、正常结束）都保证恢复；AI 在主屏操控时不再整个消失，收成右上角一颗小圆点、点它随时强制展开；助手通道（有副屏）不收；VNC 连接时仍整场退避
+          - **录屏授权的自动恢复（如实更正）**：主屏通道与 VNC 共用一份授权。授权票据只能跟着进程活——手机重启、进程被杀后系统一律要重新同意，任何安卓版本皆然（早前说明里的「重启后自动还原」从未真正成立，本版去掉）。现在进程重新起来后一打开 Mika，系统录屏框自动弹回来，点一下「开始」远程桌面和主屏通道同时恢复，不用再进设置页找；系统收走投影时状态如实回到「未授权」
+          - **激活方案补全**：VNC 可由电脑 adb 或 Shizuku 的 shell 一条命令远程点亮、关停、改端口（设置页给出命令、点一下复制），不论手机上的开关是开是关；App 重新打开或进程被拉回时 VNC 开着会自动拉起；开机自启照旧
+          - **安全 DNS 补齐 fluxdo 的两项**：IPv6 优先开关、DoH 服务器一键测速（延迟标在预设按钮上，照着最快的选）
+
           ## 0.1.57-e3 新增与修复
           - **修复 VNC 启动后无法连接**：accept 偶发失败不再退出循环；每次启动后自检真实监听（自己连一回读回握手横幅）；设置页连接地址直接显示真实 IP:端口；打开 VNC 开关未授权时直接拉起系统授权框
           - **悬浮窗不再被录进录屏画面**：AI 主屏任务、VNC 客户端连着时，胶囊/卡片/说话面板和口袋守护整块从画面里退场，结束自动回来——AI 不再被悬浮窗挡住陷入死循环
@@ -104,7 +117,7 @@ jobs:
           - **安全 DNS（DoH）与 ECH 前置域名（可自定义）**：设置 › 高级 › 安全 DNS；DoH 服务器可选预设（AliDNS / DNSPod / Cloudflare / Google / Quad9）或任意自定义地址，同时覆盖 App 自身请求与内置浏览器；「ECH 前置域名」把列表内域名的 DNS 查询换成 Cloudflare 公共 ECH 入口（cloudflare-ech.com）再以真实主机名连接——与 fluxdo 同款方案
           - **安卓 12 以下自动主屏通道**：没有无线调试的设备（Android 10/11）上，手机 App 操作自动改走主屏：录屏（MediaProjection）镜像读画面 + 无障碍手势输入 + 主屏启动 App；任务执行过程在真实屏幕上可见
           - **后台能力页**：设置 › 高级 › 后台能力——录屏授权、电池优化豁免（REQUEST_IGNORE_BATTERY_OPTIMIZATIONS）、无障碍服务状态集中一处；开机自启随安装授予（定时任务与闹钟重启后自动恢复）
-          - 版本 0.1.57-e3（versionCode 5305），与原版同源同版本区分
+          - 版本 0.1.58-e3（versionCode 5308），与原版同源同版本区分
 
           ## 其余行为
           与原版 v0.1.51 一致（内置浏览器谷歌 WebView 内核、Linux 沙箱、模型对话、定时任务等）；安卓 12 及以上仍优先走无线调试内置助手通道，主屏通道只作后备。
@@ -121,7 +134,7 @@ jobs:
           - 远程画面进电脑上的 VNC 客户端（TightVNC/TigerVNC/AVNC 等）：RFB 3.8 协议、VNC-Auth DES 密码认证、Zlib 压缩 + 32px 瓦片差量刷新、旋转经 DesktopSize 无感换画布
           - 远程操作：鼠标点按/拖动/长按、滚轮滚动、右键=返回、中键=最近任务、键盘文字经无障碍 SET_TEXT 输入（需无障碍服务，页面有状态与开关入口）
           - 配置界面：端口（默认 5900）、访问密码（可留空=免密）、只看不操作、画面尺寸（360/720/1080 或原始）、开机自启；常驻通知显示连接地址、一键关
-          - **开机自启 + 后台驻留**：前台服务常驻（START_STICKY 被杀重建）；安卓 9-13 上录屏授权重启后自动还原，开机即恢复远程桌面；安卓 14 起系统不再允许复用，如实停在「等授权」状态，重新同意一次即恢复
+          - **开机自启 + 后台驻留**：前台服务常驻（START_STICKY 被杀重建）；开机后服务自动起来守着；录屏授权跟不了重启（系统票据只能跟着进程活，各版本皆然），0.1.58 起打开 Mika 系统录屏框自动弹回、点一下即恢复
           - 新增 VncCryptoTest 协议单元测试（DES 密钥派生与挑战自洽性）
 
           ## 0.1.53-e1 新增与修复
@@ -141,14 +154,14 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.57-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.58-enhanced.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
         if: github.event_name == 'push' && github.ref == 'refs/heads/enhanced'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.57-enhanced.apk
+          APK: dist/Mika-v0.1.58-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -160,7 +173,20 @@ jobs:
           fi
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 增强版 v0.1.57
+          # Mika 增强版 v0.1.58
+
+          ## 0.1.58 修复
+          - **修复 VNC「能识别到连接、就是连不上」的根因**：镜像帧按显存行对齐后的宽度上报（1080 像素的行被补到 1088），第一帧尺寸与握手时宣告的画布不一致，客户端没声明 DesktopSize 就被服务器直接断开。现在每行只取真实像素、尺寸恒等于宣告值；不认改画布通知的客户端改为自动缩放照发，不再断线
+          - **VNC 协议修正**：像素格式分量位移改为大端正确的 R24/G16/B8（原来写成 R16/G8/B0，客户端取色错位、画面偏色）；握手 10 秒限时，连上不说话的不再永久占着「有客户端」；自检探针不再被当成客户端（不再因此收起悬浮窗）；压缩等级 6 降到 3，出帧更快
+          - **VNC 监听地址修正**：Wi-Fi 排最前，蜂窝 10.x 不再抢在 Wi-Fi 前面；设置页列出全部可连地址（首选在值里、其余在副行），点一下即复制
+          - **VNC 镜像看门狗**：投影在手而镜像一帧没出（建不出来、静默死掉）时每 5 秒自动重建，不再挂着「监听中」却一片黑
+          - **AI 打不开应用、看不到屏幕、工具全报错的根因修复**：安卓 10 起 App 没有 mediaProjection 类型的前台服务在跑时 createVirtualDisplay 被系统直接拒绝。新增持投影的前台服务（ProjectionHolderService）：用户同意录屏那一刻就拉起、授权期内常驻，AI 任务用主屏通道时拿用零等待；起不来时如实提示，不再带着假象往下走
+          - **无 Shizuku 的后台保活**：录屏 + 无障碍授权过之后，持投影的前台服务一直把进程留在后台、投影不丢（安卓 10+；安卓 9 没有这个硬要求、不挂通知），关屏、切后台、任务反复用都不用再授
+          - **AI「说打开了却只截到自己」**：主屏通道启动 App 后核实目标 App 的窗口真的上了屏才报成功（最多等 2.5 秒），没上屏照实报错，模型不再被假成功骗着打转
+          - **悬浮窗「突然不见了」**：避让登记改挂任务的资源表，任务怎么收场（取消、出错、正常结束）都保证恢复；AI 在主屏操控时不再整个消失，收成右上角一颗小圆点、点它随时强制展开；助手通道（有副屏）不收；VNC 连接时仍整场退避
+          - **录屏授权的自动恢复（如实更正）**：主屏通道与 VNC 共用一份授权。授权票据只能跟着进程活——手机重启、进程被杀后系统一律要重新同意，任何安卓版本皆然（早前说明里的「重启后自动还原」从未真正成立，本版去掉）。现在进程重新起来后一打开 Mika，系统录屏框自动弹回来，点一下「开始」远程桌面和主屏通道同时恢复，不用再进设置页找；系统收走投影时状态如实回到「未授权」
+          - **激活方案补全**：VNC 可由电脑 adb 或 Shizuku 的 shell 一条命令远程点亮、关停、改端口（设置页给出命令、点一下复制），不论手机上的开关是开是关；App 重新打开或进程被拉回时 VNC 开着会自动拉起；开机自启照旧
+          - **安全 DNS 补齐 fluxdo 的两项**：IPv6 优先开关、DoH 服务器一键测速（延迟标在预设按钮上，照着最快的选）
 
           ## 0.1.57 修复
           - **修复安全 DNS（DoH/ECH）一开就全站 net::ERR_EMPTY_RESPONSE**：本机代理读请求头的行缓冲只有 64 字节，Chromium 的 User-Agent/Cookie 等常见头一行就超长，整条连接一个字节都不回直接关闭；行缓冲扩到 64KB、超长行改为截断续读不再断链；代理 accept 偶发失败改为退避重试不再整体退出
@@ -177,7 +203,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.57-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.58-enhanced.apk" | jq -r .browser_download_url
           curl -sf -X POST \
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/plain" \
