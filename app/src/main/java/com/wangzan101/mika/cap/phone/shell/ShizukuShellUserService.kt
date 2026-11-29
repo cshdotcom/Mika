@@ -210,6 +210,9 @@ class ShizukuShellUserService : IMikaShell.Stub {
     override fun resizeDisplay(displayId: Int, surface: Surface, width: Int, height: Int, dpi: Int): Boolean =
         delegate.resizeDisplay(displayId, surface, width, height, dpi)
 
+    override fun createMirrorDisplay(surface: Surface, width: Int, height: Int, dpi: Int): Int =
+        delegate.createMirrorDisplay(surface, width, height, dpi)
+
     override fun destroy() {
         runCatching { delegate.releaseAll() }
         exitProcess(0)

@@ -9,6 +9,10 @@ import android.view.Surface
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.TAG
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.TASK_INFO
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_OWN_DISPLAY_GROUP
+import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_PUBLIC
+import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_AUTO_MIRROR
+import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_ROTATES_WITH_CONTENT
+import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_DESTROY_CONTENT_ON_REMOVAL
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.displayFlags
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.IME_POLICY
 
