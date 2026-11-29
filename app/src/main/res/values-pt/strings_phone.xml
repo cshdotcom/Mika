@@ -218,4 +218,10 @@
     <string name="phone_channel_helper">Assistente</string>
     <string name="phone_channel_mainscreen">Tela principal</string>
     <string name="phone_channel_mode_sub">Automático: o assistente vem primeiro (depuração sem fio, Shizuku ou comando USB); no Android abaixo da 12, sem assistente, recorre ao canal da tela principal (gravação de tela + acessibilidade). Assistente ou Tela principal forçam esse canal em qualquer versão.</string>
+    <string name="phone_a11y_path_1">Abra as «Configurações» do telefone</string>
+    <string name="phone_a11y_path_2">Procure «Acessibilidade»</string>
+    <string name="phone_a11y_path_3">Toque em «Aplicativos baixados»</string>
+    <string name="phone_a11y_path_4">Ative a chave da Mika</string>
+    <string name="phone_a11y_paths">Cada celular nomeia diferente: Xiaomi/Redmi: Configurações › Configurações adicionais › Acessibilidade; Huawei/Honor: Configurações › Recursos de acessibilidade › Acessibilidade; OPPO/OnePlus: Configurações › Outras configurações › Acessibilidade; vivo: Configurações › Atalhos e acessibilidade › Acessibilidade; Samsung: Configurações › Acessibilidade › Apps instalados.</string>
+    <string name="phone_a11y_shortcut">Atalho opcional: nas configurações de acessibilidade do sistema, defina o «Atalho de acessibilidade» (ou o «Botão de acessibilidade») para a Mika; depois, pressionar as duas teclas de volume (ou tocar no botão de acessibilidade da barra de navegação) liga e desliga a acessibilidade da Mika a qualquer momento.</string>
 </resources>

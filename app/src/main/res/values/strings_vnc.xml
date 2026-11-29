@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">Address copied</string>
     <string name="vnc_adb_title">Turn on from a computer (adb / shell)</string>
     <string name="vnc_command_copied">Command copied</string>
+    <string name="vnc_tile">Quick settings tile</string>
+    <string name="vnc_tile_sub">Add the tile to the quick settings panel; one tap turns the remote desktop on or off without opening the app</string>
+    <string name="vnc_tile_label">Remote desktop</string>
+    <string name="vnc_tile_listening">Listening</string>
+    <string name="vnc_tile_waiting">Tap to start</string>
+    <string name="shortcut_vnc">Remote desktop</string>
+    <string name="shortcut_vnc_long">Open and start the VNC remote desktop</string>
 </resources>

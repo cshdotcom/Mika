@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">地址已复制</string>
     <string name="vnc_adb_title">从电脑远程点亮（adb / shell）</string>
     <string name="vnc_command_copied">命令已复制</string>
+    <string name="vnc_tile">快捷设置磁贴</string>
+    <string name="vnc_tile_sub">挂进下拉通知栏，一点开关远程桌面，不用打开 App</string>
+    <string name="vnc_tile_label">远程桌面</string>
+    <string name="vnc_tile_listening">监听中</string>
+    <string name="vnc_tile_waiting">点按点亮</string>
+    <string name="shortcut_vnc">远程桌面</string>
+    <string name="shortcut_vnc_long">打开并开启 VNC 远程桌面</string>
 </resources>

@@ -218,4 +218,10 @@
     <string name="phone_channel_helper">助手</string>
     <string name="phone_channel_mainscreen">主屏</string>
     <string name="phone_channel_mode_sub">自动：助手优先（无线调试、Shizuku 或电脑 USB 启动命令），安卓 12 以下拿不到助手时自动退回主屏通道（录屏+无障碍）。助手或主屏是手动指定单一通道，各版本都生效。</string>
+    <string name="phone_a11y_path_1">打开手机的「设置」</string>
+    <string name="phone_a11y_path_2">找到「无障碍」</string>
+    <string name="phone_a11y_path_3">点「已下载的应用」</string>
+    <string name="phone_a11y_path_4">打开 Mika 的开关</string>
+    <string name="phone_a11y_paths">不同手机入口名字略有出入：小米/红米在「设置 › 更多设置 › 无障碍」；华为/荣耀在「设置 › 辅助功能 › 无障碍」；OPPO/一加在「设置 › 其他设置 › 无障碍」；vivo 在「设置 › 快捷与辅助 › 无障碍」；三星在「设置 › 辅助功能 › 已安装的应用」。</string>
+    <string name="phone_a11y_shortcut">可选的快捷开关：在系统无障碍设置里把「无障碍快捷方式」(或「无障碍按钮」)指向 Mika，以后长按两个音量键(或点导航栏的人形按钮)就能随时开关 Mika 的无障碍。</string>
 </resources>

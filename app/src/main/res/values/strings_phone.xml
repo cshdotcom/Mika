@@ -218,4 +218,10 @@
     <string name="phone_channel_helper">Helper</string>
     <string name="phone_channel_mainscreen">Main screen</string>
     <string name="phone_channel_mode_sub">Auto: the helper goes first (wireless debugging, Shizuku or a USB start command) and, on Android below 12, falls back to the main-screen channel (screen recording + accessibility) when no helper is up. Helper or Main screen forces that channel on any Android version.</string>
+    <string name="phone_a11y_path_1">Open the phone's Settings</string>
+    <string name="phone_a11y_path_2">Find “Accessibility”</string>
+    <string name="phone_a11y_path_3">Tap “Downloaded apps”</string>
+    <string name="phone_a11y_path_4">Turn on Mika's switch</string>
+    <string name="phone_a11y_paths">Phones name things differently: Xiaomi/Redmi: Settings › More settings › Accessibility; Huawei/Honor: Settings › Accessibility features › Accessibility; OPPO/OnePlus: Settings › Additional settings › Accessibility; vivo: Settings › Shortcuts &amp; accessibility › Accessibility; Samsung: Settings › Accessibility › Installed apps.</string>
+    <string name="phone_a11y_shortcut">Optional shortcut: in the system accessibility settings, point the “Accessibility shortcut” (or the “Accessibility button”) at Mika; after that, long-pressing both volume keys (or tapping the accessibility button in the navigation bar) toggles Mika’s accessibility at any time.</string>
 </resources>

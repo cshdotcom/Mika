@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">Endereço copiado</string>
     <string name="vnc_adb_title">Ativar pelo computador (adb / shell)</string>
     <string name="vnc_command_copied">Comando copiado</string>
+    <string name="vnc_tile">Bloco de ajustes rápidos</string>
+    <string name="vnc_tile_sub">Adicione o bloco ao painel de ajustes rápidos; um toque liga ou desliga a área de trabalho remota sem abrir o app</string>
+    <string name="vnc_tile_label">Área de trabalho remota</string>
+    <string name="vnc_tile_listening">Escutando</string>
+    <string name="vnc_tile_waiting">Toque para iniciar</string>
+    <string name="shortcut_vnc">Área de trabalho remota</string>
+    <string name="shortcut_vnc_long">Abrir e ligar a área de trabalho remota (VNC)</string>
 </resources>

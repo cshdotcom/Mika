@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">アドレスをコピーしました</string>
     <string name="vnc_adb_title">パソコンからオンにする（adb / shell）</string>
     <string name="vnc_command_copied">コマンドをコピーしました</string>
+    <string name="vnc_tile">クイック設定タイル</string>
+    <string name="vnc_tile_sub">タイルをクイック設定パネルに追加すると、アプリを開かずにワンタップでリモートデスクトップのオン・オフができます</string>
+    <string name="vnc_tile_label">リモートデスクトップ</string>
+    <string name="vnc_tile_listening">待機中</string>
+    <string name="vnc_tile_waiting">タップで開始</string>
+    <string name="shortcut_vnc">リモートデスクトップ</string>
+    <string name="shortcut_vnc_long">VNCリモートデスクトップを開いて起動</string>
 </resources>

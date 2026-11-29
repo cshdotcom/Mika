@@ -134,6 +134,9 @@ fun SettingsScreen(
     onOpenPersonas: (() -> Unit)? = null,
     openPhoneOps: Boolean = false,
     onPhoneOpsOpened: () -> Unit = {},
+    /** 打开时直接落到 VNC 远程桌面页(桌面「远程桌面」快捷方式、设置内跳转都走这)。 */
+    openVnc: Boolean = false,
+    onVncOpened: () -> Unit = {},
 ) {
     val configs by store.configs.collectAsState()
     val roles by store.roles.collectAsState()
@@ -151,10 +154,17 @@ fun SettingsScreen(
             onPhoneOpsOpened()
         }
     }
+    LaunchedEffect(openVnc) {
+        if (openVnc) {
+            page = SettingsPage.Vnc
+            onVncOpened()
+        }
+    }
 
     fun fix(f: Fix) = when (f) {
         Fix.AddModel -> onOpenModels()
         Fix.OpenPhoneOps -> page = SettingsPage.PhoneOps
+        Fix.OpenVnc -> page = SettingsPage.Vnc
         else -> onFix(f)
     }
     val onProblem: (Problem) -> Unit = { p -> StatusCopy.directFix(p)?.let(::fix) ?: run { explaining = p } }

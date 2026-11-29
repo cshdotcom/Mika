@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">آدرس کپی شد</string>
     <string name="vnc_adb_title">روشن کردن از رایانه (adb / shell)</string>
     <string name="vnc_command_copied">دستور کپی شد</string>
+    <string name="vnc_tile">کاشیک تنظیمات سریع</string>
+    <string name="vnc_tile_sub">کاشیک را به پنل تنظیمات سریع اضافه کنید؛ با یک لمس دسکتاپ از راه دور را بدون باز کردن برنامه روشن یا خاموش کنید</string>
+    <string name="vnc_tile_label">دسکتاپ از راه دور</string>
+    <string name="vnc_tile_listening">در حال شنیدن</string>
+    <string name="vnc_tile_waiting">برای شروع لمس کنید</string>
+    <string name="shortcut_vnc">دسکتاپ از راه دور</string>
+    <string name="shortcut_vnc_long">باز کردن و روشن کردن دسکتاپ از راه دور (VNC)</string>
 </resources>

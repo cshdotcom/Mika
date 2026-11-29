@@ -218,4 +218,10 @@
     <string name="phone_channel_helper">도우미</string>
     <string name="phone_channel_mainscreen">메인 화면</string>
     <string name="phone_channel_mode_sub">자동: 도우미 우선(무선 디버깅, Shizuku, PC의 USB 시작 명령). Android 12 미만에서 도우미를 시작할 수 없으면 메인 화면 채널(화면 녹화+접근성)로 자동 전환됩니다. 도우미/메인 화면은 수동 지정이며 모든 버전에서 동작합니다.</string>
+    <string name="phone_a11y_path_1">휴대폰의 「설정」을 여세요</string>
+    <string name="phone_a11y_path_2">「접근성」을 찾으세요</string>
+    <string name="phone_a11y_path_3">「다운로드한 앱」을 누르세요</string>
+    <string name="phone_a11y_path_4">Mika 스위치를 켜세요</string>
+    <string name="phone_a11y_paths">휴대폰마다 이름이 조금씩 다릅니다: Xiaomi/Redmi: 설정 › 추가 설정 › 접근성; Huawei/Honor: 설정 › 접근성 › 접근성; OPPO/OnePlus: 설정 › 기타 설정 › 접근성; vivo: 설정 › 바로가기 및 접근성 › 접근성; Samsung: 설정 › 접근성 › 설치된 앱.</string>
+    <string name="phone_a11y_shortcut">선택적 단축키: 시스템 접근성 설정에서 「접근성 바로가기」(또는 「접근성 버튼」)를 Mika로 지정하세요. 이후 볼륨 키 두 개를 길게 누르거나(내비게이션 바의 접근성 버튼 탭) 언제든 Mika의 접근성을 켜고 끌 수 있습니다.</string>
 </resources>

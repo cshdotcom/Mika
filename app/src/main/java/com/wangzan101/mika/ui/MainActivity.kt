@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
     private var requestedConversation by mutableStateOf<String?>(null)
     private var requestedCalls by mutableStateOf(false)
     private var requestedCallHistoryId by mutableStateOf<String?>(null)
+    private var requestedVnc by mutableStateOf(false)
     private var voiceCallSignal by mutableIntStateOf(0)
     private var openTeach by mutableStateOf(false)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
@@ -193,6 +194,7 @@ class MainActivity : ComponentActivity() {
         requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
         takeVoiceCall(intent)
         takeTeach(intent)
+        takeVnc(intent)
         shareInCurrent = savedInstanceState?.getBoolean(STATE_SHARE_IN_CURRENT, false) ?: false
         shareHandled = savedInstanceState?.getBoolean(STATE_SHARE_HANDLED, false) ?: false
         verifiedShareUris = savedInstanceState?.getStringArrayList(STATE_VERIFIED_SHARE_URIS).orEmpty()
@@ -226,6 +228,7 @@ class MainActivity : ComponentActivity() {
                         },
                         openTeach = openTeach,
                         onTeachOpened = { openTeach = false },
+                        requestedVnc = requestedVnc, onVncOpened = { requestedVnc = false },
                     )
                 }
             }
@@ -249,6 +252,7 @@ class MainActivity : ComponentActivity() {
         }
         takeVoiceCall(intent)
         takeTeach(intent)
+        takeVnc(intent)
         requestedSharedDraft?.let { app.sharedDrafts.discard(it.draft.attachments) }
         requestedSharedDraft = null
         // 界面已在后台存活时收到分享:放入当前打开的会话,而不是新建会话。
@@ -370,7 +374,7 @@ class MainActivity : ComponentActivity() {
             Fix.OpenPairingChannel -> openChannelSettings(PairingNotifier.ensureChannel(this).id)
             Fix.AddModel -> Unit // 设置页自己处理
             // 换页由 MikaRoot 处理
-            Fix.OpenPhoneSetup, Fix.OpenPhoneOps, Fix.RepairPhoneHelper -> Unit
+            Fix.OpenPhoneSetup, Fix.OpenPhoneOps, Fix.RepairPhoneHelper, Fix.OpenVnc -> Unit
             Fix.RetryPhoneHelper -> phone.pairing.scope.launch {
                 phone.sharedShell.reconnect()
                 phone.shellControl.retry()
@@ -427,6 +431,18 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(EXTRA_OPEN_VOICE_CALL)
     }
 
+    /** 桌面长按图标的「远程桌面」快捷方式:打开 VNC 设置页;带启动标记时顺手把 VNC 拉起来(从前台界面起,合法)。 */
+    private fun takeVnc(intent: Intent) {
+        if (!intent.getBooleanExtra(EXTRA_OPEN_VNC, false)) return
+        requestedVnc = true
+        intent.removeExtra(EXTRA_OPEN_VNC)
+        if (intent.getBooleanExtra(EXTRA_VNC_START, false)) {
+            val store = com.wangzan101.mika.vnc.VncSettings.get(this)
+            store.save(store.config().copy(enabled = true))
+            com.wangzan101.mika.vnc.VncController.start(this)
+        }
+    }
+
     companion object {
         const val EXTRA_OPEN_CONVERSATION = "open_conversation"
         const val EXTRA_OPEN_CALLS = "open_calls"
@@ -434,6 +450,8 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_OPEN_TEACH = "open_teach"
         const val EXTRA_TEACH_GOAL = "teach_goal"
         const val EXTRA_OPEN_VOICE_CALL = "open_voice_call"
+        const val EXTRA_OPEN_VNC = "open_vnc"
+        const val EXTRA_VNC_START = "vnc_start"
         private const val STATE_SHARE_IN_CURRENT = "share_in_current"
         private const val STATE_SHARE_HANDLED = "share_handled"
         private const val STATE_VERIFIED_SHARE_URIS = "verified_share_uris"
@@ -498,6 +516,9 @@ private fun MikaRoot(
     onSharedDraftOpened: (Boolean, SharedDraft) -> Unit,
     openTeach: Boolean,
     onTeachOpened: () -> Unit,
+    /** 桌面「远程桌面」快捷方式进来:打开设置里的 VNC 页(顺带已把 VNC 拉起来)。 */
+    requestedVnc: Boolean,
+    onVncOpened: () -> Unit,
 ) {
     val context = LocalContext.current
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
@@ -510,6 +531,7 @@ private fun MikaRoot(
     // 首次上手正在走哪一步;为空时不在上手流程里。配置模型页从哪儿来就回哪儿去
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     var openPhoneOps by rememberSaveable { mutableStateOf(false) }
+    var openVnc by rememberSaveable { mutableStateOf(false) }
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
             Fix.AddModel -> nav.push(Route.Models)
@@ -519,6 +541,10 @@ private fun MikaRoot(
             }
             Fix.OpenPhoneOps -> {
                 openPhoneOps = true
+                nav.push(Route.Settings)
+            }
+            Fix.OpenVnc -> {
+                openVnc = true
                 nav.push(Route.Settings)
             }
             else -> activityFix(fix)
@@ -603,6 +629,14 @@ private fun MikaRoot(
             focusedCallHistoryId = requestedCallHistoryId
             nav.push(Route.Calls)
             onCallsOpened()
+        }
+    }
+    // 桌面「远程桌面」快捷方式:直接落到设置的 VNC 页(VNC 已在进 App 时顺手拉起)
+    LaunchedEffect(requestedVnc) {
+        if (requestedVnc) {
+            openVnc = true
+            nav.push(Route.Settings)
+            onVncOpened()
         }
     }
     LaunchedEffect(sharedDraft) {
@@ -819,7 +853,8 @@ private fun MikaRoot(
                 updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
                 onOpenVoiceCatalog = { nav.push(Route.VoiceServices) },
                 mcpServers = app.mcpServers,
-                openPhoneOps = openPhoneOps, onPhoneOpsOpened = { openPhoneOps = false }) }
+                openPhoneOps = openPhoneOps, onPhoneOpsOpened = { openPhoneOps = false },
+                openVnc = openVnc, onVncOpened = { openVnc = false }) }
         }
         // 设置里点进去的独立页面同样用简约列表样式
         Route.Models -> com.wangzan101.mika.ui.components.PlainListTheme { ModelsScreen(store, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenVoice = { nav.push(Route.VoiceModel) }, onOpenImage = { nav.push(Route.ImageModel) }, onOpenUsage = { nav.push(Route.Usage) }, onOpenVoiceCatalog = { nav.push(Route.VoiceServices) }, onOpenCallMode = { nav.push(Route.CallMode) }) }

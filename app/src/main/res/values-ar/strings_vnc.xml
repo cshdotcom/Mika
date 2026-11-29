@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">تم نسخ العنوان</string>
     <string name="vnc_adb_title">التشغيل من الكمبيوتر (adb / shell)</string>
     <string name="vnc_command_copied">تم نسخ الأمر</string>
+    <string name="vnc_tile">لوحة الإعدادات السريعة</string>
+    <string name="vnc_tile_sub">أضِف اللوحة إلى لوحة الإعدادات السريعة؛ بلمسة واحدة تشغّل سطح المكتب البعيد أو توقفه دون فتح التطبيق</string>
+    <string name="vnc_tile_label">سطح المكتب البعيد</string>
+    <string name="vnc_tile_listening">يستمع</string>
+    <string name="vnc_tile_waiting">المس للبدء</string>
+    <string name="shortcut_vnc">سطح المكتب البعيد</string>
+    <string name="shortcut_vnc_long">فتح وتشغيل سطح المكتب البعيد (VNC)</string>
 </resources>

@@ -58,6 +58,11 @@ internal fun CapsuleController.render(s: Snapshot) {
     }
     applyDrag()
     place()
+    // 每一轮渲染都把三个窗口、说话面板和小圆点的显隐重新对齐:显隐是纯派生状态,重算一遍幂等。
+    // 只有个别路径做同步时,「点小圆点强制展开」后窗口会一直停在不可见,直到下一次避让变化才回来——悬浮窗就"不见了"。
+    syncWindowVisibility()
+    syncPanelWindow()
+    syncDotWindow(dotWanted())
     // 换了状态、件数,展开或缩回:马上恢复,重新计时;只换了一句不算(一颗上看不到那句)
     val nowLook = listOf(shown.kind, shown.pill, shown.count, shown.needCount)
     if (nowLook != look) {

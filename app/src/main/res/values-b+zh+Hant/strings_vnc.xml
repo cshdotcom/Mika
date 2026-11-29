@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">位址已複製</string>
     <string name="vnc_adb_title">從電腦遠端開啟（adb / shell）</string>
     <string name="vnc_command_copied">指令已複製</string>
+    <string name="vnc_tile">快速設定磁貼</string>
+    <string name="vnc_tile_sub">掛進下拉通知欄，一點開關遠端桌面，不用開啟 App</string>
+    <string name="vnc_tile_label">遠端桌面</string>
+    <string name="vnc_tile_listening">監聽中</string>
+    <string name="vnc_tile_waiting">點按點亮</string>
+    <string name="shortcut_vnc">遠端桌面</string>
+    <string name="shortcut_vnc_long">開啟並開啟 VNC 遠端桌面</string>
 </resources>

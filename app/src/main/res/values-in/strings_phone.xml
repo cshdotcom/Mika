@@ -218,4 +218,10 @@
     <string name="phone_channel_helper">Pembantu</string>
     <string name="phone_channel_mainscreen">Layar utama</string>
     <string name="phone_channel_mode_sub">Otomatis: pembantu lebih dulu (debug nirkabel, Shizuku, atau perintah USB); di Android di bawah 12 tanpa pembantu otomatis jatuh ke kanal layar utama (perekaman layar + aksesibilitas). Pembantu atau Layar utama memaksa kanal itu di semua versi.</string>
+    <string name="phone_a11y_path_1">Buka «Pengaturan» ponsel</string>
+    <string name="phone_a11y_path_2">Cari «Aksesibilitas»</string>
+    <string name="phone_a11y_path_3">Ketuk «Aplikasi yang diunduh»</string>
+    <string name="phone_a11y_path_4">Nyalakan tombol Mika</string>
+    <string name="phone_a11y_paths">Nama menunya berbeda-beda: Xiaomi/Redmi: Pengaturan › Setelan tambahan › Aksesibilitas; Huawei/Honor: Pengaturan › Fitur aksesibilitas › Aksesibilitas; OPPO/OnePlus: Pengaturan › Setelan lainnya › Aksesibilitas; vivo: Pengaturan › Pintasan dan aksesibilitas › Aksesibilitas; Samsung: Pengaturan › Aksesibilitas › Aplikasi terpasang.</string>
+    <string name="phone_a11y_shortcut">Opsional: di setelan aksesibilitas sistem, atur «Pintasan aksesibilitas» (atau «Tombol aksesibilitas») ke Mika; setelah itu menekan lama kedua tombol volume (atau mengetuk tombol aksesibilitas di bilah navigasi) menghidupkan atau mematikan aksesibilitas Mika kapan saja.</string>
 </resources>
