@@ -161,6 +161,8 @@ class VncServer(
         /** 客户端声明支持的编码;Raw 恒可用。 */
         private var zlibOk = false
         private var desktopSizeOk = false
+        /** 客户端经 SetPixelFormat 设的像素格式;没设过用服务器默认(droidVNC-NG 的 LibVNCServer 同样尊重客户端的选择)。 */
+        private var clientFormat = DEFAULT_FORMAT
         /** 本会话告知客户端的画布尺寸;与捕获帧不符时先发 DesktopSize 通知。 */
         private var fbW = -1
         private var fbH = -1
@@ -280,7 +282,17 @@ class VncServer(
                 }
                 if (type < 0) break
                 when (type) {
-                    MSG_SET_PIXEL_FORMAT -> skipFully(3 + 16)
+                    MSG_SET_PIXEL_FORMAT -> {
+                        // 客户端换像素格式:照它说的发(RFB 规范要求;不理会的话客户端改了格式就拿到错位颜色);
+                        // 换格式后上一帧的差量缓存作废
+                        skipFully(3)
+                        val format = ByteArray(16)
+                        readFully(format)
+                        parseFormat(format)?.let {
+                            clientFormat = it
+                            lastSent = null
+                        }
+                    }
                     MSG_SET_ENCODINGS -> {
                         skipFully(1)
                         val count = fromClient.readShort().toInt()
@@ -321,6 +333,13 @@ class VncServer(
                             val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return@runCatching
                             clipboard.setPrimaryClip(ClipData.newPlainText("vnc", text.decodeToString()))
                         }
+                    }
+                    MSG_QEMU_EXTENDED_KEY -> {
+                        // QEMU 扩展键盘事件(常见的定长扩展):subtype 1 是按下、2 是抬起;抬手不理,按下当一次键入
+                        val subtype = fromClient.read()
+                        skipFully(2)
+                        val keysym = fromClient.readInt()
+                        if (subtype == 1) input.key(keysym)
                     }
                     else -> throw IOException("unknown message $type")
                 }
@@ -411,17 +430,17 @@ class VncServer(
             return VncCapture.Frame(out, w, h, frame.realW, frame.realH)
         }
 
+        /** 按[clientFormat]把一段像素写成线上字节;默认格式下逐字节就是 R,G,B,0xFF,与原先完全一致。 */
         private fun pixelsToBytes(rect: Rect, pixels: IntArray, stride: Int): ByteArray {
-            val out = ByteArray(rect.w * rect.h * 4)
+            val format = clientFormat
+            val out = ByteArray(rect.w * rect.h * format.bytesPerPixel)
             var o = 0
             for (row in 0 until rect.h) {
                 val base = (rect.y + row) * stride + rect.x
                 for (column in 0 until rect.w) {
                     val color = pixels[base + column]
-                    out[o++] = (color shr 16).toByte()
-                    out[o++] = (color shr 8).toByte()
-                    out[o++] = color.toByte()
-                    out[o++] = 0xFF.toByte()
+                    val value = format.pack((color shr 16) and 0xFF, (color shr 8) and 0xFF, color and 0xFF)
+                    o = format.write(out, o, value)
                 }
             }
             return out
@@ -509,6 +528,89 @@ class VncServer(
 
     internal data class Rect(val x: Int, val y: Int, val w: Int, val h: Int)
 
+    /** RFB 像素格式(SetPixelFormat 那 16 个字节解出来的);[pack] 把 0..255 的分量按 max 缩放、按位移拼成线上值。 */
+    internal class ClientFormat(
+        val bitsPerPixel: Int,
+        val bigEndian: Boolean,
+        val trueColour: Boolean,
+        val redMax: Int,
+        val greenMax: Int,
+        val blueMax: Int,
+        val redShift: Int,
+        val greenShift: Int,
+        val blueShift: Int,
+    ) {
+        val bytesPerPixel: Int = bitsPerPixel / 8
+
+        fun pack(r: Int, g: Int, b: Int): Int =
+            (scale(r, redMax) shl redShift) or (scale(g, greenMax) shl greenShift) or (scale(b, blueMax) shl blueShift)
+
+        /** 按[bigEndian]把 [value] 写进 [out] 的 [offset] 起,返回写完的位置。 */
+        fun write(out: ByteArray, offset: Int, value: Int): Int = when (bytesPerPixel) {
+            4 -> {
+                if (bigEndian) {
+                    out[offset] = (value ushr 24).toByte()
+                    out[offset + 1] = (value ushr 16).toByte()
+                    out[offset + 2] = (value ushr 8).toByte()
+                    out[offset + 3] = value.toByte()
+                } else {
+                    out[offset] = value.toByte()
+                    out[offset + 1] = (value ushr 8).toByte()
+                    out[offset + 2] = (value ushr 16).toByte()
+                    out[offset + 3] = (value ushr 24).toByte()
+                }
+                offset + 4
+            }
+            3 -> {
+                if (bigEndian) {
+                    out[offset] = (value ushr 16).toByte()
+                    out[offset + 1] = (value ushr 8).toByte()
+                    out[offset + 2] = value.toByte()
+                } else {
+                    out[offset] = value.toByte()
+                    out[offset + 1] = (value ushr 8).toByte()
+                    out[offset + 2] = (value ushr 16).toByte()
+                }
+                offset + 3
+            }
+            2 -> {
+                if (bigEndian) {
+                    out[offset] = (value ushr 8).toByte()
+                    out[offset + 1] = value.toByte()
+                } else {
+                    out[offset] = value.toByte()
+                    out[offset + 1] = (value ushr 8).toByte()
+                }
+                offset + 2
+            }
+            else -> {
+                out[offset] = value.toByte()
+                offset + 1
+            }
+        }
+
+        private fun scale(component: Int, max: Int): Int =
+            if (max <= 0) 0 else if (max >= 255) component else (component * max + 127) / 255
+    }
+
+    /** SetPixelFormat 的 16 个字节解成 [ClientFormat];解不了的(伪彩、异常位深)返回 null、沿用现格式。 */
+    private fun parseFormat(bytes: ByteArray): ClientFormat? {
+        val bits = bytes[0].toInt() and 0xFF
+        if (bits != 8 && bits != 16 && bits != 24 && bits != 32) return null
+        if ((bytes[3].toInt() and 0xFF) == 0) return null
+        return ClientFormat(
+            bits,
+            bigEndian = (bytes[2].toInt() and 0xFF) != 0,
+            trueColour = true,
+            redMax = ((bytes[4].toInt() and 0xFF) shl 8) or (bytes[5].toInt() and 0xFF),
+            greenMax = ((bytes[6].toInt() and 0xFF) shl 8) or (bytes[7].toInt() and 0xFF),
+            blueMax = ((bytes[8].toInt() and 0xFF) shl 8) or (bytes[9].toInt() and 0xFF),
+            redShift = bytes[10].toInt() and 0xFF,
+            greenShift = bytes[11].toInt() and 0xFF,
+            blueShift = bytes[12].toInt() and 0xFF,
+        )
+    }
+
     private companion object {
         const val TAG = "MikaVnc"
         /** 自检连一回的连接/读横幅超时。 */
@@ -530,12 +632,15 @@ class VncServer(
         const val MSG_KEY_EVENT = 4
         const val MSG_POINTER_EVENT = 5
         const val MSG_CLIENT_CUT_TEXT = 6
+        const val MSG_QEMU_EXTENDED_KEY = 255
         const val MSG_SERVER_FRAMEBUFFER_UPDATE = 0
         const val ENC_RAW = 0
         const val ENC_ZLIB = 6
         const val ENC_DESKTOP_SIZE = 0x100
         /** 32bpp/24depth/大端 1/真彩 1/各分量 max 255/R24 G16 B8 + 3 字节填充:线上每像素按 R,G,B,0xFF 发,大端下分量位移就是 24/16/8。 */
         val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 0xFF.toByte(), 0, 0xFF.toByte(), 0, 0xFF.toByte(), 24, 16, 8, 0, 0, 0)
+        /** 服务器默认像素格式(客户端没另设时):与 ServerInit 里的 [PIXEL_FORMAT] 逐字节对应。 */
+        val DEFAULT_FORMAT = ClientFormat(32, true, true, 255, 255, 255, 24, 16, 8)
     }
 }
 

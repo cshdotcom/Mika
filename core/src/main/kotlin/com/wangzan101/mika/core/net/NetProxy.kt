@@ -1,7 +1,6 @@
 package com.wangzan101.mika.core.net
 
 import okhttp3.Credentials
-import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -71,10 +70,9 @@ class NetProxy(private val source: () -> String) {
         return response.request.newBuilder().header(PROXY_AUTHORIZATION, Credentials.basic(proxy.user, proxy.password)).build()
     }
 
-    /** 按 [builder] 建一个走这里代理设置的客户端;它的连接池会在设置改了时清掉空闲连接。
-     * 开了安全 DNS(DoH)时,客户端的域名解析走 [sharedDns](见 `Doh`):配置按需读取,改了不必重建客户端。 */
+    /** 按 [builder] 建一个走这里代理设置的客户端;它的连接池会在设置改了时清掉空闲连接。 */
     fun client(builder: OkHttpClient.Builder = OkHttpClient.Builder()): OkHttpClient =
-        builder.proxySelector(selector).proxyAuthenticator(authenticator).dns(sharedDns)
+        builder.proxySelector(selector).proxyAuthenticator(authenticator)
             .build().also { pools += WeakReference(it.connectionPool) }
 
     /** 设置改了:重新解析,空闲的连接全部断开,下一个请求按新的设置连(正在进行的请求照旧走完)。 */
@@ -118,12 +116,6 @@ class NetProxy(private val source: () -> String) {
         /** 产品里的那一份:App 启动时把 [sharedSource] 接到存着的设置上。 */
         @Volatile var sharedSource: () -> String = { "" }
         val shared: NetProxy = NetProxy { sharedSource() }
-
-        /** 安全 DNS(DoH/前置域名)的当前配置;App 启动时接到设置上,没接时(默认)用系统解析。 */
-        @Volatile var sharedDnsSource: () -> DohConfig? = { null }
-
-        /** 进程里共用的那一份动态解析:每次查询按当下配置走 DoH 或系统。 */
-        val sharedDns: Dns = Doh.dynamic { sharedDnsSource() }
 
         /** 经 [client] 建的客户端对应的那一份;别的客户端为 null。 */
         fun of(http: OkHttpClient): NetProxy? = (http.proxySelector as? Selector)?.owner
