@@ -146,9 +146,28 @@ object MainScreenProjection {
         }
     }
 
-    /** 镜像屏当前的 Surface 还给系统(置 null),镜像屏本身留着——令牌已花掉,安卓 14+ 不能再建第二块。 */
+    /** 镜像屏当前的 Surface 还给系统(置 null),镜像屏本身留着——令牌已花掉,安卓 14+ 不能再建第二块。
+     *  主屏通道的任务结束时调它;镜像空闲出来的这一刻通知关注者([watchMirror],VNC 的捕获层据此把
+     *  镜像对回自己的读帧面——事件驱动,不靠「没新帧」轮询去猜,静态屏幕不会误判成断流)。 */
     internal fun detachMirror() {
         synchronized(mirrorLock) { runCatching { mirror?.surface = null } }
+        mainScreenTaskUsingMirror = false
+        mirrorWatchers.forEach { runCatching(it) }
+    }
+
+    /** 主屏通道(AI 任务)正在用镜像屏:VNC 此时不去抢,等任务结束的 detach 事件再回收。 */
+    @Volatile internal var mainScreenTaskUsingMirror = false
+
+    private val mirrorWatchers = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
+    /** 想知道「镜像被还回来」的人(VNC 捕获层):每次 [detachMirror] 后回调一次。 */
+    internal fun watchMirror(callback: () -> Unit) {
+        mirrorWatchers += callback
+    }
+
+    /** 不再关注(捕获释放时),避免手里留着失效回调。 */
+    internal fun unwatchMirror(callback: () -> Unit) {
+        mirrorWatchers -= callback
     }
 
     /** 投影收走(用户撤授权/系统收走)时镜像屏一并放掉:令牌作废,下一轮授权从新令牌重新建。 */

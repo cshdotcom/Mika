@@ -7,7 +7,6 @@ import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
-import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Display
@@ -60,7 +59,6 @@ class VncCapture(
     @Volatile private var released = false
     /** 最近一次接不上画面的真实原因;接上后为 null。给界面/诊断展示。 */
     @Volatile private var attachFailure: String? = null
-    @Volatile private var lastFrameAt = 0L
 
     /** 开屏前先按真机屏幕与缩放算出来的尺寸;给握手阶段还没有帧时占位。 */
     val expectedWidth: Int
@@ -85,20 +83,43 @@ class VncCapture(
     }
 
     /**
-     * 看门狗:有客户端在看,而画面迟迟不来(没建出来/静默死掉/被 AI 任务的主屏通道把镜像 Surface 换走了),
-     * 就隔几秒把镜像重新对回自己的读帧面——建屏只在没有建过时发生(安卓 14+ 令牌单次),平时是 resize 级的轻触。
+     * 看门狗:只在「有客户端在看、却连第一帧都没有」时重试挂接(没建出来/静默死掉/来源还没起来),
+     * 建屏只在没有建过时发生(安卓 14+ 令牌单次),平时是 resize 级的轻触。
+     * **刻意不把「一段时间没新帧」当故障**:镜像屏对静态画面本来就不出新帧,拿它当断流会在
+     * 用户看一页不动的屏幕时反复误重挂(仿真测出的误报根子)。画面中断的恢复走事件:
+     * [mirrorWatcher](AI 任务把镜像还回来的那一刻)和服务层的来源重排。
      */
     private val watchdog: Runnable = object : Runnable {
         override fun run() {
             if (released) return
-            val stalled = targetW > 0 && clientsOnline() && power?.isInteractive != false &&
-                (synchronized(lock) { pixels == null } || SystemClock.uptimeMillis() - lastFrameAt > WATCHDOG_MS)
-            if (stalled) {
-                Log.w(TAG, "mirror idle for viewers; re-attaching ${targetW}x$targetH")
+            val noFrame = clientsOnline() && synchronized(lock) { pixels == null }
+            if (noFrame && targetW > 0 && power?.isInteractive != false && !mirrorHeldByMainScreenTask()) {
+                Log.w(TAG, "no first frame for viewers; re-attaching ${targetW}x$targetH")
                 startCapture(targetW, targetH)
             }
-            // 有客户端在看还没画面:一秒一触,快点出画面;平时五秒巡一遍
-            handler.postDelayed(this, if (stalled) NUDGE_MS else WATCHDOG_MS)
+            // 有客户端在等第一帧:一秒一触;平时五秒巡一遍
+            handler.postDelayed(this, if (noFrame) NUDGE_MS else WATCHDOG_MS)
+        }
+    }
+
+    /** AI 任务正占着共享镜像(录屏通道):VNC 不抢,等任务的 detach 事件。 */
+    private fun mirrorHeldByMainScreenTask(): Boolean =
+        VncSource.resolve(source(), shellProvider() != null, MainScreenProjection.active()) == VncSource.PROJECTION &&
+            MainScreenProjection.mainScreenTaskUsingMirror
+
+    /**
+     * 镜像被还回来(AI 任务结束)的那一刻:有客户端在看就走录屏通道的话,立刻把镜像对回自己的读帧面。
+     * 事件驱动,不等看门狗的下一轮。
+     */
+    private val mirrorWatcher: () -> Unit = {
+        handler.post {
+            if (!released && clientsOnline() &&
+                VncSource.resolve(source(), shellProvider() != null, MainScreenProjection.active()) == VncSource.PROJECTION &&
+                !MainScreenProjection.mainScreenTaskUsingMirror && targetW > 0
+            ) {
+                Log.i(TAG, "mirror returned; re-attaching for viewers")
+                startCapture(targetW, targetH)
+            }
         }
     }
 
@@ -112,6 +133,7 @@ class VncCapture(
         expectedHeight = scaled.second
         startCapture(expectedWidth, expectedHeight)
         runCatching { displayManager?.registerDisplayListener(displayListener, handler) }
+        runCatching { MainScreenProjection.watchMirror(mirrorWatcher) }
         handler.postDelayed(watchdog, WATCHDOG_MS)
     }
 
@@ -143,6 +165,7 @@ class VncCapture(
         if (released) return
         released = true
         runCatching { displayManager?.unregisterDisplayListener(displayListener) }
+        runCatching { MainScreenProjection.unwatchMirror(mirrorWatcher) }
         handler.removeCallbacksAndMessages(null)
         detachShellMirror()
         synchronized(lock) { closeSurfaceLocked() }
@@ -248,7 +271,6 @@ class VncCapture(
                 frameW = width
                 frameH = height
             }
-            lastFrameAt = SystemClock.uptimeMillis()
         } catch (t: Throwable) {
             Log.w(TAG, "frame drain failed: ${t.javaClass.simpleName}")
         } finally {

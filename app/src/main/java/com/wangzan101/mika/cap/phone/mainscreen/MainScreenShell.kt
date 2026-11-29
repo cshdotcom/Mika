@@ -46,6 +46,8 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     override fun createDisplay(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
         if (surface == null) return -1
         if (MainScreenProjection.mirrorInto(surface, width, height, dpi) != null) return -1
+        // 标记「主屏任务正在用镜像」:VNC 的捕获层据此不抢镜像,等任务结束(detach 事件)再回收
+        MainScreenProjection.mainScreenTaskUsingMirror = true
         // 关键:镜像屏号不能当任务屏号对外报——无障碍的树/手势/事件都按屏号找窗口,镜像屏不承载窗口,
         // 报镜像号会让 AI 读到一棵空树、手势发不出去(任务屏「看不见也摸不着」)。主屏通道的任务屏
         // 就是主屏本身:报 Display.DEFAULT_DISPLAY,整条原生读屏/操作机制真正作用在主屏上;
@@ -54,13 +56,16 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     }
 
     override fun releaseDisplay(displayId: Int) {
-        // 令牌是进程共享的一次性资源,这里不释放镜像屏,只把任务的 Surface 还回去
+        // 令牌是进程共享的一次性资源,这里不释放镜像屏,只把任务的 Surface 还回去;
+        // detachMirror 会清「主屏任务占用」标记并通知 VNC 捕获层:有客户端在看就立刻把镜像对回去
         MainScreenProjection.detachMirror()
     }
 
     override fun resizeDisplay(displayId: Int, surface: Surface?, width: Int, height: Int, dpi: Int): Boolean {
         if (surface == null) return false
-        return MainScreenProjection.mirrorInto(surface, width, height, dpi) == null
+        val ok = MainScreenProjection.mirrorInto(surface, width, height, dpi) == null
+        if (ok) MainScreenProjection.mainScreenTaskUsingMirror = true
+        return ok
     }
 
     /** 主屏通道(录屏后备)没有 shell 身份,建不了免授权的镜像屏:如实报「不可用」。 */
