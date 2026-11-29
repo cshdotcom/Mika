@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">헬퍼 또는 녹화 권한 대기 중</string>
     <string name="vnc_projection_failed">녹화 권한 실패: %1$s</string>
     <string name="vnc_notif_waiting_reason">상태: %1$s</string>
+    <string name="vnc_helper_group">화면 녹화 동의 없는 도우미</string>
+    <string name="vnc_helper_status">도우미 상태</string>
+    <string name="vnc_helper_running">준비됨 (동의 창 없음)</string>
+    <string name="vnc_helper_connecting">시작 중…</string>
+    <string name="vnc_helper_absent">실행되지 않음 — 경로를 고르거나 컴퓨터 명령을 사용하세요</string>
+    <string name="vnc_helper_usb">컴퓨터에서 도우미 시작 (동의·페어링 불필요)</string>
+    <string name="vnc_helper_sub">VNC의 «무선 디버깅 도우미» 화면은 이 도우미를 통해 나옵니다. 무선 디버깅, Shizuku, 컴퓨터의 adb 명령 무엇으로든 화면 녹화 동의 없이 시작할 수 있습니다. 전체 설정은 설정 › 휴대전화 작업에 있습니다.</string>
 </resources>

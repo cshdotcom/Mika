@@ -93,12 +93,28 @@ class VncCapture(
         override fun run() {
             if (released) return
             val noFrame = clientsOnline() && synchronized(lock) { pixels == null }
-            if (noFrame && targetW > 0 && power?.isInteractive != false && !mirrorHeldByMainScreenTask()) {
+            // 助手换了人(同源重启:无线调试重连、Shizuku 重启、电脑重新 adb 起了一遍)而镜像还挂在
+            // 旧实例上:重挂到新实例。身份比对是纯内存判断、不碰 binder,不会误报;服务层因此不必
+            // 整个拆掉重建(重建会停服务器、把所有客户端踢下线——「连接被意外关闭」的另一根子)
+            val helperRotated = targetW > 0 &&
+                VncSource.resolve(source(), shellProvider() != null, MainScreenProjection.active()) == VncSource.SHELL &&
+                shellProvider()?.let { it !== shellInstance } == true
+            if (helperRotated) {
+                Log.i(TAG, "helper instance rotated; re-attaching mirror")
+                startCapture(targetW, targetH)
+            } else if (noFrame && targetW > 0 && power?.isInteractive != false && !mirrorHeldByMainScreenTask()) {
                 Log.w(TAG, "no first frame for viewers; re-attaching ${targetW}x$targetH")
                 startCapture(targetW, targetH)
             }
             // 有客户端在等第一帧:一秒一触;平时五秒巡一遍
             handler.postDelayed(this, if (noFrame) NUDGE_MS else WATCHDOG_MS)
+        }
+    }
+
+    /** 服务层叫一声「来源环境变了(助手换了实例/授权回来了),重挂镜像」:不动服务器,客户端不断线。 */
+    fun refresh() {
+        handler.post {
+            if (!released && targetW > 0) startCapture(targetW, targetH)
         }
     }
 

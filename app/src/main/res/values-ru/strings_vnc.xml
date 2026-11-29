@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">Ожидание помощника или разрешения на запись</string>
     <string name="vnc_projection_failed">Ошибка разрешения на запись: %1$s</string>
     <string name="vnc_notif_waiting_reason">Статус: %1$s</string>
+    <string name="vnc_helper_group">Помощник без разрешения на запись экрана</string>
+    <string name="vnc_helper_status">Состояние помощника</string>
+    <string name="vnc_helper_running">Готов (без запроса разрешения)</string>
+    <string name="vnc_helper_connecting">Запуск…</string>
+    <string name="vnc_helper_absent">Не запущен — выберите способ или запустите командой с компьютера</string>
+    <string name="vnc_helper_usb">Запустить помощник с компьютера (без разрешения и сопряжения)</string>
+    <string name="vnc_helper_sub">Кадры «помощника беспроводной отладки» для VNC идут через этого помощника: беспроводная отладка, Shizuku или команда adb с компьютера — любой способ поднимет его, не спрашивая запись экрана. Полная настройка — в Настройки › Операции телефона.</string>
 </resources>

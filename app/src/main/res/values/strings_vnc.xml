@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">Waiting for the helper or screen recording consent</string>
     <string name="vnc_projection_failed">Screen recording consent failed: %1$s</string>
     <string name="vnc_notif_waiting_reason">Status: %1$s</string>
+    <string name="vnc_helper_group">Helper without screen-record consent</string>
+    <string name="vnc_helper_status">Helper status</string>
+    <string name="vnc_helper_running">Ready (no consent prompt)</string>
+    <string name="vnc_helper_connecting">Starting…</string>
+    <string name="vnc_helper_absent">Not running — pick a transport or use the computer command</string>
+    <string name="vnc_helper_usb">Start helper from a computer (no consent, no pairing)</string>
+    <string name="vnc_helper_sub">The VNC helper source runs on this helper: Wireless debugging, Shizuku, or a computer adb command all start it without ever asking for screen recording. Full setup and diagnostics live in Settings › Phone ops.</string>
 </resources>

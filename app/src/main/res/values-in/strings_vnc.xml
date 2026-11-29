@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">Menunggu pembantu atau izin perekaman layar</string>
     <string name="vnc_projection_failed">Izin perekaman layar gagal: %1$s</string>
     <string name="vnc_notif_waiting_reason">Status: %1$s</string>
+    <string name="vnc_helper_group">Pembantu tanpa izin perekaman layar</string>
+    <string name="vnc_helper_status">Status pembantu</string>
+    <string name="vnc_helper_running">Siap (tanpa permintaan izin)</string>
+    <string name="vnc_helper_connecting">Menyalakan…</string>
+    <string name="vnc_helper_absent">Tidak berjalan — pilih jalur atau pakai perintah komputer</string>
+    <string name="vnc_helper_usb">Nyalakan pembantu dari komputer (tanpa izin, tanpa penyambungan)</string>
+    <string name="vnc_helper_sub">Sumber «pembantu debugging nirkabel» VNC berjalan lewat pembantu ini: debugging nirkabel, Shizuku, atau perintah adb dari komputer semuanya bisa menyalakannya tanpa pernah meminta perekaman layar. Setelan lengkap ada di Setelan › Operasi telepon.</string>
 </resources>

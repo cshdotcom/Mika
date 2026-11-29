@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">در انتظار دستیار یا مجوز ضبط صفحه</string>
     <string name="vnc_projection_failed">شکست مجوز ضبط صفحه: %1$s</string>
     <string name="vnc_notif_waiting_reason">وضعیت: %1$s</string>
+    <string name="vnc_helper_group">دستیار بدون مجوز ضبط صفحه</string>
+    <string name="vnc_helper_status">وضعیت دستیار</string>
+    <string name="vnc_helper_running">آماده (بدون درخواست مجوز)</string>
+    <string name="vnc_helper_connecting">در حال راه‌اندازی…</string>
+    <string name="vnc_helper_absent">در حال اجرا نیست — یک مسیر انتخاب کنید یا از فرمان رایانه استفاده کنید</string>
+    <string name="vnc_helper_usb">راه‌اندازی دستیار از رایانه (بدون مجوز، بدون جفت‌سازی)</string>
+    <string name="vnc_helper_sub">منبع «دستیار اشکال‌زدایی بی‌سیم» VNC روی همین دستیار کار می‌کند: اشکال‌زدایی بی‌سیم، Shizuku یا فرمان adb از رایانه، هرکدام بدون پرسیدن مجوز ضبط صفحه آن را بالا می‌آورند. تنظیم کامل در تنظیمات › عملیات تلفن.</string>
 </resources>

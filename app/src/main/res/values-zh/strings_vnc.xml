@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">等待内置助手或录屏授权</string>
     <string name="vnc_projection_failed">录屏授权失败:%1$s</string>
     <string name="vnc_notif_waiting_reason">状态:%1$s</string>
+    <string name="vnc_helper_group">免录屏授权的助手</string>
+    <string name="vnc_helper_status">助手状态</string>
+    <string name="vnc_helper_running">已就绪（不弹录屏授权）</string>
+    <string name="vnc_helper_connecting">正在启动…</string>
+    <string name="vnc_helper_absent">没在跑——选一个通道，或用电脑命令</string>
+    <string name="vnc_helper_usb">用电脑命令启动助手（免授权、免配对）</string>
+    <string name="vnc_helper_sub">VNC 的「无线调试助手」画面走的就是这个助手：无线调试、Shizuku、电脑 adb 命令任一条都能把它起起来，全程不弹录屏授权。完整设置和诊断在 设置 › 手机操作。</string>
 </resources>

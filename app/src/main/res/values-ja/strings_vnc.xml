@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">ヘルパーまたは録画許可を待っています</string>
     <string name="vnc_projection_failed">録画許可に失敗しました: %1$s</string>
     <string name="vnc_notif_waiting_reason">状態: %1$s</string>
+    <string name="vnc_helper_group">画面録画許可なしのヘルパー</string>
+    <string name="vnc_helper_status">ヘルパーの状態</string>
+    <string name="vnc_helper_running">準備完了（許可ダイアログなし）</string>
+    <string name="vnc_helper_connecting">起動中…</string>
+    <string name="vnc_helper_absent">未実行 — 経路を選ぶか、パソコンのコマンドを使ってください</string>
+    <string name="vnc_helper_usb">パソコンからヘルパーを起動（許可・ペアリング不要）</string>
+    <string name="vnc_helper_sub">VNC の「ワイヤレスデバッグヘルパー」映像はこのヘルパー経由です。ワイヤレスデバッグ、Shizuku、パソコンの adb コマンドのどれでも、画面録画の許可を求めずに起動できます。完全な設定は 設定 › 端末操作 にあります。</string>
 </resources>
