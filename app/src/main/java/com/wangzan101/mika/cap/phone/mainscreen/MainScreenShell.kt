@@ -63,6 +63,9 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
         return MainScreenProjection.mirrorInto(surface, width, height, dpi) == null
     }
 
+    /** 主屏通道(录屏后备)没有 shell 身份,建不了免授权的镜像屏:如实报「不可用」。 */
+    override fun createMirrorDisplay(surface: Surface, width: Int, height: Int, dpi: Int): Int = -1
+
     override fun releaseAll() {
         MainScreenProjection.detachMirror()
         clipBackup.set(null)
