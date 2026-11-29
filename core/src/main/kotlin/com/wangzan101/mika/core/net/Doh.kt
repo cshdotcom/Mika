@@ -34,13 +34,13 @@ object Doh {
             }
         }
 
-        /** IPv6 优先:解析结果里 IPv6 排到 IPv4 前面(OkHttp 按顺序试连,排前面就是先连);没开或只有一种地址时原样。 */
-        private fun preferIpv6(config: DohConfig, addresses: List<InetAddress>): List<InetAddress> {
-            if (!config.preferIpv6) return addresses
-            return addresses.filter { it is java.net.Inet6Address } + addresses.filter { it !is java.net.Inet6Address }
-        }
-
         private fun system(host: String): List<InetAddress> = Dns.SYSTEM.lookup(host)
+    }
+
+    /** IPv6 优先:解析结果里 IPv6 排到 IPv4 前面(OkHttp 按顺序试连,排前面就是先连);没开或只有一种地址时原样。 */
+    internal fun preferIpv6(config: DohConfig, addresses: List<InetAddress>): List<InetAddress> {
+        if (!config.preferIpv6) return addresses
+        return addresses.filter { it is java.net.Inet6Address } + addresses.filter { it !is java.net.Inet6Address }
     }
 
     /** 一份按需读取当前配置的 [Dns];配置改了不必换实例,下一次查询自动用新配置。 */
