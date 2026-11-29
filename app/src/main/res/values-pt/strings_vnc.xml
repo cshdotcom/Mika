@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">Ver e controlar este telefone pelo computador via VNC</string>
     <string name="vnc_group_control">Controle</string>
     <string name="vnc_switch">Serviço VNC</string>
-    <string name="vnc_switch_sub">Compartilha a mesma permissão de gravação da IA</string>
+    <string name="vnc_switch_sub">Compartilha a tela do telefone; prefere o modo assistente quando disponível</string>
     <string name="vnc_projection">Permissão de gravação de tela</string>
     <string name="vnc_projection_sub">Compartilhada por IA e VNC; ao conceder, o VNC começa na hora</string>
     <string name="vnc_a11y">Serviço de acessibilidade</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">Escutando na porta %1$d</string>
     <string name="vnc_notif_title">Área de trabalho remota VNC</string>
     <string name="vnc_notif_body">Conecte pelo computador: %1$s</string>
-    <string name="vnc_notif_waiting">VNC aguarda a gravação de tela</string>
-    <string name="vnc_notif_waiting_body">Abra o app e conceda a gravação; o compartilhamento começa já</string>
+    <string name="vnc_notif_waiting">VNC aguardando a origem da tela</string>
+    <string name="vnc_notif_waiting_body">O compartilhamento começa assim que a origem da tela estiver pronta</string>
     <string name="vnc_notif_port_busy">Porta %1$d em uso; troque nas configurações</string>
     <string name="vnc_port_busy">Porta em uso; troque nas configurações</string>
     <string name="vnc_turn_off">Desligar VNC</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">Toque para iniciar</string>
     <string name="shortcut_vnc">Área de trabalho remota</string>
     <string name="shortcut_vnc_long">Abrir e ligar a área de trabalho remota (VNC)</string>
+    <string name="vnc_source">Origem da imagem</string>
+    <string name="vnc_source_sub">De onde vem a imagem; o modo assistente não precisa de permissão de gravação</string>
+    <string name="vnc_source_auto">Automático</string>
+    <string name="vnc_source_shell">Assistente de depuração sem fio</string>
+    <string name="vnc_source_projection">Permissão de gravação</string>
+    <string name="vnc_waiting_shell">Aguardando o assistente integrado (depuração sem fio)</string>
+    <string name="vnc_waiting_auto">Aguardando o assistente ou a permissão de gravação</string>
+    <string name="vnc_projection_failed">Falha na permissão de gravação: %1$s</string>
+    <string name="vnc_notif_waiting_reason">Estado: %1$s</string>
 </resources>

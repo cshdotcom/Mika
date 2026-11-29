@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">Смотрите и управляйте этим телефоном с компьютера по VNC</string>
     <string name="vnc_group_control">Управление</string>
     <string name="vnc_switch">Служба VNC</string>
-    <string name="vnc_switch_sub">Использует то же разрешение на запись экрана, что и ИИ</string>
+    <string name="vnc_switch_sub">Показывает экран телефона; при возможности использует режим помощника</string>
     <string name="vnc_projection">Разрешение на запись экрана</string>
     <string name="vnc_projection_sub">Общее для ИИ и VNC; как только дано — VNC сразу запускается</string>
     <string name="vnc_a11y">Служба специальных возможностей</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">Ожидание на порту %1$d</string>
     <string name="vnc_notif_title">Удалённый рабочий стол VNC</string>
     <string name="vnc_notif_body">Подключайтесь с компьютера: %1$s</string>
-    <string name="vnc_notif_waiting">VNC ждёт разрешение на запись экрана</string>
-    <string name="vnc_notif_waiting_body">Откройте приложение и разрешите запись — трансляция сразу начнётся</string>
+    <string name="vnc_notif_waiting">VNC ждёт источник экрана</string>
+    <string name="vnc_notif_waiting_body">Трансляция начнётся, как только появится источник экрана</string>
     <string name="vnc_notif_port_busy">Порт %1$d занят; смените его в настройках</string>
     <string name="vnc_port_busy">Порт занят; смените его в настройках</string>
     <string name="vnc_turn_off">Выключить VNC</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">Нажмите, чтобы включить</string>
     <string name="shortcut_vnc">Удалённый рабочий стол</string>
     <string name="shortcut_vnc_long">Открыть и включить удалённый рабочий стол (VNC)</string>
+    <string name="vnc_source">Источник картинки</string>
+    <string name="vnc_source_sub">Откуда берётся картинка; режим помощника не требует разрешения на запись экрана</string>
+    <string name="vnc_source_auto">Авто</string>
+    <string name="vnc_source_shell">Помощник беспроводной отладки</string>
+    <string name="vnc_source_projection">Разрешение на запись</string>
+    <string name="vnc_waiting_shell">Ожидание встроенного помощника (беспроводная отладка)</string>
+    <string name="vnc_waiting_auto">Ожидание помощника или разрешения на запись</string>
+    <string name="vnc_projection_failed">Ошибка разрешения на запись: %1$s</string>
+    <string name="vnc_notif_waiting_reason">Статус: %1$s</string>
 </resources>

@@ -126,6 +126,14 @@ class ShellService(
         }
     }
 
+    /** 镜像主屏(同 screenrecord 机制,不要录屏授权):VNC 等要看真实主屏的调用方用;失败如实 -1。 */
+    override fun createMirrorDisplay(surface: Surface, width: Int, height: Int, dpi: Int): Int = try {
+        mirrorVirtualDisplay(surface, width, height, dpi)
+    } catch (t: Throwable) {
+        Log.e(TAG, "createMirrorDisplay failed", t)
+        -1
+    }
+
     /** 自成一组的虚拟屏一直不睡,见 [DisplayAwake]。 */
     internal val awake by lazy {
         val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "mika-display-awake").apply { isDaemon = true } }
@@ -961,6 +969,7 @@ class ShellService(
 
         // DisplayManager.VIRTUAL_DISPLAY_FLAG_*(部分为隐藏常量)
         internal const val FLAG_PUBLIC = 1 shl 0
+        internal const val FLAG_AUTO_MIRROR = 1 shl 2
         internal const val FLAG_OWN_CONTENT_ONLY = 1 shl 3
         internal const val FLAG_SUPPORTS_TOUCH = 1 shl 6
         internal const val FLAG_ROTATES_WITH_CONTENT = 1 shl 7

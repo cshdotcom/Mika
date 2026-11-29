@@ -3,6 +3,34 @@ package com.wangzan101.mika.vnc
 import android.content.Context
 import android.content.SharedPreferences
 
+/** VNC 的画面来源。 */
+enum class VncSource(val key: String) {
+    /** 有内置助手用助手,没有时用录屏(默认)。 */
+    AUTO("auto"),
+    /** 内置助手(无线调试):shell 身份建主屏镜像屏,同自动任务,不要录屏授权。 */
+    SHELL("shell"),
+    /** 录屏授权(MediaProjection),与 AI 主屏通道共用。 */
+    PROJECTION("projection");
+
+    companion object {
+        fun of(key: String?): VncSource = entries.firstOrNull { it.key == key } ?: AUTO
+
+        /**
+         * 此刻真正可用的通道:助手没在跑、录屏也没授权时为 null(服务层据此停在「等待」并给出真实原因)。
+         * 自动模式优先助手:不弹授权、转屏/重建都不受限,和自动任务走的同一条路。
+         */
+        fun resolve(preferred: VncSource, shellRunning: Boolean, projectionActive: Boolean): VncSource? = when (preferred) {
+            SHELL -> if (shellRunning) SHELL else null
+            PROJECTION -> if (projectionActive) PROJECTION else null
+            AUTO -> when {
+                shellRunning -> SHELL
+                projectionActive -> PROJECTION
+                else -> null
+            }
+        }
+    }
+}
+
 /** VNC 的运行配置。 */
 data class VncConfig(
     val enabled: Boolean,
@@ -12,6 +40,8 @@ data class VncConfig(
     val bootStart: Boolean,
     /** 远程画面短边像素;0=原始分辨率。 */
     val scaleShort: Int,
+    /** 画面来源。 */
+    val source: VncSource = VncSource.AUTO,
 )
 
 /**
@@ -28,6 +58,7 @@ class VncSettings(private val prefs: SharedPreferences, private val onChange: ()
         viewOnly = prefs.getBoolean(KEY_VIEW_ONLY, false),
         bootStart = prefs.getBoolean(KEY_BOOT, true),
         scaleShort = prefs.getInt(KEY_SCALE, 720),
+        source = VncSource.of(prefs.getString(KEY_SOURCE, null)),
     )
 
     fun save(config: VncConfig) {
@@ -38,6 +69,7 @@ class VncSettings(private val prefs: SharedPreferences, private val onChange: ()
             .putBoolean(KEY_VIEW_ONLY, config.viewOnly)
             .putBoolean(KEY_BOOT, config.bootStart)
             .putInt(KEY_SCALE, if (config.scaleShort in SCALES) config.scaleShort else 720)
+            .putString(KEY_SOURCE, config.source.key)
             .apply()
         onChange()
     }
@@ -54,6 +86,7 @@ class VncSettings(private val prefs: SharedPreferences, private val onChange: ()
         private const val KEY_VIEW_ONLY = "view_only"
         private const val KEY_BOOT = "boot_start"
         private const val KEY_SCALE = "scale_short"
+        private const val KEY_SOURCE = "source"
 
         @Volatile private var instance: VncSettings? = null
 

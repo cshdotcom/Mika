@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">Bu telefonu bilgisayardan VNC ile gör ve yönet</string>
     <string name="vnc_group_control">Denetim</string>
     <string name="vnc_switch">VNC hizmeti</string>
-    <string name="vnc_switch_sub">Yapay zekâ ile aynı ekran kaydı iznini paylaşır</string>
+    <string name="vnc_switch_sub">Telefon ekranını paylaşır; yardımcı modu varsa onu tercih eder</string>
     <string name="vnc_projection">Ekran kaydı izni</string>
     <string name="vnc_projection_sub">Yapay zekâ ve VNC için ortak; izin verilince VNC hemen başlar</string>
     <string name="vnc_a11y">Erişilebilirlik hizmeti</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">%1$d portunda dinleniyor</string>
     <string name="vnc_notif_title">VNC uzak masaüstü</string>
     <string name="vnc_notif_body">Bilgisayardan bağlan: %1$s</string>
-    <string name="vnc_notif_waiting">VNC ekran kaydı izni bekliyor</string>
-    <string name="vnc_notif_waiting_body">Uygulamayı açıp kayda izin ver; paylaşım hemen başlar</string>
+    <string name="vnc_notif_waiting">VNC görüntü kaynağı bekliyor</string>
+    <string name="vnc_notif_waiting_body">Kaynak hazır olur olmaz paylaşım başlar</string>
     <string name="vnc_notif_port_busy">Port %1$d kullanımda; ayarlardan değiştir</string>
     <string name="vnc_port_busy">Port kullanımda; ayarlardan değiştir</string>
     <string name="vnc_turn_off">VNC\'yi kapat</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">Başlatmak için dokunun</string>
     <string name="shortcut_vnc">Uzak masaüstü</string>
     <string name="shortcut_vnc_long">VNC uzak masaüstünü aç ve başlat</string>
+    <string name="vnc_source">Görüntü kaynağı</string>
+    <string name="vnc_source_sub">Görüntü nereden gelir; yardımcı modu kayıt izni istemez</string>
+    <string name="vnc_source_auto">Otomatik</string>
+    <string name="vnc_source_shell">Kablosuz hata ayıklama yardımcısı</string>
+    <string name="vnc_source_projection">Kayıt izni</string>
+    <string name="vnc_waiting_shell">Yerleşik yardımcı bekleniyor (kablosuz hata ayıklama)</string>
+    <string name="vnc_waiting_auto">Yardımcı veya kayıt izni bekleniyor</string>
+    <string name="vnc_projection_failed">Kayıt izni başarısız: %1$s</string>
+    <string name="vnc_notif_waiting_reason">Durum: %1$s</string>
 </resources>

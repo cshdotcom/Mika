@@ -25,6 +25,19 @@ internal fun ShellService.createVirtualDisplay(surface: Surface, width: Int, hei
     return id
 }
 
+/**
+ * 助手服务:建一块镜像主屏的虚拟屏——不要 OWN_CONTENT_ONLY,内容自然取自主屏(AUTO_MIRROR 的语义,
+ * 与 adb shell screenrecord 同一机制),所以也不需要录屏授权。收进 [displays] 统一释放(releaseDisplay/releaseAll)。
+ * 不做全屏窗口模式/输入法策略/方向监听:镜像屏不承载任务,只把主屏画面照进调用方的 Surface。
+ */
+internal fun ShellService.mirrorVirtualDisplay(surface: Surface, width: Int, height: Int, dpi: Int): Int {
+    val flags = FLAG_PUBLIC or FLAG_AUTO_MIRROR or FLAG_ROTATES_WITH_CONTENT or FLAG_DESTROY_CONTENT_ON_REMOVAL
+    val vd = displayManager.createVirtualDisplay("mika-mirror", width, height, dpi, surface, flags)
+    val id = vd.display.displayId
+    synchronized(displays) { displays[id] = vd }
+    return id
+}
+
 internal fun ShellService.pokeDisplay(displayId: Int): Boolean {
     val (power, method) = userActivity ?: return false
     return try {

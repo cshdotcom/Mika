@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">شاهد وتحكم في هذا الهاتف من الحاسوب عبر VNC</string>
     <string name="vnc_group_control">التحكم</string>
     <string name="vnc_switch">خدمة VNC</string>
-    <string name="vnc_switch_sub">تشارك نفس إذن تسجيل الشاشة مع المساعد</string>
+    <string name="vnc_switch_sub">يشارك شاشة الهاتف؛ يفضّل طريقة المساعد عند توفرها</string>
     <string name="vnc_projection">إذن تسجيل الشاشة</string>
     <string name="vnc_projection_sub">مشترك بين المساعد وVNC؛ بموافقته يبدأ VNC فورًا</string>
     <string name="vnc_a11y">خدمة إمكانية الوصول</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">بانتظار اتصال على المنفذ %1$d</string>
     <string name="vnc_notif_title">سطح المكتب البعيد VNC</string>
     <string name="vnc_notif_body">اتصل من الحاسوب: %1$s</string>
-    <string name="vnc_notif_waiting">VNC بانتظار تسجيل الشاشة</string>
-    <string name="vnc_notif_waiting_body">افتح التطبيق ووافق على التسجيل ليبدأ المشاركة فورًا</string>
+    <string name="vnc_notif_waiting">VNC في انتظار مصدر الشاشة</string>
+    <string name="vnc_notif_waiting_body">يبدأ المشاركة فور جاهزية مصدر الشاشة</string>
     <string name="vnc_notif_port_busy">المنفذ %1$d مشغول؛ غيّره من الإعدادات</string>
     <string name="vnc_port_busy">المنفذ مشغول؛ غيّره من الإعدادات</string>
     <string name="vnc_turn_off">إيقاف VNC</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">المس للبدء</string>
     <string name="shortcut_vnc">سطح المكتب البعيد</string>
     <string name="shortcut_vnc_long">فتح وتشغيل سطح المكتب البعيد (VNC)</string>
+    <string name="vnc_source">مصدر الشاشة</string>
+    <string name="vnc_source_sub">من أين تأتي الصورة؛ طريقة المساعد لا تحتاج إذن تسجيل الشاشة</string>
+    <string name="vnc_source_auto">تلقائي</string>
+    <string name="vnc_source_shell">مساعد التصحيح اللاسلكي</string>
+    <string name="vnc_source_projection">إذن تسجيل الشاشة</string>
+    <string name="vnc_waiting_shell">في انتظار المساعد المدمج (التصحيح اللاسلكي)</string>
+    <string name="vnc_waiting_auto">في انتظار المساعد أو إذن تسجيل الشاشة</string>
+    <string name="vnc_projection_failed">فشل إذن تسجيل الشاشة: %1$s</string>
+    <string name="vnc_notif_waiting_reason">الحالة: %1$s</string>
 </resources>

@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.app.PendingIntent
 import android.graphics.Path
-import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
@@ -35,51 +34,18 @@ import java.util.concurrent.atomic.AtomicReference
  */
 class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     private val clipBackup = AtomicReference<String?>(null)
-    /** 已建好的主屏镜像虚拟屏;还没建时为 null。 */
-    private var mirror: android.hardware.display.VirtualDisplay? = null
-
-    /**
-     * 经反射建「镜像主屏」的虚拟屏。compileSdk 36 的 MediaProjection 换了重载签名(旧的七参重载在新 SDK 里没有了、
-     * 新八参要安卓 14+),而目标设备(安卓 10/11)上是旧七参:直接编译期调用两头都对不上,反射按运行时的实际方法来。
-     */
-    private fun mirrorDisplay(
-        projection: android.media.projection.MediaProjection,
-        surface: Surface?,
-        width: Int,
-        height: Int,
-        dpi: Int,
-    ): android.hardware.display.VirtualDisplay? {
-        val callback = android.hardware.display.VirtualDisplay.Callback::class.java
-        val handler = android.os.Handler::class.java
-        val intT = Int::class.javaPrimitiveType
-        return runCatching {
-            val old = runCatching {
-                projection.javaClass.getMethod("createVirtualDisplay", String::class.java, intT, intT, intT, Surface::class.java, callback, handler)
-            }.getOrNull()
-            if (old != null) {
-                old.invoke(projection, "mika-main", width, height, dpi, surface, null, null) as android.hardware.display.VirtualDisplay
-            } else {
-                val newSignature = projection.javaClass.getMethod(
-                    "createVirtualDisplay", String::class.java, intT, intT, intT, intT, Surface::class.java, callback, handler,
-                )
-                newSignature.invoke(
-                    projection, "mika-main", width, height, dpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, null,
-                ) as android.hardware.display.VirtualDisplay
-            }
-        }.getOrNull()
-    }
 
     // ---- 画面:录屏镜像主屏 ----
 
+    // 镜像屏由 [MainScreenProjection] 单例持有(安卓 14+ 一个投影令牌只许建一次虚拟屏,见其 mirrorInto);
+    // 这里只在任务开始/换尺寸时把镜像对到本任务的 Surface,结束时把 Surface 还回去(detach),不建也不放屏。
     // 浮层避让不在这里登记:主屏通道的避让跟任务走(任务开始收成小圆点、结束自动恢复),
     // 不跟镜像屏走——镜像在任务里建了又拆、拆了又建,按镜像登记会漏(finishDisplay 只拆镜像),
     // 任务结束浮层回不来,正是「悬浮窗突然不见了」的根子。见 RunPhoneStage。
 
     override fun createDisplay(surface: Surface?, width: Int, height: Int, dpi: Int): Int {
-        val projection = MainScreenProjection.projection() ?: return -1
-        val display = mirrorDisplay(projection, surface, width, height, dpi) ?: return -1
-        mirror?.release()
-        mirror = display
+        if (surface == null) return -1
+        if (MainScreenProjection.mirrorInto(surface, width, height, dpi) != null) return -1
         // 关键:镜像屏号不能当任务屏号对外报——无障碍的树/手势/事件都按屏号找窗口,镜像屏不承载窗口,
         // 报镜像号会让 AI 读到一棵空树、手势发不出去(任务屏「看不见也摸不着」)。主屏通道的任务屏
         // 就是主屏本身:报 Display.DEFAULT_DISPLAY,整条原生读屏/操作机制真正作用在主屏上;
@@ -88,20 +54,17 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     }
 
     override fun releaseDisplay(displayId: Int) {
-        mirror?.release()
-        mirror = null
+        // 令牌是进程共享的一次性资源,这里不释放镜像屏,只把任务的 Surface 还回去
+        MainScreenProjection.detachMirror()
     }
 
     override fun resizeDisplay(displayId: Int, surface: Surface?, width: Int, height: Int, dpi: Int): Boolean {
-        val projection = MainScreenProjection.projection() ?: return false
-        mirror?.release()
-        mirror = mirrorDisplay(projection, surface, width, height, dpi) ?: return false
-        return true
+        if (surface == null) return false
+        return MainScreenProjection.mirrorInto(surface, width, height, dpi) == null
     }
 
     override fun releaseAll() {
-        mirror?.release()
-        mirror = null
+        MainScreenProjection.detachMirror()
         clipBackup.set(null)
     }
 
@@ -302,9 +265,9 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     override fun callAudioStats(owner: IBinder?): Bundle? = null
 
     override fun finishDisplay(displayId: Int, keep: Array<out String>?, close: Array<out String>?): Bundle? {
-        // 主屏通道上没有自己的虚拟屏;App 的去留交给 AndroidScreen 的任务收尾逻辑,这里只清镜像
-        mirror?.release()
-        mirror = null
+        // 主屏通道上没有自己的虚拟屏;App 的去留交给 AndroidScreen 的任务收尾逻辑,这里只把任务的 Surface 还回去
+        // (镜像屏是进程共享的一次性资源,不随任务放掉,见类说明)
+        MainScreenProjection.detachMirror()
         return null
     }
 
