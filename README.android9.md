@@ -1,7 +1,7 @@
 # Mika 安卓九版（Android 9 / API 28）
 
-基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) 源码制作的 Android 9 适配版；当前版本 **0.1.58-a9**（versionCode 5208）。
-由 GitHub Actions 编译测试通过后自动打 tag 发 Release，APK 名 `Mika-v0.1.58-android9.apk`，附带 `SHA256SUMS.txt`。
+基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) 源码制作的 Android 9 适配版；当前版本 **0.1.59-a9**（versionCode 5209）。
+由 GitHub Actions 编译测试通过后自动打 tag 发 Release，APK 名 `Mika-v0.1.59-android9.apk`，附带 `SHA256SUMS.txt`。
 
 ## 适配内容
 
