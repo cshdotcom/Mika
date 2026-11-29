@@ -142,6 +142,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- 桌面长按图标的静态快捷方式:「远程桌面」打开设置的 VNC 页,顺手把 VNC 拉起来 -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <!-- 覆盖磁贴长按的系统默认应用详情页，直接回到 Mika。 -->
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
@@ -341,6 +345,19 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- VNC 的快捷设置磁贴:默认停用,在设置 › 高级 › VNC 里挂上才出现在系统里;下拉通知栏一点开关远程桌面 -->
+        <service
+            android:name=".vnc.VncTileService"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_notification"
+            android:label="@string/vnc_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <!-- 持住录屏投影的前台服务(主屏通道 AI 操作手机用;安卓 10 起 createVirtualDisplay 的硬前提):
              用户同意录屏时拉起、授权期内常驻,授权撤了收掉。不对外 -->

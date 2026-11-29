@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 桌面长按 Mika 图标的静态快捷方式:「远程桌面」——打开设置的 VNC 页,顺手把 VNC 拉起来。
+     extra 名字与 MainActivity.EXTRA_OPEN_VNC / EXTRA_VNC_START 一致(进 App 时读一次就摘掉)。 -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="vnc"
+        android:shortcutLongLabel="@string/shortcut_vnc_long"
+        android:shortcutShortLabel="@string/shortcut_vnc">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.wangzan101.mika.ui.MainActivity"
+            android:targetPackage="com.wangzan101.mika">
+            <extra
+                android:name="open_vnc"
+                android:value="true" />
+            <extra
+                android:name="vnc_start"
+                android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

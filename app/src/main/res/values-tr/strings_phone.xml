@@ -218,4 +218,10 @@
     <string name="phone_channel_helper">Yardımcı</string>
     <string name="phone_channel_mainscreen">Ana ekran</string>
     <string name="phone_channel_mode_sub">Otomatik: önce yardımcı (kablosuz hata ayıklama, Shizuku veya USB başlatma komutu); Android 12 altında yardımcı yoksa ana ekran kanalına (ekran kaydı + erişilebilirlik) düşer. Yardımcı veya Ana ekran her sürümde o kanalı zorlar.</string>
+    <string name="phone_a11y_path_1">Telefonun «Ayarlar»ını açın</string>
+    <string name="phone_a11y_path_2">«Erişilebilirlik»i bulun</string>
+    <string name="phone_a11y_path_3">«İndirilen uygulamalar»a dokunun</string>
+    <string name="phone_a11y_path_4">Mika'nın anahtarını açın</string>
+    <string name="phone_a11y_paths">Telefonlar adlandırmayı farklı yapar: Xiaomi/Redmi: Ayarlar › Ek ayarlar › Erişilebilirlik; Huawei/Honor: Ayarlar › Erişilebilirlik özellikleri › Erişilebilirlik; OPPO/OnePlus: Ayarlar › Ek ayarlar › Erişilebilirlik; vivo: Ayarlar › Kısayollar ve erişilebilirlik › Erişilebilirlik; Samsung: Ayarlar › Erişilebilirlik › Yüklü uygulamalar.</string>
+    <string name="phone_a11y_shortcut">İsteğe bağlı kısayol: sistemin erişilebilirlik ayarlarında «Erişilebilirlik kısayolu»nu (veya «Erişilebilirlik düğmesi»ni) Mika'ya atayın; bundan sonra iki ses tuşuna uzun basmak (veya gezinme çubuğundaki erişilebilirlik düğmesine dokunmak) Mika'nın erişilebilirliğini istediğiniz an açıp kapatır.</string>
 </resources>

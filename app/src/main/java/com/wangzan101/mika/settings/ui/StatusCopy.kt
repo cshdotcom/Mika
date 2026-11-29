@@ -28,6 +28,8 @@ enum class Fix {
     // 内置助手
     OpenPhoneSetup, RepairPhoneHelper, RetryPhoneHelper, UnpairPhoneHelper, OpenPhoneOps,
     OpenAboutPhone, OpenDeveloperOptions, OpenUsbDebugging, OpenWirelessDebugging, OpenWifi,
+    /** 设置里的 VNC 远程桌面页(桌面长按「远程桌面」快捷方式也走到这)。 */
+    OpenVnc,
 }
 
 /** 顶部横幅的一行字和右侧链接。 */

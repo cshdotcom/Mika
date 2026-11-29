@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">Адрес скопирован</string>
     <string name="vnc_adb_title">Включить с компьютера (adb / shell)</string>
     <string name="vnc_command_copied">Команда скопирован</string>
+    <string name="vnc_tile">Плитка быстрых настроек</string>
+    <string name="vnc_tile_sub">Добавьте плитку в панель быстрых настроек — одно касание включает или выключает удалённый рабочий стол без открытия приложения</string>
+    <string name="vnc_tile_label">Удалённый рабочий стол</string>
+    <string name="vnc_tile_listening">Ожидает</string>
+    <string name="vnc_tile_waiting">Нажмите, чтобы включить</string>
+    <string name="shortcut_vnc">Удалённый рабочий стол</string>
+    <string name="shortcut_vnc_long">Открыть и включить удалённый рабочий стол (VNC)</string>
 </resources>

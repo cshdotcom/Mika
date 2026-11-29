@@ -512,6 +512,7 @@ private fun CurrentStepBody(
     }
     // 无障碍一步推荐跳过:配对后 Mika 自己打开,也不会被「受限制的设置」拦住
     val a11y = step == SetupStep.Accessibility
+    if (a11y) A11yPathGuide()
     if (a11y) PillButton(PhoneSetupCopy.ACCESSIBILITY_SKIP, primary = true, tag = "setup-skip-a11y", onClick = onSkipAccessibility)
     if (view.failure == null && copy.action != null) {
         PillButton(copy.action, primary = !a11y && !fixNotificationsFirst, tag = "setup-action") { onStepAction(step) }
@@ -568,6 +569,32 @@ private fun NotifyGuide() {
                 Text(line, Modifier.weight(1f), style = MikaType.Body.copy(fontWeight = FontWeight.Medium), color = c.ink)
             }
         }
+    }
+}
+
+/** 无障碍一步的可视化路径:四行编号小图示(设置 → 无障碍 → 已下载的应用 → Mika 的开关),附各家入口差异和可选的快捷方式。 */
+@Composable
+private fun A11yPathGuide() {
+    val c = MikaTheme.colors
+    val icons = listOf(MikaIcons.Gear, MikaIcons.Person, MikaIcons.Apps, MikaIcons.Check)
+    Column(
+        Modifier.padding(top = 10.dp).fillMaxWidth().background(c.accentSoft, MikaShapes.Chip)
+            .padding(12.dp).testTag("setup-a11y-guide"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        PhoneSetupCopy.A11Y_PATH.forEachIndexed { i, line ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(22.dp).background(c.accent, CircleShape), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", style = MikaType.Hint.copy(fontWeight = FontWeight.Bold), color = c.onAccent)
+                }
+                Icon(icons[i], null, Modifier.size(18.dp), tint = c.accent)
+                Text(line, Modifier.weight(1f), style = MikaType.Body.copy(fontWeight = FontWeight.Medium), color = c.ink)
+            }
+        }
+        // 各家系统的入口名字略有出入:列一句照着找
+        Text(PhoneSetupCopy.A11Y_PATHS, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink2)
+        // 可选:无障碍按钮/快捷方式,配好后长按音量键(或点导航栏人形按钮)随时开关
+        Text(PhoneSetupCopy.A11Y_SHORTCUT, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
     }
 }
 

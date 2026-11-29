@@ -218,4 +218,10 @@
     <string name="phone_channel_helper">ヘルパー</string>
     <string name="phone_channel_mainscreen">メイン画面</string>
     <string name="phone_channel_mode_sub">自動：ヘルパー優先（無線デバッグ、Shizuku、PC の USB コマンド）。Android 12 未満でヘルパーが起動できないときはメイン画面チャネル（画面収録+ユーザー補助）へ自動的に切り替わります。ヘルパー/メイン画面は手動指定で、どのバージョンでも有効です。</string>
+    <string name="phone_a11y_path_1">端末の「設定」を開く</string>
+    <string name="phone_a11y_path_2">「ユーザー補助」を探す</string>
+    <string name="phone_a11y_path_3">「ダウンロード済みのアプリ」をタップ</string>
+    <string name="phone_a11y_path_4">Mika のスイッチをオンにする</string>
+    <string name="phone_a11y_paths">機種によって名前が違います：Xiaomi/Redmi は「設定 › 詳細設定 › ユーザー補助」、Huawei/Honor は「設定 › アクセシビリティ › ユーザー補助」、OPPO/OnePlus は「設定 › その他の設定 › ユーザー補助」、vivo は「設定 › ショートカットとユーザー補助 › ユーザー補助」、Samsung は「設定 › ユーザー補助 › インストール済みアプリ」。</string>
+    <string name="phone_a11y_shortcut">任意のショートカット：システムのユーザー補助設定で「ユーザー補助ショートカット」（または「ユーザー補助ボタン」）を Mika に割り当てると、音量キー 2 つの同時長押し（またはナビゲーションバーのユーザー補助ボタンをタップ）で Mika のユーザー補助をいつでもオン・オフできます。</string>
 </resources>

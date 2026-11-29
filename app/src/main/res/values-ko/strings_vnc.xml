@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">주소가 복사되었습니다</string>
     <string name="vnc_adb_title">컴퓨터에서 켜기(adb / shell)</string>
     <string name="vnc_command_copied">명령이 복사되었습니다</string>
+    <string name="vnc_tile">빠른 설정 타일</string>
+    <string name="vnc_tile_sub">타일을 빠른 설정 패널에 올리면 앱을 열지 않고 한 번 탭해 원격 데스크톱을 켜고 끌 수 있습니다</string>
+    <string name="vnc_tile_label">원격 데스크톱</string>
+    <string name="vnc_tile_listening">수신 중</string>
+    <string name="vnc_tile_waiting">탭해서 시작</string>
+    <string name="shortcut_vnc">원격 데스크톱</string>
+    <string name="shortcut_vnc_long">VNC 원격 데스크톱 열고 켜기</string>
 </resources>

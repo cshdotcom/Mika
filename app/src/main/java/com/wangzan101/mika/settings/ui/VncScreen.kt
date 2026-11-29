@@ -31,6 +31,7 @@ import com.wangzan101.mika.vnc.VncController
 import com.wangzan101.mika.vnc.VncProjection
 import com.wangzan101.mika.vnc.VncService
 import com.wangzan101.mika.vnc.VncSettings
+import com.wangzan101.mika.vnc.VncTileService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -47,12 +48,14 @@ fun VncScreen(onBack: () -> Unit) {
     var a11yOn by remember { mutableStateOf(false) }
     var summary by remember { mutableStateOf<String?>(null) }
     var scaleLabel by remember { mutableStateOf(scaleText(config.scaleShort)) }
+    var tileAvailable by remember { mutableStateOf(VncTileService.isAvailable(context)) }
 
     fun refresh() {
         config = store.config()
         projectionOn = VncProjection.active()
         a11yOn = ScreenAccessibility.instance.value != null
         summary = VncService.summary()
+        tileAvailable = VncTileService.isAvailable(context)
     }
 
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { refresh() } }
@@ -177,6 +180,11 @@ fun VncScreen(onBack: () -> Unit) {
                 MikaIcons.Clock, stringResource(R.string.vnc_boot), stringResource(R.string.vnc_boot_sub), first = true,
                 onClick = { save(config.copy(bootStart = !config.bootStart)) },
             ) { MikaSwitch(config.bootStart, { save(config.copy(bootStart = it)) }) }
+            // 快捷设置磁贴:默认不挂,在这里挂上;之后下拉通知栏一点就能开关远程桌面,不用打开 App
+            ListRow(
+                MikaIcons.Screens, stringResource(R.string.vnc_tile), stringResource(R.string.vnc_tile_sub),
+                onClick = { tileAvailable = !tileAvailable; VncTileService.setAvailable(context, tileAvailable) },
+            ) { MikaSwitch(tileAvailable, { tileAvailable = it; VncTileService.setAvailable(context, it) }) }
         }
     }
 }

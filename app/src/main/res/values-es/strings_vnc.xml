@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">Dirección copiada</string>
     <string name="vnc_adb_title">Activar desde un ordenador (adb / shell)</string>
     <string name="vnc_command_copied">Comando copiado</string>
+    <string name="vnc_tile">Mosaico de ajustes rápidos</string>
+    <string name="vnc_tile_sub">Añade el mosaico al panel de ajustes rápidos; un toque enciende o apaga el escritorio remoto sin abrir la app</string>
+    <string name="vnc_tile_label">Escritorio remoto</string>
+    <string name="vnc_tile_listening">Escuchando</string>
+    <string name="vnc_tile_waiting">Toca para iniciar</string>
+    <string name="shortcut_vnc">Escritorio remoto</string>
+    <string name="shortcut_vnc_long">Abrir y encender el escritorio remoto (VNC)</string>
 </resources>

@@ -38,4 +38,11 @@
     <string name="vnc_address_copied">Adres kopyalandı</string>
     <string name="vnc_adb_title">Bilgisayardan aç (adb / shell)</string>
     <string name="vnc_command_copied">Komut kopyalandı</string>
+    <string name="vnc_tile">Hızlı ayar kutusu</string>
+    <string name="vnc_tile_sub">Kutuyu hızlı ayarlar paneline ekleyin; uygulamayı açmadan tek dokunuşla uzak masaüstünü açıp kapatın</string>
+    <string name="vnc_tile_label">Uzak masaüstü</string>
+    <string name="vnc_tile_listening">Dinliyor</string>
+    <string name="vnc_tile_waiting">Başlatmak için dokunun</string>
+    <string name="shortcut_vnc">Uzak masaüstü</string>
+    <string name="shortcut_vnc_long">VNC uzak masaüstünü aç ve başlat</string>
 </resources>

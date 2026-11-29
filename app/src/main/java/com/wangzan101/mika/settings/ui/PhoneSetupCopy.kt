@@ -83,6 +83,16 @@ object PhoneSetupCopy {
         tr(R.string.phone_guide_1), tr(R.string.phone_guide_2), tr(R.string.phone_guide_3, NOTIFY_ACTION),
     )
 
+    /** 无障碍一步的四步图示路径(照着点就行):系统设置 → 无障碍 → 已下载的应用 → 打开 Mika 的开关。 */
+    val A11Y_PATH: List<String> get() = listOf(
+        tr(R.string.phone_a11y_path_1), tr(R.string.phone_a11y_path_2),
+        tr(R.string.phone_a11y_path_3), tr(R.string.phone_a11y_path_4),
+    )
+    /** 各家系统的入口名字略有出入,常见几家列一句,照着找。 */
+    val A11Y_PATHS: String get() = tr(R.string.phone_a11y_paths)
+    /** 可选的「无障碍按钮/快捷方式」:配好之后长按音量键(或点导航栏的人形按钮)随时开关 Mika 的无障碍。 */
+    val A11Y_SHORTCUT: String get() = tr(R.string.phone_a11y_shortcut)
+
     /** 读开关的几步的兜底:有的手机读不到或读不准,用户确认打开了就往下走。 */
     val TURNED_ON_NEXT: String get() = tr(R.string.phone_turned_on_next)
     /** 点回前面某一步重做时,不改了就回去。 */
