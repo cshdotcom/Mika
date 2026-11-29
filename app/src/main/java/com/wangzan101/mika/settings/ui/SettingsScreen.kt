@@ -28,7 +28,6 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.cap.web.WebProxy
-import com.wangzan101.mika.core.net.DohConfig
 import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.capsule.CapsuleSetup
 import com.wangzan101.mika.core.agent.SpeedFlags
@@ -221,13 +220,6 @@ fun SettingsScreen(
         if (proxy == null) proxy = withContext(Dispatchers.IO) { proxies.get() }
         browserProxy = withContext(Dispatchers.IO) { WebProxy.mode() }
     }
-    // 安全 DNS(DoH/前置域名):跟着网络代理一起排在网络组
-    val doh = remember { com.wangzan101.mika.settings.DohStore.get(context) }
-    var dohConfig by remember { mutableStateOf<DohConfig?>(null) }
-    var editingDoh by remember { mutableStateOf(false) }
-    LaunchedEffect(dohConfig) {
-        if (dohConfig == null) dohConfig = withContext(Dispatchers.IO) { doh.config() }
-    }
     val searchSettings = remember { WebSearchSettings.get(context) }
     var webSearch by remember { mutableStateOf<WebSearchConfig?>(null) }
     var editingSearch by remember { mutableStateOf(false) }
@@ -302,8 +294,6 @@ fun SettingsScreen(
         )
         SettingsPage.Advanced -> AdvancedSettingsContent(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
-            doh = dohConfig, dohNote = DohCopy.subtitle(dohConfig, browserProxy, proxy?.let { NetProxyStore.valid(it) } == true),
-            onOpenDoh = { editingDoh = true },
             webSearch = webSearch, onOpenWebSearch = { editingSearch = true },
             sandbox = sandboxStatus, onOpenSandbox = { page = SettingsPage.Sandbox },
             pluginsCount = pluginRecords.size, onOpenPlugins = { page = SettingsPage.Plugins },
@@ -413,18 +403,6 @@ fun SettingsScreen(
                 withContext(Dispatchers.IO) { proxies.set(v) }
                 proxy = v.trim()
                 editingProxy = false
-            }
-        },
-    )
-
-    if (editingDoh) DohDialog(
-        initial = dohConfig ?: DohConfig(),
-        onDismiss = { editingDoh = false },
-        onSave = { v ->
-            scope.launch {
-                withContext(Dispatchers.IO) { doh.save(v) }
-                dohConfig = withContext(Dispatchers.IO) { doh.config() }
-                editingDoh = false
             }
         },
     )
@@ -653,9 +631,6 @@ fun AdvancedSettingsContent(
     proxy: String? = null,
     proxyNote: String? = null,
     onOpenProxy: () -> Unit = {},
-    doh: DohConfig? = null,
-    dohNote: String? = null,
-    onOpenDoh: () -> Unit = {},
     webSearch: WebSearchConfig? = null,
     onOpenWebSearch: () -> Unit = {},
     sandbox: SandboxStatus? = null,
@@ -728,12 +703,6 @@ fun AdvancedSettingsContent(
                 proxy?.let {
                     ListRow(MikaIcons.Link, NetProxyCopy.TITLE, proxyNote, first = take(), onClick = onOpenProxy) {
                         RowValue(NetProxyCopy.value(it))
-                        RowChevron()
-                    }
-                }
-                doh?.let {
-                    ListRow(MikaIcons.Shield, DohCopy.TITLE, dohNote, first = take(), onClick = onOpenDoh) {
-                        RowValue(DohCopy.value(it))
                         RowChevron()
                     }
                 }

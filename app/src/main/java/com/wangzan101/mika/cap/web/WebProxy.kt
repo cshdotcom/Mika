@@ -13,12 +13,10 @@ import com.wangzan101.mika.core.net.ProxyAddress
 import java.util.concurrent.Executors
 
 /**
- * 内置浏览器(本进程所有 WebView)的网络代理,跟设置 › 网络代理 走同一个地址;
- * 开了安全 DNS(DoH)时浏览器改走本机的安全 DNS 代理([WebDohProxy],解析在 DoH 里做)。
+ * 内置浏览器(本进程所有 WebView)的网络代理,跟设置 › 网络代理 走同一个地址。
  * 安卓的 WebView 只有支持「代理覆盖」(androidx.webkit 的 [ProxyController])时才能单独给 App 设代理;
  * 不支持的、或代理是带账号密码的 SOCKS(浏览器内核不支持 SOCKS 认证)时,浏览器直连,设置页写明。
  * 本机、局域网地址照旧直连;HTTP 代理要账号密码时由 [credentialsFor] 回答(见 `WebTab`)。
- * 优先级:网络代理(上游)优先于本机 DoH 代理——浏览器走上游时 DNS 由上游代理那边自己解析。
  */
 object WebProxy {
     /** 浏览器这边此刻的情况。 */
@@ -60,41 +58,30 @@ object WebProxy {
     fun mode(): Mode = NetProxy.shared.current().let { mode(it, it != null && supported()) }
 
     /**
-     * 按此刻的设置给本进程的 WebView 设上(或撤掉)代理:网络代理(上游)优先;没有上游而安全 DNS
-     * 开着时,浏览器走本机的安全 DNS 代理([WebDohProxy])。没设过又没开时什么都不做(不为此加载 WebView)。
-     * 可以从任何线程调。
+     * 按此刻的设置给本进程的 WebView 设上(或撤掉)代理:网络代理(上游)优先。
+     * 没设过时什么都不做(不为此加载 WebView)。可以从任何线程调。
      */
     fun apply(context: Context) {
         executor.execute {
             val address = NetProxy.shared.current()
-            val doh = NetProxy.sharedDnsSource()
-            val needed = address != null || doh?.active == true || overridden
-            if (!needed) return@execute
-            val supported = supported()
-            var localPort: Int? = null
-            if (supported) {
-                val upstreamForBrowser = mode(address, true) == Mode.Applied
-                if (!upstreamForBrowser && doh?.active == true) localPort = WebDohProxy.ensureStarted()
-                else WebDohProxy.stop()
-            }
+            if (address == null && !overridden) return@execute
             Handler(Looper.getMainLooper()).post {
-                runCatching { applyNow(address, localPort) }
+                runCatching { applyNow(address) }
                     .onFailure { Log.w(TAG, "proxy override failed: ${it.javaClass.simpleName}") }
             }
         }
     }
 
-    private fun applyNow(address: ProxyAddress?, localPort: Int?) {
+    private fun applyNow(address: ProxyAddress?) {
         if (!supported()) return
         val controller = ProxyController.getInstance()
         val upstreamRules = if (address != null && mode(address, true) == Mode.Applied) rules(address) else emptyList()
-        val localRule = localPort?.let { WebDohProxy.rule(it) }
-        if (upstreamRules.isEmpty() && localRule == null) {
+        if (upstreamRules.isEmpty()) {
             if (overridden) controller.clearProxyOverride({ it.run() }, {})
             overridden = false
             return
         }
-        for (rule in upstreamRules + listOfNotNull(localRule)) {
+        for (rule in upstreamRules) {
             val config = ProxyConfig.Builder().addProxyRule(rule).bypassSimpleHostnames().apply {
                 LocalHosts.BYPASS_RULES.forEach { addBypassRule(it) }
             }.build()
