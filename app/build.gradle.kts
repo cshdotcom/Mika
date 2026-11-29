@@ -21,7 +21,7 @@ android {
         minSdk = 28
         targetSdk = 35
         // e3 = enhanced edition(增强版):自 v0.1.51 而来;多通道操控(助手/主屏)+ 全版本激活
-        versionCode = 5308
+        versionCode = 5309
         versionName = "0.1.58-e3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
