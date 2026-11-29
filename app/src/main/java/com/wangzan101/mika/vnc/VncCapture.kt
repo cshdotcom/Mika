@@ -2,33 +2,42 @@ package com.wangzan101.mika.vnc
 
 import android.content.Context
 import java.nio.ByteBuffer
-import android.graphics.Point
 import android.hardware.display.DisplayManager
-import android.hardware.display.VirtualDisplay
 import android.media.ImageReader
-import android.media.projection.MediaProjection
-import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Display
 import android.view.Surface
+import com.wangzan101.mika.cap.phone.mainscreen.MainScreenProjection
+import com.wangzan101.mika.shell.IMikaShell
 
 /**
- * VNC 的画面来源:用(与 AI 主屏通道同一份)录屏授权把主屏镜像进本进程的 [ImageReader]。
+ * VNC 的画面来源:按 [source] 选通道,把主屏画面镜像进本进程的 [ImageReader]。
+ *
+ * 两条通道,同一套出帧接口([snapshot]/[awaitFrame]):
+ * - **无线调试助手(内置助手)**:[IMikaShell.createMirrorDisplay]——助手以 shell 身份(uid 2000)建镜像主屏的虚拟屏,
+ *   与 `adb shell screenrecord` 同一机制,**完全不需要录屏授权**;AI 任务(自动任务)在无线调试手机上用的就是这条;
+ * - **录屏授权(MediaProjection)**:与 AI 主屏通道共用同一份授权,经 [MainScreenProjection.mirrorInto] 建镜像屏。
+ *   安卓 14 起一个投影令牌只许建一次虚拟屏,镜像屏由 [MainScreenProjection] 单例持有,这里只 resize/换 Surface。
  *
  * - 尺寸:按设置的「远程画面短边」把整屏等比缩到(短边 = 360/720/1080 或原始),省带宽;
- * - 旋转:系统显示监听发现横竖变了就重建镜像屏(尺寸会换,会话端用 DesktopSize 通知客户端);
+ * - 旋转:系统显示监听发现横竖变了就按新尺寸**原地 resize + 换 Surface**(不重建屏——重建在安卓 14+ 会烧掉令牌),
+ *   会话端用 DesktopSize 通知客户端画布变了;
  * - 出帧:镜像屏一有新画面,把最新一帧解成像素数组供会话端取;没有画面之前 [snapshot] 为 null。
  *
- * 授权断了(用户在系统里停录屏)就不再有帧,由服务层负责整个停下。
+ * 通道断了(助手死了/录屏授权被撤)就不再有帧,由服务层负责整个停下或重排。
  */
 class VncCapture(
     private val context: Context,
-    private val projectionProvider: () -> MediaProjection?,
+    private val source: () -> VncSource,
+    private val shellProvider: () -> IMikaShell?,
     private val scaleShort: () -> Int,
+    /** 有远程客户端连着(看门狗只为真正在看的人抢回镜像屏,不跟 AI 任务互相拉扯)。 */
+    private val clientsOnline: () -> Boolean = { false },
 ) {
     /** 一次完整画面:像素(ARGB)、镜像尺寸、真机屏幕尺寸(供输入换算)。 */
     class Frame(val pixels: IntArray, val w: Int, val h: Int, val realW: Int, val realH: Int)
@@ -39,23 +48,32 @@ class VncCapture(
 
     private val lock = Any()
     private var reader: ImageReader? = null
-    private var display: VirtualDisplay? = null
     private var pixels: IntArray? = null
     private var frameW = 0
     private var frameH = 0
     private var realW = 0
     private var realH = 0
     private var rotation = Surface.ROTATION_0
+    /** 走助手通道时手里的镜像屏号;没建/助手换人为负。 */
+    private var shellDisplayId = -1
+    private var shellInstance: IMikaShell? = null
     @Volatile private var released = false
+    /** 最近一次接不上画面的真实原因;接上后为 null。给界面/诊断展示。 */
+    @Volatile private var attachFailure: String? = null
+    @Volatile private var lastFrameAt = 0L
 
     /** 开屏前先按真机屏幕与缩放算出来的尺寸;给握手阶段还没有帧时占位。 */
     val expectedWidth: Int
     val expectedHeight: Int
-    /** 此刻镜像屏该有的尺寸(转屏后跟着变);看门狗重建时照它来。 */
+    /** 此刻镜像屏该有的尺寸(转屏后跟着变);看门狗按它来。 */
     private var targetW = 0
     private var targetH = 0
-    /** 灭屏时镜像屏本来就不出帧,看门狗不拿它当故障白重建。 */
+    /** 灭屏时镜像屏本来就不出帧,看门狗不拿它当故障。 */
     private val power = context.getSystemService(PowerManager::class.java)
+
+    /** 当前真正生效的通道;还没有可用来源时为 null(服务层据此停在「等待」并说明原因)。 */
+    val activeSource: VncSource?
+        get() = VncSource.resolve(source(), shellProvider() != null, MainScreenProjection.active())
 
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = Unit
@@ -66,16 +84,21 @@ class VncCapture(
         }
     }
 
-    /** 看门狗:投影在手、镜像屏却一帧没出(没建出来/静默死掉)就隔几秒重建一次,直到出画面——不然服务挂着「监听中」,客户端连上一片黑。 */
+    /**
+     * 看门狗:有客户端在看,而画面迟迟不来(没建出来/静默死掉/被 AI 任务的主屏通道把镜像 Surface 换走了),
+     * 就隔几秒把镜像重新对回自己的读帧面——建屏只在没有建过时发生(安卓 14+ 令牌单次),平时是 resize 级的轻触。
+     */
     private val watchdog: Runnable = object : Runnable {
         override fun run() {
             if (released) return
-            val idle = projectionProvider() != null && targetW > 0 && power?.isInteractive != false && synchronized(lock) { pixels == null }
-            if (idle) {
-                Log.w(TAG, "mirror display gave no frame; rebuilding ${targetW}x${targetH}")
+            val stalled = targetW > 0 && clientsOnline() && power?.isInteractive != false &&
+                (synchronized(lock) { pixels == null } || SystemClock.uptimeMillis() - lastFrameAt > WATCHDOG_MS)
+            if (stalled) {
+                Log.w(TAG, "mirror idle for viewers; re-attaching ${targetW}x$targetH")
                 startCapture(targetW, targetH)
             }
-            handler.postDelayed(this, WATCHDOG_MS)
+            // 有客户端在看还没画面:一秒一触,快点出画面;平时五秒巡一遍
+            handler.postDelayed(this, if (stalled) NUDGE_MS else WATCHDOG_MS)
         }
     }
 
@@ -91,6 +114,9 @@ class VncCapture(
         runCatching { displayManager?.registerDisplayListener(displayListener, handler) }
         handler.postDelayed(watchdog, WATCHDOG_MS)
     }
+
+    /** 最近一次接不上画面的真实原因;接上了为 null。 */
+    fun failureReason(): String? = attachFailure
 
     /** 最新一帧;还没有画面时为 null。返回的数组是快照,不会再被后台改写。 */
     fun snapshot(): Frame? {
@@ -118,43 +144,87 @@ class VncCapture(
         released = true
         runCatching { displayManager?.unregisterDisplayListener(displayListener) }
         handler.removeCallbacksAndMessages(null)
+        detachShellMirror()
         synchronized(lock) { closeSurfaceLocked() }
         thread.quitSafely()
     }
 
     // ---- 内部 ----
 
+    /** 把镜像对到本进程的读帧面:没建过就建,建过就 resize + 换 Surface(见类说明,绝不重建)。
+     *  尺寸没变(看门狗轻触)时复用现有读帧面,不一轮新开一个。 */
     private fun startCapture(width: Int, height: Int) {
         targetW = width
         targetH = height
-        val projection = projectionProvider() ?: run {
-            Log.w(TAG, "no media projection; capture idle")
-            return
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            // 安卓 14 起虚拟显示前必须挂回调,否则 createVirtualDisplay 直接拒
-            runCatching { projection.registerCallback(object : MediaProjection.Callback() {}, handler) }
-        }
-        val newReader = runCatching {
+        val reused = synchronized(lock) { reader?.takeIf { frameW == width && frameH == height } }
+        val newReader = reused ?: runCatching {
             ImageReader.newInstance(width, height, android.graphics.PixelFormat.RGBA_8888, 3)
         }.getOrNull() ?: run {
-            Log.w(TAG, "cannot create image reader ${width}x$height")
+            attachFailure = "cannot create image reader ${width}x$height"
+            Log.w(TAG, attachFailure!!)
             return
         }
-        val newDisplay = mirrorDisplay(projection, newReader.surface, width, height) ?: run {
-            runCatching { newReader.close() }
-            Log.w(TAG, "cannot create mirror display")
+        attachFailure = when (VncSource.resolve(source(), shellProvider() != null, MainScreenProjection.active())) {
+            VncSource.SHELL -> attachShell(newReader, width, height)
+            VncSource.PROJECTION -> attachProjection(newReader, width, height)
+            VncSource.AUTO -> null // resolve 不会返回 AUTO;类型上兜住
+            null -> when (source()) {
+                VncSource.SHELL -> "helper not running"
+                else -> "no media projection"
+            }
+        }
+        if (attachFailure != null) {
+            if (reused == null) runCatching { newReader.close() }
+            Log.w(TAG, "capture not ready: $attachFailure")
             return
         }
-        synchronized(lock) {
-            closeSurfaceLocked()
-            reader = newReader
-            display = newDisplay
-            frameW = width
-            frameH = height
-            pixels = null
+        if (reused == null) {
+            synchronized(lock) {
+                closeSurfaceLocked()
+                reader = newReader
+                frameW = width
+                frameH = height
+                pixels = null
+            }
+            newReader.setOnImageAvailableListener({ drain() }, handler)
         }
-        newReader.setOnImageAvailableListener({ drain() }, handler)
+    }
+
+    /** 录屏通道:经 [MainScreenProjection.mirrorInto] 把共享镜像对到本读帧面(建一次,此后只 resize)。 */
+    private fun attachProjection(newReader: ImageReader, width: Int, height: Int): String? =
+        MainScreenProjection.mirrorInto(newReader.surface, width, height, MIRROR_DPI)
+
+    /** 助手通道:让助手以 shell 身份建/改主屏镜像屏(同 screenrecord 机制,不要录屏授权)。 */
+    private fun attachShell(newReader: ImageReader, width: Int, height: Int): String? {
+        val shell = shellProvider() ?: return "helper not running"
+        val ok = runCatching {
+            val current = shellDisplayId
+            // 建过、助手也没换人:原地 resize + 换 Surface;助手重启过/屏没了:放掉重建(助手通道没有令牌单次的限制)
+            if (current > 0 && shellInstance === shell) {
+                if (shell.resizeDisplay(current, newReader.surface, width, height, MIRROR_DPI)) return@runCatching true
+                runCatching { shell.releaseDisplay(current) }
+                shellDisplayId = -1
+            }
+            val id = shell.createMirrorDisplay(newReader.surface, width, height, MIRROR_DPI)
+            if (id > 0) {
+                shellDisplayId = id
+                shellInstance = shell
+                true
+            } else {
+                false
+            }
+        }.getOrDefault(false)
+        return if (ok) null else "helper cannot mirror the screen"
+    }
+
+    /** 助手通道的镜像屏放掉(VNC 停止/助手换人时);失败原因如实记录。 */
+    private fun detachShellMirror() {
+        val shell = shellProvider() ?: run { shellDisplayId = -1; shellInstance = null; return }
+        if (shellDisplayId > 0) {
+            runCatching { shell.releaseDisplay(shellDisplayId) }
+        }
+        shellDisplayId = -1
+        shellInstance = null
     }
 
     private fun drain() {
@@ -178,6 +248,7 @@ class VncCapture(
                 frameW = width
                 frameH = height
             }
+            lastFrameAt = SystemClock.uptimeMillis()
         } catch (t: Throwable) {
             Log.w(TAG, "frame drain failed: ${t.javaClass.simpleName}")
         } finally {
@@ -217,45 +288,14 @@ class VncCapture(
             rotation = newRotation
         }
         val scaled = scaledSize(metrics.first, metrics.second)
-        Log.i(TAG, "rotation ${rotation} -> $newRotation; rebuild ${scaled.first}x${scaled.second}")
+        Log.i(TAG, "rotation ${rotation} -> $newRotation; resize ${scaled.first}x${scaled.second}")
         startCapture(scaled.first, scaled.second)
     }
 
     private fun closeSurfaceLocked() {
-        runCatching { display?.release() }
-        display = null
         runCatching { reader?.close() }
         reader = null
         pixels = null
-    }
-
-    /** 经反射建镜像主屏的虚拟屏:compileSdk 36 挪走了旧的七参重载、新的八参要安卓 14+,按运行时实际方法来。 */
-    private fun mirrorDisplay(
-        projection: MediaProjection,
-        surface: Surface,
-        width: Int,
-        height: Int,
-    ): VirtualDisplay? {
-        val callback = VirtualDisplay.Callback::class.java
-        val handlerClass = Handler::class.java
-        val intT = Int::class.javaPrimitiveType
-        return runCatching {
-            val old = runCatching {
-                projection.javaClass.getMethod(
-                    "createVirtualDisplay", String::class.java, intT, intT, intT, Surface::class.java, callback, handlerClass,
-                )
-            }.getOrNull()
-            if (old != null) {
-                old.invoke(projection, "mika-vnc", width, height, 160, surface, null, null) as VirtualDisplay
-            } else {
-                val newSignature = projection.javaClass.getMethod(
-                    "createVirtualDisplay", String::class.java, intT, intT, intT, intT, Surface::class.java, callback, handlerClass,
-                )
-                newSignature.invoke(
-                    projection, "mika-vnc", width, height, 160, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, null,
-                ) as VirtualDisplay
-            }
-        }.getOrNull()
     }
 
     private fun realMetrics(): Pair<Int, Int> {
@@ -288,5 +328,9 @@ class VncCapture(
         const val TAG = "MikaVnc"
         /** 看门狗巡视间隔。 */
         const val WATCHDOG_MS = 5_000L
+        /** 有客户端在等画面时的重试间隔:快点出第一帧。 */
+        const val NUDGE_MS = 1_000L
+        /** 镜像屏密度:只影响系统侧缩放,无实义(与早前一致)。 */
+        const val MIRROR_DPI = 160
     }
 }

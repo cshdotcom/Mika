@@ -38,4 +38,10 @@ object VncProjection {
 
     /** 给捕获层建镜像屏用。 */
     fun projection(): MediaProjection? = MainScreenProjection.projection()
+
+    /** 最近一次「同意了录屏却拿不到投影」的真实原因(异常类名+消息);没失败过为 null。给界面如实展示。 */
+    fun lastGrantFailure(): String? = MainScreenProjection.lastGrantFailure()
+
+    /** 最近一次建/改镜像屏失败的真实原因;没失败过为 null。 */
+    fun lastMirrorFailure(): String? = MainScreenProjection.lastMirrorFailure()
 }

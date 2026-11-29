@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">パソコンから VNC でこのスマホを表示・操作</string>
     <string name="vnc_group_control">操作</string>
     <string name="vnc_switch">VNC サービス</string>
-    <string name="vnc_switch_sub">AI と同じ録画許可を共有します</string>
+    <string name="vnc_switch_sub">スマホの画面を共有します。ヘルパー方式が使える場合はそれを優先します</string>
     <string name="vnc_projection">画面録画の許可</string>
     <string name="vnc_projection_sub">AI と VNC の共用。許可した瞬間に VNC が起動します</string>
     <string name="vnc_a11y">ユーザー補助サービス</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">ポート %1$d で待機中</string>
     <string name="vnc_notif_title">VNC リモートデスクトップ</string>
     <string name="vnc_notif_body">パソコンから接続:%1$s</string>
-    <string name="vnc_notif_waiting">VNC が録画許可を待機中</string>
-    <string name="vnc_notif_waiting_body">アプリを開いて録画を許可すると共有が始まります</string>
+    <string name="vnc_notif_waiting">VNC は画面ソースを待機中</string>
+    <string name="vnc_notif_waiting_body">ソースが準備でき次第共有を開始します</string>
     <string name="vnc_notif_port_busy">ポート %1$d が使用中です。設定で変更してください</string>
     <string name="vnc_port_busy">ポートが使用中です。設定で変更してください</string>
     <string name="vnc_turn_off">VNC を停止</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">タップで開始</string>
     <string name="shortcut_vnc">リモートデスクトップ</string>
     <string name="shortcut_vnc_long">VNCリモートデスクトップを開いて起動</string>
+    <string name="vnc_source">画面のソース</string>
+    <string name="vnc_source_sub">画像の取得方法。ヘルパー方式は録画許可が不要です</string>
+    <string name="vnc_source_auto">自動</string>
+    <string name="vnc_source_shell">ワイヤレスデバッグヘルパー</string>
+    <string name="vnc_source_projection">録画許可</string>
+    <string name="vnc_waiting_shell">内蔵ヘルパー(ワイヤレスデバッグ)を待っています</string>
+    <string name="vnc_waiting_auto">ヘルパーまたは録画許可を待っています</string>
+    <string name="vnc_projection_failed">録画許可に失敗しました: %1$s</string>
+    <string name="vnc_notif_waiting_reason">状態: %1$s</string>
 </resources>

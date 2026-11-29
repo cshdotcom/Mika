@@ -9,30 +9,47 @@ import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import com.wangzan101.mika.R
+import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.cap.phone.a11y.OverlaySuppression
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.task.TaskService
 import java.net.NetworkInterface
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * VNC 的前台服务:用户打开 VNC 后常驻,常驻通知上写着连接地址、能一键关。
+ *
+ * 画面来源([VncSource])有三档:自动(默认,助手可用先用助手)/无线调试助手(同自动任务,不要录屏授权)/录屏授权。
+ * 助手起来或死掉([hub] 的 shell 流)时按需重排——等在「等助手」上的会自动接上,助手断了能退回录屏或如实停下。
  *
  * 生命周期:设置里打开 → [VncController.start];录屏授权到位时自动起;配置改动时重启一遍;
  * 开机广播按设置拉起:录屏票据跟不了重启(系统规则,各版本皆然),开机后停在「等授权」,
  * 用户一打开 App 系统录屏框就弹回来(VncController.promptConsentOnOpen),同意后立刻开始共享。
  * 被系统回收会重建(START_STICKY),重建走同一套启动逻辑。
+ *
+ * 等待画面来源时不再只说「等授权」:按所选来源给出真实原因(等助手/等录屏/录屏授权失败的原因),
+ * 端口也只在真正有画面来源后才开始监听——「监听中」不再有黑屏假象,拒绝连接时看状态行就知道卡在哪一步。
  */
 class VncService : Service() {
     private var capture: VncCapture? = null
     private var input: VncInput? = null
     private var server: VncServer? = null
-    /** 上次真正重建时的清晰度与开关;密码/只看不操作这类现读项不参与比对。 */
+    /** 上次真正重建时的清晰度、开关与来源;密码/只看不操作这类现读项不参与比对。 */
     private var appliedScale = -1
     private var appliedEnabled = false
+    private var appliedSource: VncSource = VncSource.AUTO
+    /** 有客户端连着时为 true:VNC 捕获的看门狗只为真正在看的人抢回镜像屏。 */
+    @Volatile private var clientsOnline = false
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate() {
         super.onCreate()
         stateAlive = true
+        watchHelper()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -72,25 +89,39 @@ class VncService : Service() {
         return START_STICKY
     }
 
-    /** 按当前配置重排:先清旧的,再(授权到位时)建捕获、输入和服务器;通知随状态更新。
-     *  密码、只看不动这些握手时现读的项不触发重排;端口、清晰度、开关变了才真正重建。 */
-    private fun rebuild(config: VncConfig) {
-        if (server != null && server?.port() == config.port && appliedScale == config.scaleShort && appliedEnabled == config.enabled) {
+    /** 按当前配置重排:先清旧的,再(有可用画面来源时)建捕获、输入和服务器;通知随状态更新。
+     *  密码、只看不动这些握手时现读的项不触发重排;端口、清晰度、开关、来源变了才真正重建。
+     *  [force] 给助手上/下线这类外部变化用:配置没变也重排。 */
+    private fun rebuild(config: VncConfig, force: Boolean = false) {
+        if (!force && server != null && server?.port() == config.port && appliedScale == config.scaleShort &&
+            appliedEnabled == config.enabled && appliedSource == config.source
+        ) {
             return
         }
         appliedScale = config.scaleShort
         appliedEnabled = config.enabled
+        appliedSource = config.source
         teardown()
-        if (!VncProjection.active()) {
-            Log.i(TAG, "vnc waiting for projection consent")
-            notifyWaiting(config)
+        val helperUp = helperShell() != null
+        val source = VncSource.resolve(config.source, helperUp, VncProjection.active())
+        if (source == null) {
+            // 想走助手通道而没有助手:请看门狗起一个(配对过才行);起来后 shell 流会触发重排
+            if (config.source != VncSource.PROJECTION) runCatching { PhoneServices.of(this).shellManager.need() }
+            Log.i(TAG, "vnc waiting for a screen source: ${config.source.key}")
+            notifyWaiting(config, blockedReason(config))
             return
         }
-        // 安卓 14 起:建镜像屏前必须以 mediaProjection 类型的前台服务持住投影;先换类型再建屏
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        // 只有真走录屏通道才需要 mediaProjection 类型的前台服务(安卓 14 起建镜像屏的硬要求);助手通道不需要
+        if (source == VncSource.PROJECTION && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             runCatching { startForeground(NOTIFICATION_ID, runningOrWaitingNotification(config), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION) }
         }
-        val capture = VncCapture(this, VncProjection::projection, { VncSettings.get(this).config().scaleShort })
+        val capture = VncCapture(
+            this,
+            source = { VncSettings.get(this).config().source },
+            shellProvider = { helperShell() },
+            scaleShort = { VncSettings.get(this).config().scaleShort },
+            clientsOnline = { clientsOnline },
+        )
         val input = VncInput(this, { capture.snapshot() }, { VncSettings.get(this).config().viewOnly })
         val server = VncServer(this, capture, input, { VncSettings.get(this).config() }, serverListener)
         val bound = server.start(config.port)
@@ -107,7 +138,7 @@ class VncService : Service() {
         stateWaiting = false
         stateBusyPort = false
         notifyRunning(config)
-        Log.i(TAG, "vnc ready on ${localAddress()}:${config.port}")
+        Log.i(TAG, "vnc ready on ${localAddress()}:${config.port} (source ${source.key})")
     }
 
     private fun teardown() {
@@ -124,6 +155,41 @@ class VncService : Service() {
         OverlaySuppression.release(CLIENTS_REASON)
     }
 
+    /** 内置助手(无线调试)的接口;没在跑时为 null。 */
+    private fun helperShell(): com.wangzan101.mika.shell.IMikaShell? =
+        runCatching { PhoneServices.of(this).hub.shell.value }.getOrNull()
+
+
+    /** 助手上/下线:所选来源用得上助手时按新情况重排(等在「等助手」上的自动接上)。 */
+    private fun watchHelper() {
+        scope.launch {
+            runCatching {
+                var lastUp: Boolean? = null
+                PhoneServices.of(this@VncService).hub.shell.collect { shell ->
+                    val up = shell != null
+                    if (lastUp != null && up != lastUp) {
+                        val config = VncSettings.get(this@VncService).config()
+                        if (config.enabled && config.source != VncSource.PROJECTION) rebuild(config, force = true)
+                    }
+                    lastUp = up
+                }
+            }.onFailure { Log.w(TAG, "helper watch failed: ${it.javaClass.simpleName}") }
+        }
+    }
+
+    /** 此刻为什么没有画面:按所选来源给出真实、可操作的原因(给状态行/通知用)。 */
+    private fun blockedReason(config: VncConfig): String = when (config.source) {
+        VncSource.SHELL -> tr(R.string.vnc_waiting_shell)
+        VncSource.PROJECTION -> tr(R.string.vnc_status_waiting) + grantFailureSuffix()
+        VncSource.AUTO -> tr(R.string.vnc_waiting_auto) + grantFailureSuffix()
+    }
+
+    /** 录屏授权最近一次「同意了却拿不到投影」的真实原因;没有则空。 */
+    private fun grantFailureSuffix(): String {
+        val failure = runCatching { VncProjection.lastGrantFailure() }.getOrNull() ?: return ""
+        return " · ${tr(R.string.vnc_projection_failed, failure)}"
+    }
+
     /** 服务端的事:端口真实可连核实过了(自检读回了握手横幅)、客户端数变了(有客户端在,胶囊等浮层躲出录屏画面)。 */
     private val serverListener = object : VncServer.Listener {
         override fun onListenVerified(port: Int, verified: Boolean) {
@@ -132,6 +198,7 @@ class VncService : Service() {
         }
 
         override fun onClients(count: Int) {
+            clientsOnline = count > 0
             // 有远程客户端连着 = 正在录屏共享:胶囊/口袋守护从画面里退场,免得挡住要看的界面(死循环的根子)
             if (count > 0) OverlaySuppression.claim(CLIENTS_REASON) else OverlaySuppression.release(CLIENTS_REASON)
         }
@@ -159,21 +226,24 @@ class VncService : Service() {
     private fun runningOrWaitingNotification(config: VncConfig): Notification =
         baseNotification(R.string.vnc_notif_title, R.string.vnc_notif_waiting_body)
 
-    private fun notifyWaiting(config: VncConfig) {
+    private fun notifyWaiting(config: VncConfig, reason: String) {
         stateWaiting = true
         stateBusyPort = false
         stateListening = false
         statePort = config.port
-        notify(baseNotification(R.string.vnc_notif_waiting, R.string.vnc_notif_waiting_body))
+        stateBlocked = reason
+        notify(baseNotification(R.string.vnc_notif_waiting, R.string.vnc_notif_waiting_reason, reason))
     }
 
     private fun notifyPortBusy(config: VncConfig) {
         stateBusyPort = true
+        stateBlocked = null
         statePort = config.port
         notify(baseNotification(R.string.vnc_notif_title, R.string.vnc_notif_port_busy, config.port.toString()))
     }
 
     private fun notifyRunning(config: VncConfig) {
+        stateBlocked = null
         val address = localAddress() ?: "127.0.0.1"
         notify(baseNotification(R.string.vnc_notif_title, R.string.vnc_notif_body, "$address:${config.port}"))
     }
@@ -203,6 +273,7 @@ class VncService : Service() {
     }
 
     override fun onDestroy() {
+        scope.cancel()
         teardown()
         runCatching { getSystemService(android.app.NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
         stateAlive = false
@@ -225,6 +296,8 @@ class VncService : Service() {
         @Volatile private var stateBusyPort = false
         @Volatile private var stateVerified = false
         @Volatile private var statePort = VncSettings.DEFAULT_PORT
+        /** 等待画面来源时的真实原因(「等待录屏授权」之外的新东西都在这)。 */
+        @Volatile private var stateBlocked: String? = null
 
         /** 服务进程活着(不代表监听中)。 */
         fun isRunning(): Boolean = stateAlive
@@ -267,12 +340,12 @@ class VncService : Service() {
 
         private fun localAddress(): String? = localAddresses().firstOrNull()
 
-        /** 给设置界面的一行摘要。 */
+        /** 给设置界面的一行摘要:没在监听时把「卡在哪一步」的真实原因说出来。 */
         fun summary(): String? {
             if (!stateAlive) return null
             return when {
                 stateBusyPort -> tr(R.string.vnc_port_busy)
-                stateWaiting -> tr(R.string.vnc_status_waiting)
+                stateWaiting -> stateBlocked ?: tr(R.string.vnc_status_waiting)
                 stateListening -> tr(R.string.vnc_status_listening, statePort)
                 else -> null
             }

@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">Lihat dan kendalikan ponsel ini dari komputer lewat VNC</string>
     <string name="vnc_group_control">Kontrol</string>
     <string name="vnc_switch">Layanan VNC</string>
-    <string name="vnc_switch_sub">Berbagi izin perekaman layar yang sama dengan AI</string>
+    <string name="vnc_switch_sub">Membagikan layar ponsel; memilih mode pembantu bila tersedia</string>
     <string name="vnc_projection">Izin perekaman layar</string>
     <string name="vnc_projection_sub">Dipakai bersama AI dan VNC; begitu disetujui, VNC langsung jalan</string>
     <string name="vnc_a11y">Layanan aksesibilitas</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">Mendengarkan port %1$d</string>
     <string name="vnc_notif_title">Desktop jarak jauh VNC</string>
     <string name="vnc_notif_body">Hubungkan dari komputer: %1$s</string>
-    <string name="vnc_notif_waiting">VNC menunggu perekaman layar</string>
-    <string name="vnc_notif_waiting_body">Buka aplikasi dan beri izin; berbagi langsung dimulai</string>
+    <string name="vnc_notif_waiting">VNC menunggu sumber tampilan</string>
+    <string name="vnc_notif_waiting_body">Berbagi langsung dimulai saat sumber tampilan siap</string>
     <string name="vnc_notif_port_busy">Port %1$d terpakai; ganti di pengaturan</string>
     <string name="vnc_port_busy">Port terpakai; ganti di pengaturan</string>
     <string name="vnc_turn_off">Matikan VNC</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">Ketuk untuk memulai</string>
     <string name="shortcut_vnc">Desktop jarak jauh</string>
     <string name="shortcut_vnc_long">Buka dan nyalakan desktop jarak jauh (VNC)</string>
+    <string name="vnc_source">Sumber tampilan</string>
+    <string name="vnc_source_sub">Dari mana gambar berasal; mode pembantu tidak perlu izin perekaman layar</string>
+    <string name="vnc_source_auto">Otomatis</string>
+    <string name="vnc_source_shell">Pembantu debug nirkabel</string>
+    <string name="vnc_source_projection">Izin perekaman layar</string>
+    <string name="vnc_waiting_shell">Menunggu pembantu bawaan (debug nirkabel)</string>
+    <string name="vnc_waiting_auto">Menunggu pembantu atau izin perekaman layar</string>
+    <string name="vnc_projection_failed">Izin perekaman layar gagal: %1$s</string>
+    <string name="vnc_notif_waiting_reason">Status: %1$s</string>
 </resources>

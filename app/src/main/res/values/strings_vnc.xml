@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">View and control this phone from a computer over VNC</string>
     <string name="vnc_group_control">Control</string>
     <string name="vnc_switch">VNC server</string>
-    <string name="vnc_switch_sub">Shares the screen with the same recording consent as the AI</string>
+    <string name="vnc_switch_sub">Shares the phone screen; prefers the helper way when available</string>
     <string name="vnc_projection">Screen recording consent</string>
     <string name="vnc_projection_sub">Granted once for both AI and VNC; VNC starts the moment it is granted</string>
     <string name="vnc_a11y">Accessibility service</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">Listening on port %1$d</string>
     <string name="vnc_notif_title">VNC remote desktop</string>
     <string name="vnc_notif_body">Connect from your computer: %1$s</string>
-    <string name="vnc_notif_waiting">VNC waiting for screen recording</string>
-    <string name="vnc_notif_waiting_body">Open the app and grant screen recording; sharing starts right away</string>
+    <string name="vnc_notif_waiting">VNC waiting for a screen source</string>
+    <string name="vnc_notif_waiting_body">Sharing starts as soon as a screen source is ready</string>
     <string name="vnc_notif_port_busy">Port %1$d is in use; pick another in settings</string>
     <string name="vnc_port_busy">Port is in use; change it in settings</string>
     <string name="vnc_turn_off">Turn off</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">Tap to start</string>
     <string name="shortcut_vnc">Remote desktop</string>
     <string name="shortcut_vnc_long">Open and start the VNC remote desktop</string>
+    <string name="vnc_source">Screen source</string>
+    <string name="vnc_source_sub">Where the picture comes from; the helper way needs no recording consent</string>
+    <string name="vnc_source_auto">Auto</string>
+    <string name="vnc_source_shell">Wireless-debug helper</string>
+    <string name="vnc_source_projection">Screen recording</string>
+    <string name="vnc_waiting_shell">Waiting for the built-in helper (wireless debugging)</string>
+    <string name="vnc_waiting_auto">Waiting for the helper or screen recording consent</string>
+    <string name="vnc_projection_failed">Screen recording consent failed: %1$s</string>
+    <string name="vnc_notif_waiting_reason">Status: %1$s</string>
 </resources>

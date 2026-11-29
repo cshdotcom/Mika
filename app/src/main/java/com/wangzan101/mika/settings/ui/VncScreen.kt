@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wangzan101.mika.R
+import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +32,7 @@ import com.wangzan101.mika.vnc.VncController
 import com.wangzan101.mika.vnc.VncProjection
 import com.wangzan101.mika.vnc.VncService
 import com.wangzan101.mika.vnc.VncSettings
+import com.wangzan101.mika.vnc.VncSource
 import com.wangzan101.mika.vnc.VncTileService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -91,8 +93,9 @@ fun VncScreen(onBack: () -> Unit) {
                     } else {
                         save(config.copy(enabled = true))
                         VncController.start(context)
-                        // 开开关时还没给过录屏授权:直接把系统的授权框拉出来,不给「开了却连不上」留机会
-                        if (!VncProjection.active()) consent.launch(VncProjection.consentIntent(context))
+                        // 开开关时:会走录屏通道才把系统的授权框拉出来(助手通道不要录屏授权),不给「开了却连不上」留机会
+                        val helperUp = runCatching { PhoneServices.of(context).hub.shell.value != null }.getOrDefault(false)
+                        if (!VncProjection.active() && !helperUp) consent.launch(VncProjection.consentIntent(context))
                     }
                 },
             ) { MikaSwitch(config.enabled, { save(config.copy(enabled = it)) }) }
@@ -107,6 +110,22 @@ fun VncScreen(onBack: () -> Unit) {
                     refresh()
                 },
             ) { RowValue(if (projectionOn) tr(R.string.state_on) else tr(R.string.state_off)) }
+            // 同意了录屏却拿不到投影(安卓 13/14 常见):把系统的真实原因说出来,不再让用户对着「还差一步」猜
+            val grantFailure = VncProjection.lastGrantFailure()
+            if (!projectionOn && grantFailure != null) {
+                Text(
+                    tr(R.string.vnc_projection_failed, grantFailure),
+                    Modifier.fillMaxWidth().padding(start = 60.dp, end = 16.dp, bottom = 10.dp),
+                    style = MikaType.Hint, color = MikaTheme.colors.warn,
+                )
+            }
+            ListRow(
+                MikaIcons.Screens, stringResource(R.string.vnc_source), stringResource(R.string.vnc_source_sub),
+                onClick = {
+                    val next = nextSource(config.source)
+                    save(config.copy(source = next))
+                },
+            ) { RowValue(sourceText(context, config.source)) }
             ListRow(
                 MikaIcons.Gear, stringResource(R.string.vnc_a11y), stringResource(R.string.vnc_a11y_sub),
                 onClick = { a11ySettings.launch(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
@@ -193,6 +212,28 @@ private fun nextScale(current: Int): Int {
     val scales = VncSettings.SCALES
     val index = scales.indexOf(current).let { if (it < 0) 1 else it }
     return scales[(index + 1) % scales.size]
+}
+
+/** 画面来源轮换:自动 → 无线调试助手 → 录屏授权 → 自动。 */
+private fun nextSource(current: VncSource): VncSource {
+    val order = listOf(VncSource.AUTO, VncSource.SHELL, VncSource.PROJECTION)
+    return order[(order.indexOf(current) + 1).mod(order.size)]
+}
+
+/** 来源行现在显示哪条通道(自动模式说清「现在会用哪条」:助手在跑优先助手)。 */
+private fun sourceText(context: android.content.Context, source: VncSource): String {
+    val shellUp = runCatching { PhoneServices.of(context).hub.shell.value != null }.getOrDefault(false)
+    val effective = VncSource.resolve(source, shellUp, VncProjection.active())
+    val label = when (source) {
+        VncSource.AUTO -> tr(R.string.vnc_source_auto)
+        VncSource.SHELL -> tr(R.string.vnc_source_shell)
+        VncSource.PROJECTION -> tr(R.string.vnc_source_projection)
+    }
+    return if (source == VncSource.AUTO && effective != null && effective != source) {
+        "$label · " + if (effective == VncSource.SHELL) tr(R.string.vnc_source_shell) else tr(R.string.vnc_source_projection)
+    } else {
+        label
+    }
 }
 
 private fun scaleText(value: Int): String = when (value) {

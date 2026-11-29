@@ -4,7 +4,7 @@
     <string name="vnc_entry_sub">电脑上用 VNC 看、也能操作这台手机</string>
     <string name="vnc_group_control">控制</string>
     <string name="vnc_switch">VNC 服务</string>
-    <string name="vnc_switch_sub">和 AI 用同一份录屏授权,不用另给权限</string>
+    <string name="vnc_switch_sub">共享手机画面;能用无线调试助手时优先用它,免录屏授权</string>
     <string name="vnc_projection">录屏授权</string>
     <string name="vnc_projection_sub">授权给 AI 和 VNC 共用;一同意,VNC 立刻拉起</string>
     <string name="vnc_a11y">无障碍服务</string>
@@ -27,8 +27,8 @@
     <string name="vnc_status_listening">监听端口 %1$d</string>
     <string name="vnc_notif_title">VNC 远程桌面</string>
     <string name="vnc_notif_body">电脑上连接:%1$s</string>
-    <string name="vnc_notif_waiting">VNC 等待录屏授权</string>
-    <string name="vnc_notif_waiting_body">打开 App 同意录屏,共享马上开始</string>
+    <string name="vnc_notif_waiting">VNC 等待画面来源</string>
+    <string name="vnc_notif_waiting_body">画面来源就绪后共享马上开始</string>
     <string name="vnc_notif_port_busy">端口 %1$d 被占;在设置里换一个</string>
     <string name="vnc_port_busy">端口被占;在设置里换一个</string>
     <string name="vnc_turn_off">关闭 VNC</string>
@@ -45,4 +45,13 @@
     <string name="vnc_tile_waiting">点按点亮</string>
     <string name="shortcut_vnc">远程桌面</string>
     <string name="shortcut_vnc_long">打开并开启 VNC 远程桌面</string>
+    <string name="vnc_source">画面来源</string>
+    <string name="vnc_source_sub">画面从哪来;无线调试助手方式不需要录屏授权</string>
+    <string name="vnc_source_auto">自动</string>
+    <string name="vnc_source_shell">无线调试助手</string>
+    <string name="vnc_source_projection">录屏授权</string>
+    <string name="vnc_waiting_shell">等待内置助手(无线调试)</string>
+    <string name="vnc_waiting_auto">等待内置助手或录屏授权</string>
+    <string name="vnc_projection_failed">录屏授权失败:%1$s</string>
+    <string name="vnc_notif_waiting_reason">状态:%1$s</string>
 </resources>

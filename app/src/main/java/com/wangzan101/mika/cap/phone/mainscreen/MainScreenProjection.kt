@@ -2,9 +2,12 @@ package com.wangzan101.mika.cap.phone.mainscreen
 
 import android.content.Context
 import android.content.Intent
+import android.hardware.display.VirtualDisplay
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.os.Handler
 import android.util.Log
+import android.view.Surface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +24,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * (安卓 9/10/13/14 的 MediaProjectionManager.getMediaProjection 源码都是 Intent 里没有票据就返回 null,
  * 早前「落盘还原」在各版本上从未成功过)。所以落盘只记一件事:「用户同意过录屏」([consentedBefore])——
  * 进程重新起来后用户一打开 Mika,[com.wangzan101.mika.vnc.VncController] 据此把系统的录屏框直接弹回来,点一下就恢复。
+ *
+ * 安卓 14 起 MediaProjection 令牌**只允许建一次虚拟屏**:同一令牌第二次 createVirtualDisplay 直接
+ * SecurityException(官方文档明文)。所以镜像屏在这里做成单例——第一次建,之后转屏/换消费者只
+ * [VirtualDisplay.resize] + 换 Surface,绝不重建;[MainScreenShell] 和 VNC 的捕获层都经 [mirrorInto] 走同一块。
+ * 各步的真实失败原因记在 [lastGrantFailure]/[lastMirrorFailure] 里给界面如实展示,不再让用户对着「等待授权」猜。
  */
 object MainScreenProjection {
     private const val TAG = "MikaMainScreen"
@@ -30,6 +38,16 @@ object MainScreenProjection {
 
     /** 授权状态的现值与变化流:设置页和系统状态汇总跟着它刷新。 */
     val activeChanges: StateFlow<Boolean> = _active.asStateFlow()
+
+    /** 最近一次「同意了录屏却拿不到投影」的真实原因(异常类名+消息);拿到过投影后为 null。给界面/诊断用。 */
+    @Volatile private var grantFailure: String? = null
+
+    /** 最近一次建/改镜像屏失败的真实原因;成功后为 null。给界面/诊断用。 */
+    @Volatile private var mirrorFailure: String? = null
+
+    // 镜像屏单例:整个进程同一时刻只有这一块,见类说明(安卓 14+ 令牌单次)。
+    private val mirrorLock = Any()
+    private var mirror: VirtualDisplay? = null
 
     private fun manager(context: Context): MediaProjectionManager =
         context.getSystemService(MediaProjectionManager::class.java)
@@ -43,11 +61,21 @@ object MainScreenProjection {
     /** 用户同意了录屏:接住投影并常驻,记下「同意过」;重复调用不叠加。 */
     fun start(context: Context, resultCode: Int, data: Intent) {
         if (projection != null) return
-        val p = runCatching { manager(context.applicationContext).getMediaProjection(resultCode, data) }.getOrNull()
+        val p = try {
+            manager(context.applicationContext).getMediaProjection(resultCode, data)
+        } catch (t: Throwable) {
+            // 死活「授不了」的真实原因就在这:SecurityException(票据被用过/前后台限制)、
+            // IllegalStateException(投屏已在别处开始)等,如实记下给界面展示
+            grantFailure = failureText(t)
+            Log.w(TAG, "media projection grant failed: $grantFailure")
+            null
+        }
         if (p == null) {
-            Log.w(TAG, "media projection denied or unavailable")
+            if (grantFailure == null) grantFailure = "getMediaProjection returned null"
+            Log.w(TAG, "media projection denied or unavailable: $grantFailure")
             return
         }
+        grantFailure = null
         projection = p
         _active.value = true
         watch(p)
@@ -59,6 +87,7 @@ object MainScreenProjection {
 
     /** 撤掉授权(设置页里主动关):投影收掉、前台服务跟着收;「同意过」的记录由调用方决定清不清([clearSaved])。 */
     fun stop() {
+        releaseMirror()
         projection?.let { runCatching { it.stop() } }
         projection = null
         _active.value = false
@@ -78,6 +107,59 @@ object MainScreenProjection {
     /** 给 [MainScreenShell]/VNC 捕获建镜像屏用;没授权时为 null。 */
     internal fun projection(): MediaProjection? = projection
 
+    /** 最近一次授权拿到手却建不了投影的真实原因;没有失败过为 null。 */
+    fun lastGrantFailure(): String? = grantFailure
+
+    /** 最近一次建/改镜像屏失败的真实原因;没有失败过为 null。 */
+    fun lastMirrorFailure(): String? = mirrorFailure
+
+    /**
+     * 把主屏镜像进调用方的 Surface:**整个进程共用同一块镜像屏**(安卓 14+ 一个投影令牌只许建一次虚拟屏)。
+     * 第一次调用建屏;之后(转屏、VNC 与主屏通道先后用)只 resize + 换 Surface,不重建——同一令牌第二次
+     * createVirtualDisplay 在安卓 14+ 是 SecurityException,老版本也浪费。
+     * 返回 null 表示成功;失败返回真实原因(给界面展示)。还没授权时返回「无录屏授权」。
+     */
+    internal fun mirrorInto(surface: Surface, width: Int, height: Int, dpi: Int): String? {
+        val p = projection ?: return "no media projection"
+        synchronized(mirrorLock) {
+            val existing = mirror
+            if (existing != null) {
+                return try {
+                    existing.resize(width, height, dpi)
+                    existing.surface = surface
+                    mirrorFailure = null
+                    null
+                } catch (t: Throwable) {
+                    mirrorFailure = failureText(t)
+                    Log.w(TAG, "mirror resize failed: $mirrorFailure")
+                    mirrorFailure
+                }
+            }
+            val created = createMirrorDisplay(p, surface, width, height, dpi)
+            if (created == null) {
+                Log.w(TAG, "cannot create mirror display: $mirrorFailure")
+                return mirrorFailure ?: "createVirtualDisplay failed"
+            }
+            mirror = created
+            mirrorFailure = null
+            return null
+        }
+    }
+
+    /** 镜像屏当前的 Surface 还给系统(置 null),镜像屏本身留着——令牌已花掉,安卓 14+ 不能再建第二块。 */
+    internal fun detachMirror() {
+        synchronized(mirrorLock) { runCatching { mirror?.surface = null } }
+    }
+
+    /** 投影收走(用户撤授权/系统收走)时镜像屏一并放掉:令牌作废,下一轮授权从新令牌重新建。 */
+    private fun releaseMirror() {
+        synchronized(mirrorLock) {
+            runCatching { mirror?.release() }
+            mirror = null
+            mirrorFailure = null
+        }
+    }
+
     /** 用户主动撤了授权:「同意过」的记录一起清掉,打开 App 时不再把录屏框弹回来。 */
     fun clearSaved(context: Context) = clear(context)
 
@@ -87,6 +169,7 @@ object MainScreenProjection {
             p.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() {
                     if (projection === p) {
+                        releaseMirror()
                         projection = null
                         _active.value = false
                         ProjectionHolder.dropped()
@@ -96,6 +179,41 @@ object MainScreenProjection {
             }, null)
         }
     }
+
+    /** 经反射建镜像主屏的虚拟屏:compileSdk 36 挪走了旧的七参重载、新的八参要安卓 14+,按运行时实际方法来。 */
+    private fun createMirrorDisplay(
+        projection: MediaProjection,
+        surface: Surface,
+        width: Int,
+        height: Int,
+        dpi: Int,
+    ): VirtualDisplay? = try {
+        val callback = VirtualDisplay.Callback::class.java
+        val handler = Handler::class.java
+        val intT = Int::class.javaPrimitiveType
+        val old = runCatching {
+            projection.javaClass.getMethod(
+                "createVirtualDisplay", String::class.java, intT, intT, intT, Surface::class.java, callback, handler,
+            )
+        }.getOrNull()
+        if (old != null) {
+            old.invoke(projection, "mika-mirror", width, height, dpi, surface, null, null) as VirtualDisplay
+        } else {
+            val newSignature = projection.javaClass.getMethod(
+                "createVirtualDisplay", String::class.java, intT, intT, intT, intT, Surface::class.java, callback, handler,
+            )
+            newSignature.invoke(
+                projection, "mika-mirror", width, height, dpi,
+                android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, null,
+            ) as VirtualDisplay
+        }
+    } catch (t: Throwable) {
+        mirrorFailure = failureText(t)
+        null
+    }
+
+    private fun failureText(t: Throwable): String =
+        "${t.javaClass.simpleName}: ${t.message?.take(160) ?: "no message"}"
 
     // ---- 「同意过」记录(沿用 VNC 早前的存储;老版本存过的 result_code 非 0 也算同意过,升级后不丢) ----
 
