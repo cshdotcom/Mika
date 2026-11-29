@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.60-enhanced.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.61-enhanced.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.60-enhanced.apk
+          APK: dist/Mika-v0.1.61-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -88,11 +88,15 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 增强版 v0.1.60-e3
+          # Mika 增强版 v0.1.61-e3
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的增强发行版（**Android 9+ / API 28+**，与安卓九版同门槛）。
 
           - **修复 AI 读不到屏幕内容（核心）**：主屏通道此前把镜像屏号当任务屏号，无障碍树/元素永远为空、手势发不出去——AI 只看得到画面截图、读不到任何控件。现在主屏通道的任务屏就是主屏本身：无障碍树、元素、ref、手势、事件、输入整条原生机制真正生效；安卓 9/10 上助手虚拟屏读不了树时按原样走 OCR+画面识别的降级路径
+          ## 0.1.61 修复
+          - **VNC 转屏通知的真协议值**:改画布伪编码此前只认自家 0x100,而真实客户端(RFC 6143 / LibVNCServer)声明的是 -223,识别不到、转屏通知形同虚设;现在两个值都认、按客户端声明的值回复
+          - **VNC 看门狗重设计**:不再把「一段时间没新帧」当断流(镜像对静态画面本来就不出新帧,会把正常静止误判成断流反复重挂);改为「有客户端却连第一帧都没有」才重试(一秒一触);AI 主屏任务占用共享镜像期间不抢,任务结束的 detach 事件立刻把镜像还给 VNC——事件驱动,治愈延迟从最差 10 秒降到即时
+          - **桌面 JVM 全链路集成仿真(vnc_sim2)上岗**:真 VncCapture + 真 VncServer 在假安卓运行时(Handler/ImageReader/DisplayManager/假助手)上跑 48 项断言——建屏恰一次(令牌单次)、转屏 resize 不重建、任务结束事件抢回、助手死活重排、静态屏不误判、像素字节序、输入递送;本轮全部改动先过仿真再进源码
           ## 0.1.60 修复
           - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
           - **VNC 新增「无线调试助手」画面来源（同自动任务，零录屏授权）**：内置助手以 shell 身份建镜像主屏的虚拟屏（与 adb shell screenrecord 同一机制）；设置 › VNC › 画面来源三档：自动（默认，助手优先）/无线调试助手/录屏授权；助手在线时打开 VNC 不再弹系统录屏授权框
@@ -173,14 +177,14 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.60-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.61-enhanced.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
         if: github.event_name == 'push' && github.ref == 'refs/heads/enhanced'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.60-enhanced.apk
+          APK: dist/Mika-v0.1.61-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -192,7 +196,7 @@ jobs:
           fi
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 增强版 v0.1.60
+          # Mika 增强版 v0.1.61
 
           ## 0.1.60 修复
           - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
@@ -236,7 +240,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.60-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.61-enhanced.apk" | jq -r .browser_download_url
           curl -sf -X POST \
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/plain" \

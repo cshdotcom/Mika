@@ -161,6 +161,9 @@ class VncServer(
         /** 客户端声明支持的编码;Raw 恒可用。 */
         private var zlibOk = false
         private var desktopSizeOk = false
+        /** 客户端用哪个伪编码值声明的改画布能力:回复就用它声明的那个(RFC 6143/LibVNCServer 是
+         *  -223;0x100 是本服务端早前的自造值,老版本自家测试客户端用——两头都认,回复跟着客户端走)。 */
+        private var desktopSizeEncoding = ENC_DESKTOP_SIZE
         /** 客户端经 SetPixelFormat 设的像素格式;没设过用服务器默认(droidVNC-NG 的 LibVNCServer 同样尊重客户端的选择)。 */
         private var clientFormat = DEFAULT_FORMAT
         /** 本会话告知客户端的画布尺寸;与捕获帧不符时先发 DesktopSize 通知。 */
@@ -303,7 +306,16 @@ class VncServer(
                         repeat(maxOf(0, count)) {
                             val encoding = fromClient.readInt()
                             if (encoding == ENC_ZLIB) zlibOk = true
-                            if (encoding == ENC_DESKTOP_SIZE) desktopSizeOk = true
+                            when (encoding) {
+                                ENC_DESKTOP_SIZE_STANDARD -> {
+                                    desktopSizeOk = true
+                                    desktopSizeEncoding = ENC_DESKTOP_SIZE_STANDARD // 标准值粘性优先
+                                }
+                                ENC_DESKTOP_SIZE -> {
+                                    desktopSizeOk = true
+                                    if (desktopSizeEncoding != ENC_DESKTOP_SIZE_STANDARD) desktopSizeEncoding = ENC_DESKTOP_SIZE
+                                }
+                            }
                         }
                     }
                     MSG_FRAMEBUFFER_UPDATE_REQUEST -> {
@@ -376,7 +388,7 @@ class VncServer(
                     toClient.writeShort(0)
                     toClient.writeShort(frame.w)
                     toClient.writeShort(frame.h)
-                    toClient.writeInt(ENC_DESKTOP_SIZE)
+                    toClient.writeInt(desktopSizeEncoding)
                     toClient.flush()
                     fbW = frame.w
                     fbH = frame.h
@@ -642,7 +654,8 @@ class VncServer(
         const val MSG_SERVER_FRAMEBUFFER_UPDATE = 0
         const val ENC_RAW = 0
         const val ENC_ZLIB = 6
-        const val ENC_DESKTOP_SIZE = 0x100
+        const val ENC_DESKTOP_SIZE_STANDARD = -223 // RFC 6143 / LibVNCServer NewFBSize
+        const val ENC_DESKTOP_SIZE = 0x100 // 早前自造值:兼容自家老测试客户端,真客户端不会用
         /** 32bpp/24depth/大端 1/真彩 1/各分量 max 255/R24 G16 B8 + 3 字节填充:线上每像素按 R,G,B,0xFF 发,大端下分量位移就是 24/16/8。 */
         val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 0xFF.toByte(), 0, 0xFF.toByte(), 0, 0xFF.toByte(), 24, 16, 8, 0, 0, 0)
         /** 服务器默认像素格式(客户端没另设时):与 ServerInit 里的 [PIXEL_FORMAT] 逐字节对应,低位填充沿用 0xFF。 */
