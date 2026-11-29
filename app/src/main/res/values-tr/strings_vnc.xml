@@ -60,5 +60,5 @@
     <string name="vnc_helper_connecting">Başlatılıyor…</string>
     <string name="vnc_helper_absent">Çalışmıyor — bir yol seçin veya bilgisayar komutunu kullanın</string>
     <string name="vnc_helper_usb">Yardımcıyı bilgisayardan başlat (izinsiz, eşleştirmesiz)</string>
-    <string name="vnc_helper_sub">VNC'nin «kablosuz hata ayıklama yardımcısı» görüntüsü bu yardımcı üzerinden gelir: kablosuz hata ayıklama, Shizuku veya bilgisayardan bir adb komutu, ekran kaydı izni sormadan onu ayağa kaldırır. Tam kurulum Ayarlar › Telefon işlemleri'nde.</string>
+    <string name="vnc_helper_sub">VNC\'nin «kablosuz hata ayıklama yardımcısı» görüntüsü bu yardımcı üzerinden gelir: kablosuz hata ayıklama, Shizuku veya bilgisayardan bir adb komutu, ekran kaydı izni sormadan onu ayağa kaldırır. Tam kurulum Ayarlar › Telefon işlemleri\'nde.</string>
 </resources>
