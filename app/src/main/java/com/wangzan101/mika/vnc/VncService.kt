@@ -160,18 +160,26 @@ class VncService : Service() {
         runCatching { PhoneServices.of(this).hub.shell.value }.getOrNull()
 
 
-    /** 助手上/下线:所选来源用得上助手时按新情况重排(等在「等助手」上的自动接上)。 */
+    /** 助手上/下线:解析出的画面来源真变了(等待→助手、助手→回录屏)才重排;还在这条来源上、
+     *  只是助手换了个实例(引擎重连/重启),叫捕获层重挂镜像就行——服务器不动,客户端不断线
+     *  (拆掉重建会把所有连接踢下线,正是「连着连着被意外关闭」的另一半根子)。 */
     private fun watchHelper() {
         scope.launch {
             runCatching {
-                var lastUp: Boolean? = null
+                var lastResolved: VncSource? = null
                 PhoneServices.of(this@VncService).hub.shell.collect { shell ->
-                    val up = shell != null
-                    if (lastUp != null && up != lastUp) {
-                        val config = VncSettings.get(this@VncService).config()
-                        if (config.enabled && config.source != VncSource.PROJECTION) rebuild(config, force = true)
+                    val config = VncSettings.get(this@VncService).config()
+                    if (!config.enabled || config.source == VncSource.PROJECTION) {
+                        lastResolved = VncSource.resolve(config.source, shell != null, VncProjection.active())
+                        return@collect
                     }
-                    lastUp = up
+                    val resolved = VncSource.resolve(config.source, shell != null, VncProjection.active())
+                    if (resolved != lastResolved) {
+                        lastResolved = resolved
+                        rebuild(config, force = true)
+                    } else if (resolved == VncSource.SHELL && server != null) {
+                        capture?.refresh()
+                    }
                 }
             }.onFailure { Log.w(TAG, "helper watch failed: ${it.javaClass.simpleName}") }
         }

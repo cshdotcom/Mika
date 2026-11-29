@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">Yardımcı veya kayıt izni bekleniyor</string>
     <string name="vnc_projection_failed">Kayıt izni başarısız: %1$s</string>
     <string name="vnc_notif_waiting_reason">Durum: %1$s</string>
+    <string name="vnc_helper_group">Ekran kaydı izni gerektirmeyen yardımcı</string>
+    <string name="vnc_helper_status">Yardımcı durumu</string>
+    <string name="vnc_helper_running">Hazır (izin istemiyor)</string>
+    <string name="vnc_helper_connecting">Başlatılıyor…</string>
+    <string name="vnc_helper_absent">Çalışmıyor — bir yol seçin veya bilgisayar komutunu kullanın</string>
+    <string name="vnc_helper_usb">Yardımcıyı bilgisayardan başlat (izinsiz, eşleştirmesiz)</string>
+    <string name="vnc_helper_sub">VNC'nin «kablosuz hata ayıklama yardımcısı» görüntüsü bu yardımcı üzerinden gelir: kablosuz hata ayıklama, Shizuku veya bilgisayardan bir adb komutu, ekran kaydı izni sormadan onu ayağa kaldırır. Tam kurulum Ayarlar › Telefon işlemleri'nde.</string>
 </resources>

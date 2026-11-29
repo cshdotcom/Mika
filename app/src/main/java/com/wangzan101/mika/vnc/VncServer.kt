@@ -246,8 +246,10 @@ class VncServer(
             // ClientInit:1 字节共享标志(忽略),回 ServerInit
             fromClient.read()
             val frame = capture.snapshot()
-            val w = frame?.w ?: capture.expectedWidth
-            val h = frame?.h ?: capture.expectedHeight
+            // 尺寸至少 1:极端情况下拿不到屏幕度量时会算出 0x0,真客户端当成协议错直接断——
+            // 宁可给 1x1 让连接活着,帧来了再走 DesktopSize 改画布
+            val w = (frame?.w ?: capture.expectedWidth).coerceAtLeast(1)
+            val h = (frame?.h ?: capture.expectedHeight).coerceAtLeast(1)
             fbW = w
             fbH = h
             toClient.writeShort(w)
@@ -342,12 +344,22 @@ class VncServer(
                     MSG_CLIENT_CUT_TEXT -> {
                         skipFully(3)
                         val length = fromClient.readInt()
-                        if (length < 0 || length > 1_000_000) break
-                        val text = ByteArray(length)
-                        readFully(text)
-                        runCatching {
-                            val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return@runCatching
-                            clipboard.setPrimaryClip(ClipData.newPlainText("vnc", text.decodeToString()))
+                        // 长度字高 4 位是标志(TightVNC/RealVNC 家族的扩展剪贴板):这些客户端连上后
+                        // 立刻发一条「剪贴板能力宣告」,读出来是负数。旧代码把它当非法长度直接断会话——
+                        // 正是「握手快完成了、连接被意外关闭」的根子。载荷仍是低 28 位:按它排干再忽略,
+                        // 流不脱钩、会话不亡;普通正文照旧进系统剪贴板。
+                        val payload = length.toLong() and 0x0FFFFFFFL
+                        when {
+                            length in 0..1_000_000 -> {
+                                val text = ByteArray(length)
+                                readFully(text)
+                                runCatching {
+                                    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return@runCatching
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("vnc", text.decodeToString()))
+                                }
+                            }
+                            payload in 1..1_000_000L -> skipFully(payload.toInt())
+                            else -> throw IOException("bad cut text length $length")
                         }
                     }
                     MSG_QEMU_EXTENDED_KEY -> {

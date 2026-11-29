@@ -18,6 +18,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.PhoneServices
+import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
+import com.wangzan101.mika.core.device.shell.ShellTransport
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,12 +54,23 @@ fun VncScreen(onBack: () -> Unit) {
     var scaleLabel by remember { mutableStateOf(scaleText(config.scaleShort)) }
     var tileAvailable by remember { mutableStateOf(VncTileService.isAvailable(context)) }
 
+    // 「免录屏授权的助手」:VNC 的助手画面走的就是它,启动通道(无线调试/Shizuku)与状态从这里露出来
+    val shellManager = remember { runCatching { PhoneServices.of(context).shellManager }.getOrNull() }
+    var helperStatus by remember { mutableStateOf<BuiltinShellStatus?>(shellManager?.engine?.status?.value) }
+    var shizukuState by remember { mutableStateOf(shellManager?.shizuku?.state?.value) }
+    var transport by remember { mutableStateOf(shellManager?.engine?.transport ?: ShellTransport.Auto) }
+
     fun refresh() {
         config = store.config()
         projectionOn = VncProjection.active()
         a11yOn = ScreenAccessibility.instance.value != null
         summary = VncService.summary()
         tileAvailable = VncTileService.isAvailable(context)
+        shellManager?.refreshShizukuAsync()
+        shellManager?.usbScript?.refresh()
+        helperStatus = shellManager?.engine?.status?.value
+        shizukuState = shellManager?.shizuku?.state?.value
+        transport = shellManager?.engine?.transport ?: ShellTransport.Auto
     }
 
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { refresh() } }
@@ -135,6 +148,67 @@ fun VncScreen(onBack: () -> Unit) {
                 onClick = { save(config.copy(viewOnly = !config.viewOnly)) },
             ) { MikaSwitch(config.viewOnly, { save(config.copy(viewOnly = it)) }) }
         }
+        // 免录屏授权的助手:无线调试 / Shizuku / 电脑 adb 命令,任一条都能把「助手画面」立起来,
+        // 全程不弹录屏授权——引擎本就支持,这里把通道选择和状态露到 VNC 页,不用再跳去「手机操作」
+        GroupLabel(stringResource(R.string.vnc_helper_group))
+        GroupCard {
+            // 固定分段:安卓 12+ 三选一(自动/无线调试/Shizuku),12 以下只有 自动/Shizuku
+            val wireless = android.os.Build.VERSION.SDK_INT >= 31
+            val options = buildList {
+                add(ShellTransport.Auto to stringResource(R.string.phone_transport_auto))
+                if (wireless) add(ShellTransport.WirelessDebugging to stringResource(R.string.phone_transport_wireless))
+                add(ShellTransport.Shizuku to stringResource(R.string.phone_transport_shizuku))
+            }
+            SegmentedControl(
+                options.map { it.second },
+                options.indexOfFirst { it.first == transport },
+                { picked ->
+                    transport = options[picked].first
+                    shellManager?.engine?.selectTransport(options[picked].first)
+                    helperStatus = shellManager?.engine?.status?.value
+                },
+                Modifier.padding(12.dp),
+            )
+            val helperText = when (helperStatus) {
+                is BuiltinShellStatus.Running -> tr(R.string.vnc_helper_running)
+                is BuiltinShellStatus.Connecting -> tr(R.string.vnc_helper_connecting)
+                else -> tr(R.string.vnc_helper_absent)
+            }
+            // Shizuku 通道下缺哪一步就照实说(复用「手机操作」页的状态文案)
+            val shizukuDetail = if (transport == ShellTransport.Shizuku && helperStatus !is BuiltinShellStatus.Running) {
+                val s = shizukuState
+                " · " + tr(
+                    when {
+                        s == null || !s.installed -> R.string.phone_shizuku_not_installed
+                        !s.running -> R.string.phone_shizuku_not_running
+                        !s.permissionGranted -> R.string.phone_shizuku_perm_needed
+                        else -> R.string.vnc_helper_connecting
+                    },
+                )
+            } else {
+                ""
+            }
+            ListRow(
+                MikaIcons.Shield, stringResource(R.string.vnc_helper_status),
+                onClick = { refresh() },
+                first = true,
+            ) { RowValue(helperText + shizukuDetail) }
+            // 助手没在跑才亮「电脑命令」:一条 adb 起助手(免授权免配对),点一下复制
+            if (helperStatus !is BuiltinShellStatus.Running) {
+                val usbCommand = shellManager?.usbScript?.command()
+                if (usbCommand != null) {
+                    ListRow(
+                        MikaIcons.Desktop, stringResource(R.string.vnc_helper_usb), usbCommand,
+                        onClick = {
+                            val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                            cm?.setPrimaryClip(android.content.ClipData.newPlainText("vnc", usbCommand))
+                            android.widget.Toast.makeText(context, tr(R.string.vnc_command_copied), android.widget.Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                }
+            }
+        }
+        FooterNote(stringResource(R.string.vnc_helper_sub))
         GroupLabel(stringResource(R.string.vnc_group_connection))
         GroupCard {
             if (!config.viewOnly && !a11yOn) {

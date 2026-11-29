@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.61-android9.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.62-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.61-android9.apk
+          APK: dist/Mika-v0.1.62-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -88,7 +88,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.61-android9
+          # Mika 安卓九版 v0.1.62-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -114,6 +114,12 @@ jobs:
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
 
+          ## 0.1.62 修复
+          - **「快连上了、最后连接被意外关闭」的根子修掉了**:RealVNC/TigerVNC 一族客户端连上后立刻发「扩展剪贴板宣告」,长度字段带标志位、读出来是负数——旧代码当成非法长度直接断会话;现在按低 28 位排干后忽略,连接不再被踢
+          - **助手抖动不再踢客户端**:助手换实例(无线重连/Shizuku 重启/电脑再起一遍)时只重挂镜像、不再整个拆掉重建服务器——同一条连接继续服务;画面来源真变了(等待→助手/助手→录屏)才重排
+          - **看门狗补助手实例身份检查**:同源换了新助手 5 秒内自动重挂(纯内存比对,不误报)
+          - **VNC 页新增「免录屏授权的助手」组**:启动通道(自动/无线调试/Shizuku)选择、助手状态、以及一条可复制的电脑 adb 命令(免授权免配对起助手)——三条路都不弹录屏授权
+          - 恶意消息链仿真(S7):16bpp/24bpp 格式、空编码表、扩展剪贴板、QEMU 扩展键,会话全程存活;换助手仿真(S8):同一条客户端连接不中断
           ## 0.1.61 修复
           - **VNC 转屏通知的真协议值**:改画布伪编码此前只认自家 0x100,而真实客户端(RFC 6143 / LibVNCServer)声明的是 -223,识别不到、转屏通知形同虚设;现在两个值都认、按客户端声明的值回复
           - **VNC 看门狗重设计**:不再把「一段时间没新帧」当断流(镜像对静态画面本来就不出新帧,会把正常静止误判成断流反复重挂);改为「有客户端却连第一帧都没有」才重试(一秒一触);AI 主屏任务占用共享镜像期间不抢,任务结束的 detach 事件立刻把镜像还给 VNC——事件驱动,治愈延迟从最差 10 秒降到即时
@@ -186,14 +192,14 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.61-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.62-android9.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
         if: github.event_name == 'push' && github.ref == 'refs/heads/android9'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.61-android9.apk
+          APK: dist/Mika-v0.1.62-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -205,7 +211,7 @@ jobs:
           fi
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.61
+          # Mika 安卓九版 v0.1.62
 
           ## 0.1.60 修复
           - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
@@ -249,7 +255,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.61-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.62-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST \
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/plain" \

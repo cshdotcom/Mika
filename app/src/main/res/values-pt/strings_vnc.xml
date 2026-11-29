@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">Aguardando o assistente ou a permissão de gravação</string>
     <string name="vnc_projection_failed">Falha na permissão de gravação: %1$s</string>
     <string name="vnc_notif_waiting_reason">Estado: %1$s</string>
+    <string name="vnc_helper_group">Ajudante sem permissão de gravação</string>
+    <string name="vnc_helper_status">Estado do ajudante</string>
+    <string name="vnc_helper_running">Pronto (sem pedir permissão)</string>
+    <string name="vnc_helper_connecting">Iniciando…</string>
+    <string name="vnc_helper_absent">Parado — escolha um canal ou use o comando do computador</string>
+    <string name="vnc_helper_usb">Iniciar o ajudante pelo computador (sem permissão, sem pareamento)</string>
+    <string name="vnc_helper_sub">A fonte «ajudante por depuração sem fio» do VNC usa este ajudante: depuração sem fio, Shizuku ou um comando adb no computador o iniciam sem nunca pedir gravação de tela. Configuração completa em Ajustes › Operações do telefone.</string>
 </resources>

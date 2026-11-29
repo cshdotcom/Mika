@@ -22,8 +22,8 @@ android {
         minSdk = 28
         targetSdk = 35
         // a9 = Android 9 edition:自 v0.1.51 适配安卓九而来,版本号独立于上游
-        versionCode = 5211
-        versionName = "0.1.61-a9"
+        versionCode = 5212
+        versionName = "0.1.62-a9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false

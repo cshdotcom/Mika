@@ -54,4 +54,11 @@
     <string name="vnc_waiting_auto">等待內建助手或螢幕錄製授權</string>
     <string name="vnc_projection_failed">螢幕錄製授權失敗:%1$s</string>
     <string name="vnc_notif_waiting_reason">狀態:%1$s</string>
+    <string name="vnc_helper_group">免錄影幕授權的助手</string>
+    <string name="vnc_helper_status">助手狀態</string>
+    <string name="vnc_helper_running">已就緒（不彈錄影幕授權）</string>
+    <string name="vnc_helper_connecting">正在啟動…</string>
+    <string name="vnc_helper_absent">沒在跑——選一個通道，或用電腦指令</string>
+    <string name="vnc_helper_usb">用電腦指令啟動助手（免授權、免配對）</string>
+    <string name="vnc_helper_sub">VNC 的「無線調試助手」畫面走的就是這個助手：無線調試、Shizuku、電腦 adb 指令任一條都能把它起起來，全程不彈錄影幕授權。完整設定與診斷在 設定 › 手機操作。</string>
 </resources>
