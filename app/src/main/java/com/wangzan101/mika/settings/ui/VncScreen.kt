@@ -136,10 +136,23 @@ fun VncScreen(onBack: () -> Unit) {
                     save(config.copy(scaleShort = next))
                 },
             ) { RowValue(scaleLabel) }
+            val others = VncService.localAddresses().drop(1)
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            val addressLines = listOfNotNull(
+                if (VncService.isRunning()) summary else null,
+                others.takeIf { it.isNotEmpty() }?.joinToString(" · ", prefix = tr(R.string.vnc_address_more)),
+                tr(R.string.vnc_copy_hint),
+            ).joinToString("\n")
             ListRow(
                 MikaIcons.Link, stringResource(R.string.vnc_address),
-                // 副行说状态(等待授权/端口被占/已核实);值给真实可连的 地址:端口
-                if (VncService.isRunning()) summary else null,
+                // 副行说状态(等待授权/端口被占/已核实);多网卡时把其余能连的地址也列上(Wi-Fi 在前、蜂窝在后);点一下复制首选地址
+                addressLines.takeIf { it.isNotEmpty() },
+                onClick = {
+                    if (VncService.isRunning()) {
+                        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("vnc", VncService.addressSummary(config.port)))
+                        android.widget.Toast.makeText(context, tr(R.string.vnc_address_copied), android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                },
             ) {
                 RowValue(
                     when {
@@ -148,6 +161,15 @@ fun VncScreen(onBack: () -> Unit) {
                     }
                 )
             }
+            // 从电脑(或任何有 adb / shell 权限的地方,含 Shizuku)一条命令远程点亮:命令给全,点一下复制
+            val adbCommand = "adb shell am start-foreground-service -n ${context.packageName}/.vnc.VncService --ez enable true"
+            ListRow(
+                MikaIcons.Desktop, stringResource(R.string.vnc_adb_title), adbCommand,
+                onClick = {
+                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("vnc", adbCommand))
+                    android.widget.Toast.makeText(context, tr(R.string.vnc_command_copied), android.widget.Toast.LENGTH_SHORT).show()
+                },
+            )
         }
         GroupLabel(stringResource(R.string.vnc_group_persist))
         GroupCard {

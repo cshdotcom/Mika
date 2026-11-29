@@ -58,4 +58,5 @@
     <string name="and_more">" والمزيد"</string>
     <string name="capsule_hide">إيقاف الكبسولة العائمة</string>
     <string name="capsule_hidden_hint">تم إيقاف الكبسولة العائمة. يمكنك إعادة تشغيلها من «%1$s › %2$s»</string>
+    <string name="capsule_dot_desc">يتحكم Mika في الهاتف. انقر لإعادة النافذة العائمة</string>
 </resources>

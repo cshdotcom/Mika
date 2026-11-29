@@ -22,7 +22,7 @@
     <string name="vnc_address_off">Çalışmıyor</string>
     <string name="vnc_group_persist">Açılış ve kalıcılık</string>
     <string name="vnc_boot">Açılışta başlat</string>
-    <string name="vnc_boot_sub">Yeniden başlatıldıktan sonra arka planda sürer; Android 14+ izni yeniden ister</string>
+    <string name="vnc_boot_sub">Yeniden başlatmadan sonra kendi başına kalkar ve bekler; Mika açılınca ekran kaydı istek yeniden gelir — devam etmek için Başlat</string>
     <string name="vnc_status_waiting">Ekran kaydı izni bekleniyor</string>
     <string name="vnc_status_listening">%1$d portunda dinleniyor</string>
     <string name="vnc_notif_title">VNC uzak masaüstü</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">Port %1$d kullanımda; ayarlardan değiştir</string>
     <string name="vnc_port_busy">Port kullanımda; ayarlardan değiştir</string>
     <string name="vnc_turn_off">VNC\'yi kapat</string>
+    <string name="projection_holder_notif">Mika ekran kaydı iznini koruyor (YIG telefon kontrolü ve VNC için)</string>
+    <string name="vnc_address_more">Ayrıca: </string>
+    <string name="vnc_copy_hint">Adresi kopyalamak için dokunun</string>
+    <string name="vnc_address_copied">Adres kopyalandı</string>
+    <string name="vnc_adb_title">Bilgisayardan aç (adb / shell)</string>
+    <string name="vnc_command_copied">Komut kopyalandı</string>
 </resources>

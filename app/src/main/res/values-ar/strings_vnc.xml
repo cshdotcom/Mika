@@ -22,7 +22,7 @@
     <string name="vnc_address_off">غير مشغّل</string>
     <string name="vnc_group_persist">التشغيل والبقاء</string>
     <string name="vnc_boot">التشغيل مع بدء الجهاز</string>
-    <string name="vnc_boot_sub">يستمر في الخلفية بعد إعادة التشغيل؛ Android 14+ يطلب الإذن مجددًا</string>
+    <string name="vnc_boot_sub">يبدأ تلقائيًا بعد إعادة التشغيل وينتظر؛ عند فتح Mika يظهر طلب تسجيل الشاشة — اضغط ابدأ للاستئناف</string>
     <string name="vnc_status_waiting">بانتظار إذن تسجيل الشاشة</string>
     <string name="vnc_status_listening">بانتظار اتصال على المنفذ %1$d</string>
     <string name="vnc_notif_title">سطح المكتب البعيد VNC</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">المنفذ %1$d مشغول؛ غيّره من الإعدادات</string>
     <string name="vnc_port_busy">المنفذ مشغول؛ غيّره من الإعدادات</string>
     <string name="vnc_turn_off">إيقاف VNC</string>
+    <string name="projection_holder_notif">تحتفظ Mika بإذن تسجيل الشاشة (للتحكم في الهاتف بالذكاء الاصطناعي و VNC)</string>
+    <string name="vnc_address_more">أيضًا: </string>
+    <string name="vnc_copy_hint">انقر لنسخ العنوان</string>
+    <string name="vnc_address_copied">تم نسخ العنوان</string>
+    <string name="vnc_adb_title">التشغيل من الكمبيوتر (adb / shell)</string>
+    <string name="vnc_command_copied">تم نسخ الأمر</string>
 </resources>

@@ -22,7 +22,7 @@
     <string name="vnc_address_off">Не запущено</string>
     <string name="vnc_group_persist">Запуск и удержание</string>
     <string name="vnc_boot">Автозапуск при загрузке</string>
-    <string name="vnc_boot_sub">После перезагрузки продолжает работать в фоне; на Android 14+ нужно повторно разрешить</string>
+    <string name="vnc_boot_sub">После перезагрузки запускается сам и ждёт; при открытии Mika снова появляется запрос на запись экрана — нажмите Начать</string>
     <string name="vnc_status_waiting">Ожидание разрешения на запись экрана</string>
     <string name="vnc_status_listening">Ожидание на порту %1$d</string>
     <string name="vnc_notif_title">Удалённый рабочий стол VNC</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">Порт %1$d занят; смените его в настройках</string>
     <string name="vnc_port_busy">Порт занят; смените его в настройках</string>
     <string name="vnc_turn_off">Выключить VNC</string>
+    <string name="projection_holder_notif">Mika удерживает разрешение на запись экрана (для управления телефоном с помощью ИИ и VNC)</string>
+    <string name="vnc_address_more">Также: </string>
+    <string name="vnc_copy_hint">Нажмите, чтобы скопировать адрес</string>
+    <string name="vnc_address_copied">Адрес скопирован</string>
+    <string name="vnc_adb_title">Включить с компьютера (adb / shell)</string>
+    <string name="vnc_command_copied">Команда скопирован</string>
 </resources>

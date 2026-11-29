@@ -114,6 +114,8 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     suspend fun helperOrNull(): com.wangzan101.mika.shell.IMikaShell? =
         conn.shell.value ?: withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }
     fun mainScreenOrNull(): com.wangzan101.mika.shell.IMikaShell? =
+        // 授权票据只能跟着进程活:重启、进程被杀后这里必然是「没授权」,照实返回 null 让任务侧提示先授权
+        // (用户打开 Mika 时系统录屏框会自动弹回来,见 VncController.promptConsentOnOpen)
         if (MainScreenProjection.active()) MainScreenShell(service) else null
     fun promptHelper(): Nothing {
         phoneServices.setupPrompt.request(conversationId, runState.runId.value)
@@ -140,6 +142,24 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
     }
     // 主屏通道是本进程的对象,没有死活要跟;助手才有(交接到新实例时旧 recipient 一并失效)
     val localShell = shell is MainScreenShell
+    if (localShell) {
+        // 安卓 10 起:App 没有 mediaProjection 类型的前台服务在跑时 createVirtualDisplay 直接被系统拒,
+        // 主屏通道先前「打不开应用、看不到屏幕、每次都报错」的根子就在这。服务在用户同意录屏时就拉起、授权期常驻
+        // (见 ProjectionHolder);这里登记一把任务的键、确认它真在前台,任务结束放手。挂任务的资源表:怎么收场都不漏
+        try {
+            resources.acquire(Dispatchers.IO, { com.wangzan101.mika.cap.phone.mainscreen.ProjectionHolder.release("mika-main-task-$key") }) {
+                com.wangzan101.mika.cap.phone.mainscreen.ProjectionHolder.acquire("mika-main-task-$key", service)
+            }
+        } catch (e: IllegalStateException) {
+            // 起不来(安卓 12+ 不许后台起、系统拒了):照实说要怎么弄好,不让任务带着「以为前台服务在」的错觉去建镜像屏
+            throw PhoneUnavailable(TaskService.PROJECTION_BLOCKED)
+        }
+        // AI 在主屏上操控(没有副屏):浮层收成一颗小圆点(点它随时强制展开),任务结束自动恢复;
+        // 同样挂在任务的资源表上,任务怎么收场(取消、出错、正常结束)都不会漏——漏了就是「悬浮窗不见了」
+        resources.acquire(Dispatchers.IO, { com.wangzan101.mika.cap.phone.a11y.OverlaySuppression.releaseMinimize("mika-main-task-$key") }) {
+            com.wangzan101.mika.cap.phone.a11y.OverlaySuppression.claimMinimize("mika-main-task-$key")
+        }
+    }
     if (localShell) shellUp.value = true else side.launch { conn.shell.map { it != null }.collect { shellUp.value = it } }
     // 服务卡在「开着却没运行」、正在自动重启时多等一会儿,修好了接着做,放弃了照常报错
     val a11y = AccessibilityRepair.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)

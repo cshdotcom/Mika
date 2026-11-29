@@ -339,4 +339,9 @@
     <string name="background_off">未開啟</string>
     <string name="doh_ech_summary">列表裡網域的 DNS 查詢換成 Cloudflare 公共 ECH 入口（cloudflare-ech.com），再以真實主機名連線——與 fluxdo 同款機制，本機 DNS 擋不住、改不了這些查詢。完整的 TLS 層 ECH 需要 Android 17+ 的系統 API，這個 WebView 上做不了。</string>
     <string name="settings_android_below12">這版 Android 的手機操作經 Shizuku 或電腦 USB 啟動指令進行（見「手機操作」），也可以經錄影在主螢幕進行（見「背景能力」）。</string>
+    <string name="doh_ipv6">IPv6 優先</string>
+    <string name="doh_ipv6_sub">網域同時解析到 IPv4 和 IPv6 時先連 IPv6（與 fluxdo 的 preferIPv6 相同）</string>
+    <string name="doh_test">伺服器測速</string>
+    <string name="doh_testing">測速中…</string>
+    <string name="doh_test_note">點一下對每個預設實測一次真實解析，延遲標在按鈕上，照著最快的選。</string>
 </resources>

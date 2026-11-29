@@ -22,7 +22,7 @@
     <string name="vnc_address_off">Não está em execução</string>
     <string name="vnc_group_persist">Inicialização e permanência</string>
     <string name="vnc_boot">Iniciar no boot</string>
-    <string name="vnc_boot_sub">Continua em segundo plano após reiniciar; Android 14+ pede a permissão de novo</string>
+    <string name="vnc_boot_sub">Sobe sozinho após reiniciar e espera; ao abrir o Mika o aviso de gravação volta — toque em Iniciar para continuar</string>
     <string name="vnc_status_waiting">Aguardando permissão de gravação</string>
     <string name="vnc_status_listening">Escutando na porta %1$d</string>
     <string name="vnc_notif_title">Área de trabalho remota VNC</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">Porta %1$d em uso; troque nas configurações</string>
     <string name="vnc_port_busy">Porta em uso; troque nas configurações</string>
     <string name="vnc_turn_off">Desligar VNC</string>
+    <string name="projection_holder_notif">A Mika mantém a permissão de gravação de tela concedida (para controle do telefone por IA e VNC)</string>
+    <string name="vnc_address_more">Também: </string>
+    <string name="vnc_copy_hint">Toque para copiar o endereço</string>
+    <string name="vnc_address_copied">Endereço copiado</string>
+    <string name="vnc_adb_title">Ativar pelo computador (adb / shell)</string>
+    <string name="vnc_command_copied">Comando copiado</string>
 </resources>

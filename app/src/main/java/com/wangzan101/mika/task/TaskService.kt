@@ -435,6 +435,8 @@ class TaskService : Service() {
         val TOO_OLD: String get() = tr(R.string.task_too_old)
         /** 增强版:安卓 12 以下主屏后备通道要先在设置里给一次录屏授权。 */
         val NEED_SCREEN_RECORDING: String get() = tr(R.string.task_need_screen_recording)
+        /** 持投影的前台服务在后台起不来(安卓 12+ 不许后台起前台服务):打开一次 App 再试。 */
+        val PROJECTION_BLOCKED: String get() = tr(R.string.task_projection_blocked)
         internal val PREPARING: String get() = tr(R.string.runtime_preparing)
         val SHELL_DIED: String get() = tr(R.string.task_shell_died)
 

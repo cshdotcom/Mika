@@ -206,6 +206,10 @@ class CapsuleController(
     internal var cardWindow: OverlayWindow? = null
     /** 长按说话时的面板,在一颗那个窗口下面(压暗不盖住胶囊);平时空着没有大小。加不上时不能长按说话。 */
     internal var panelWindow: OverlayWindow? = null
+    /** AI 主屏操控时的小圆点窗口;点了就强制展开悬浮窗(见 [restoreFromDot])。 */
+    internal var dotWindow: OverlayWindow? = null
+    /** 用户点了小圆点、这轮操控里强制展开悬浮窗;避让全部解除时清掉。 */
+    internal var dotForcedVisible = false
     /** 窗口加在哪个服务实例上;服务换了,旧窗口已随旧实例拆掉。 */
     internal var windowOn: ScreenAccessibility? = null
     /** 在这个服务实例上加窗口失败过:不再试,等服务重连。 */
@@ -249,8 +253,12 @@ class CapsuleController(
         }
         // 说话面板出来时铺满整屏(压暗背后),收起时显式收掉(见 [syncPanelWindow])
         scope.launch { snapshotFlow { talk.active }.collect { syncPanelWindow() } }
-        // 录屏避让:主屏画面被录屏看走(VNC 客户端连着、主屏镜像通道跑着任务)时三个窗口退场,结束后恢复
-        scope.launch { OverlaySuppression.suppressed.collect { applySuppression(it) } }
+        // 录屏避让:VNC 客户端连着(整场退避)三个窗口退场;AI 在主屏操控(没有副屏)时收成小圆点,
+        // 点小圆点这轮强制展开——任务结束(两档避让都解除)自动恢复原样
+        scope.launch {
+            combine(OverlaySuppression.suppressed, OverlaySuppression.minimized) { hide, mini -> hide to mini }
+                .collect { (hide, mini) -> applySuppression(hide, mini) }
+        }
         // 排队条:卡片按自己的对话显示还有几件
         scope.launch { (context.applicationContext as MikaApp).followUpQueue.changes.collect { followUps = it } }
         // 停止后的交代写好(或写不成)时那一轮已改进对话:重读记下的轮次

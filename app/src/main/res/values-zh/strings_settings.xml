@@ -339,4 +339,9 @@
     <string name="background_on">On</string>
     <string name="background_off">Off</string>
     <string name="settings_android_below12">这版安卓的手机操作经 Shizuku 或电脑 USB 启动命令进行（见「手机操作」），也可以经录屏在主屏进行（见「后台能力」）。</string>
+    <string name="doh_ipv6">IPv6 优先</string>
+    <string name="doh_ipv6_sub">域名同时解析到 IPv4 和 IPv6 时先连 IPv6（与 fluxdo 的 preferIPv6 相同）</string>
+    <string name="doh_test">服务器测速</string>
+    <string name="doh_testing">测速中…</string>
+    <string name="doh_test_note">点一下对每个预设实测一次真实解析，延迟标在按钮上，照着最快的选。</string>
 </resources>

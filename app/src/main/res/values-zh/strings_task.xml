@@ -93,4 +93,5 @@
     <string name="task_no_phone_helper_shizuku">手机控制尚未就绪。请先启动 Shizuku 并给 Mika 授权（或到「设置 › 手机控制」里检查）。网页和文件任务不受影响。</string>
 
     <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
+    <string name="task_projection_blocked">手机任务要用到录屏前台服务，但系统不允许 Mika 在后台启动它（安卓 12 起的限制）。保持录屏授权开着、打开一次 Mika，再试一次。</string>
 </resources>

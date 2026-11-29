@@ -22,7 +22,7 @@
     <string name="vnc_address_off">未运行</string>
     <string name="vnc_group_persist">开机与驻留</string>
     <string name="vnc_boot">开机自启</string>
-    <string name="vnc_boot_sub">重启后在后台继续守着;安卓 14 起开机要重新同意一次录屏</string>
+    <string name="vnc_boot_sub">重启后自己起来守着;打开 Mika 系统录屏框自动弹回来,点一下「开始」即恢复</string>
     <string name="vnc_status_waiting">等待录屏授权</string>
     <string name="vnc_status_listening">监听端口 %1$d</string>
     <string name="vnc_notif_title">VNC 远程桌面</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">端口 %1$d 被占;在设置里换一个</string>
     <string name="vnc_port_busy">端口被占;在设置里换一个</string>
     <string name="vnc_turn_off">关闭 VNC</string>
+    <string name="projection_holder_notif">Mika 保持录屏授权中（供 AI 操作手机和 VNC 使用）</string>
+    <string name="vnc_address_more">其他可连地址：</string>
+    <string name="vnc_copy_hint">点按复制地址</string>
+    <string name="vnc_address_copied">地址已复制</string>
+    <string name="vnc_adb_title">从电脑远程点亮（adb / shell）</string>
+    <string name="vnc_command_copied">命令已复制</string>
 </resources>

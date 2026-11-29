@@ -22,7 +22,7 @@
     <string name="vnc_address_off">Not running</string>
     <string name="vnc_group_persist">Startup and persistence</string>
     <string name="vnc_boot">Start on boot</string>
-    <string name="vnc_boot_sub">Keeps running in the background after reboot; Android 14+ asks again after reboot</string>
+    <string name="vnc_boot_sub">Comes up by itself after reboot and waits; opening Mika brings the screen-capture prompt back — tap Start to resume</string>
     <string name="vnc_status_waiting">Waiting for screen recording consent</string>
     <string name="vnc_status_listening">Listening on port %1$d</string>
     <string name="vnc_notif_title">VNC remote desktop</string>
@@ -32,4 +32,10 @@
     <string name="vnc_notif_port_busy">Port %1$d is in use; pick another in settings</string>
     <string name="vnc_port_busy">Port is in use; change it in settings</string>
     <string name="vnc_turn_off">Turn off</string>
+    <string name="projection_holder_notif">Mika is keeping screen recording granted (for AI phone control and VNC)</string>
+    <string name="vnc_address_more">Also: </string>
+    <string name="vnc_copy_hint">Tap to copy the address</string>
+    <string name="vnc_address_copied">Address copied</string>
+    <string name="vnc_adb_title">Turn on from a computer (adb / shell)</string>
+    <string name="vnc_command_copied">Command copied</string>
 </resources>

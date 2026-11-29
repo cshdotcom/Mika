@@ -118,7 +118,7 @@ class VncServer(
 
     fun port(): Int = listenPort
 
-    fun clientCount(): Int = sessions.count { it.isAlive }
+    fun clientCount(): Int = sessions.count { it.isAlive && it.handshaked }
 
     private fun acceptLoop(socket: ServerSocket) {
         var backoffMs = ACCEPT_RETRY_MS
@@ -151,7 +151,7 @@ class VncServer(
     }
 
     private fun notifyClients() {
-        listener?.onClients(sessions.count { it.isAlive })
+        listener?.onClients(sessions.count { it.isAlive && it.handshaked })
     }
 
     /** 一个远程客户端:握手完成后进入消息循环,画面按请求推送;线程结束前把自己从列表里摘掉。 */
@@ -166,8 +166,10 @@ class VncServer(
         private var fbH = -1
         /** 上一帧已发的像素,供增量比对;为 null 表示下一帧整幅发。 */
         private var lastSent: IntArray? = null
-        private val deflater = Deflater(6)
+        private val deflater = Deflater(3)
         @Volatile private var closed = false
+        /** 握手完整走完了才算一个真客户端:自检探针只读横幅就断开,不能算「有客户端在」、不该触发浮层避让。 */
+        @Volatile var handshaked = false
 
         fun close() {
             closed = true
@@ -176,11 +178,17 @@ class VncServer(
 
         override fun run() {
             try {
-                socket.soTimeout = 0
+                // 握手阶段限时:连上却不说 RFB 话的(端口扫描、卡死的客户端)不能永远占着「有客户端」的名额
+                socket.soTimeout = HANDSHAKE_TIMEOUT_MS
+                socket.keepAlive = true
                 socket.tcpNoDelay = true
                 fromClient = DataInputStream(socket.getInputStream().buffered(16 * 1024))
                 toClient = DataOutputStream(socket.getOutputStream().buffered(64 * 1024))
                 handshake()
+                handshaked = true
+                notifyClients()
+                // 握手完了放开等待:客户端可以长时间只看不要帧,只在系统报连接断了时才结束
+                socket.soTimeout = IDLE_TIMEOUT_MS
                 serve()
             } catch (t: Throwable) {
                 Log.i(TAG, "session ended: ${t.javaClass.simpleName}")
@@ -324,7 +332,7 @@ class VncServer(
             // 还没画面:等一小会儿(捕获一般几百毫秒内出第一帧);再没有就发空更新,客户端稍后再要
             var frame = capture.snapshot()
             if (frame == null) {
-                capture.awaitFrame(400)
+                capture.awaitFrame(1000)
                 frame = capture.snapshot() ?: run {
                     toClient.writeByte(MSG_SERVER_FRAMEBUFFER_UPDATE)
                     toClient.writeByte(0)
@@ -334,20 +342,24 @@ class VncServer(
                 }
             }
             if (frame.w != fbW || frame.h != fbH) {
-                if (!desktopSizeOk) throw IOException("framebuffer resized without desktop-size support")
-                toClient.writeByte(MSG_SERVER_FRAMEBUFFER_UPDATE)
-                toClient.writeByte(0)
-                toClient.writeShort(1)
-                toClient.writeShort(0)
-                toClient.writeShort(0)
-                toClient.writeShort(frame.w)
-                toClient.writeShort(frame.h)
-                toClient.writeInt(ENC_DESKTOP_SIZE)
-                toClient.flush()
-                fbW = frame.w
-                fbH = frame.h
-                lastSent = null
-                return
+                if (!desktopSizeOk) {
+                    // 客户端不认 DesktopSize(改画布通知;多数客户端默认不声明):画面缩成它已知的画布尺寸照发,不掉线
+                    frame = fit(frame, fbW, fbH)
+                } else {
+                    toClient.writeByte(MSG_SERVER_FRAMEBUFFER_UPDATE)
+                    toClient.writeByte(0)
+                    toClient.writeShort(1)
+                    toClient.writeShort(0)
+                    toClient.writeShort(0)
+                    toClient.writeShort(frame.w)
+                    toClient.writeShort(frame.h)
+                    toClient.writeInt(ENC_DESKTOP_SIZE)
+                    toClient.flush()
+                    fbW = frame.w
+                    fbH = frame.h
+                    lastSent = null
+                    return
+                }
             }
             val pixels = frame.pixels
             val previous = lastSent
@@ -385,6 +397,18 @@ class VncServer(
             }
             toClient.flush()
             lastSent = pixels.copyOf()
+        }
+
+        /** 画面尺寸与客户端已知的画布不一致、它又不认改画布通知时:就近取样缩成画布尺寸(不掉线,画面略变形)。 */
+        private fun fit(frame: VncCapture.Frame, w: Int, h: Int): VncCapture.Frame {
+            val src = frame.pixels
+            if (w <= 0 || h <= 0 || frame.w <= 0 || frame.h <= 0 || src.size < frame.w * frame.h) return frame
+            val out = IntArray(w * h)
+            for (y in 0 until h) {
+                val row = (y * frame.h / h) * frame.w
+                for (x in 0 until w) out[y * w + x] = src[row + x * frame.w / w]
+            }
+            return VncCapture.Frame(out, w, h, frame.realW, frame.realH)
         }
 
         private fun pixelsToBytes(rect: Rect, pixels: IntArray, stride: Int): ByteArray {
@@ -492,6 +516,11 @@ class VncServer(
         /** accept 偶发失败后的重试间隔,指数退避到上限。 */
         const val ACCEPT_RETRY_MS = 100L
         const val ACCEPT_RETRY_MAX_MS = 2000L
+        /** 握手阶段(版本、安全类型、ClientInit)的读写超时:过了就当它不是真客户端,断开。 */
+        const val HANDSHAKE_TIMEOUT_MS = 10_000
+        /** 握手完成后两次读之间最长等多久:客户端切到后台、窗口最小化时可能长时间不要帧,给足一小时;
+         *  真断了线又没收到 FIN 的(对端睡着、换了网络),靠这个和 TCP 保活收掉,不然「有客户端」一直占着、悬浮窗回不来。 */
+        const val IDLE_TIMEOUT_MS = 60 * 60_000
         val PROTOCOL_VERSION = "RFB 003.008\n".toByteArray(Charsets.ISO_8859_1)
         const val SECURITY_NONE = 1
         const val SECURITY_VNC_AUTH = 2
@@ -505,8 +534,8 @@ class VncServer(
         const val ENC_RAW = 0
         const val ENC_ZLIB = 6
         const val ENC_DESKTOP_SIZE = 0x100
-        /** 32bpp/24depth/大端 1/真彩 1/各分量 max 255/R16 G8 B0 + 3 字节填充。 */
-        val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 0xFF.toByte(), 0, 0xFF.toByte(), 0, 0xFF.toByte(), 16, 8, 0, 0, 0, 0)
+        /** 32bpp/24depth/大端 1/真彩 1/各分量 max 255/R24 G16 B8 + 3 字节填充:线上每像素按 R,G,B,0xFF 发,大端下分量位移就是 24/16/8。 */
+        val PIXEL_FORMAT = byteArrayOf(32, 24, 1, 1, 0, 0xFF.toByte(), 0, 0xFF.toByte(), 0, 0xFF.toByte(), 24, 16, 8, 0, 0, 0)
     }
 }
 

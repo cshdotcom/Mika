@@ -21,6 +21,9 @@ internal fun CapsuleController.render(s: Snapshot) {
         window = null
         cardWindow = null
         panelWindow = null
+        dotWindow?.close()
+        dotWindow = null
+        dotForcedVisible = false
         windowOn = null
     }
     val inputs = CapsuleInputs(
@@ -86,6 +89,8 @@ internal fun CapsuleController.openWindows(service: ScreenAccessibility): Overla
     syncWindowVisibility()
     // 新加的面板窗口先藏起来:没在说话时它不该在屏幕上留任何东西
     syncPanelWindow()
+    // 这一刻正收在小圆点上(AI 在主屏操控):窗口是避让期间才开出来的,圆点也得跟着挂上
+    syncDotWindow(dotWanted())
     for (it in listOf(ball, cardW)) it.onResize(::place)
     ball.onTouch { e ->
         // Replacing the half-circle on ACTION_DOWN would turn the same touch into a full-ball click.
@@ -136,6 +141,8 @@ internal fun CapsuleController.hide() {
     cardWindow = null
     panelWindow?.close()
     panelWindow = null
+    dotWindow?.close()
+    dotWindow = null
     windowOn = null
     view = null
     resetCard()
@@ -160,8 +167,8 @@ internal fun CapsuleController.resetCard() {
 
 /** 两个窗口交替时显式显隐;空内容只负责排版,不承担把系统窗口旧帧撤下屏幕的职责。 */
 internal fun CapsuleController.syncWindowVisibility() {
-    // 录屏画面正看着主屏(VNC 客户端连着、主屏镜像通道跑着任务):三个窗口整块退场,不进画面
-    val visible = if (OverlaySuppression.active()) CapsuleWindowVisibility(capsule = false, card = false)
+    // 录屏画面正看着主屏(VNC 客户端连着),或 AI 在主屏操控而用户没强制展开:三个窗口整块退场,不进画面
+    val visible = if (windowsHiddenBySuppression()) CapsuleWindowVisibility(capsule = false, card = false)
     else capsuleWindowVisibility(expanded, cardOut, closing)
     window?.setVisible(visible.capsule)
     cardWindow?.setVisible(visible.card)
@@ -174,7 +181,7 @@ internal fun CapsuleController.syncWindowVisibility() {
  */
 internal fun CapsuleController.syncPanelWindow() {
     val w = panelWindow ?: return
-    if (OverlaySuppression.active()) {
+    if (windowsHiddenBySuppression()) {
         w.setVisible(false)
         w.setFullScreen(false)
         return
@@ -189,16 +196,27 @@ internal fun CapsuleController.syncPanelWindow() {
 }
 
 /**
- * 录屏避让的开关:[OverlaySuppression] 里的画面(AI 主屏镜像任务、VNC 客户端)开始时三个窗口整块退场,
- * 结束后按此刻的状态(展开了没有、面板还在不在说)恢复。窗口没开时只是记不下——避让期间开的窗口
- * 由 [syncWindowVisibility]/[syncPanelWindow] 自己看 [OverlaySuppression.active]。
+ * 避让的两档:[suppressed](VNC 在录屏)三个窗口整块退场,小圆点也收;
+ * [minimized](AI 在主屏操控、没有副屏)同样退场、但换挂一颗小圆点(点它这轮强制展开,见 [restoreFromDot]);
+ * 两档都解除时按此刻的状态(展开了没有、面板还在不在说)恢复原样。
+ * 窗口没开时只是记不下——避让期间开的窗口由 [syncWindowVisibility]/[syncPanelWindow] 自己看这两档。
  */
-internal fun CapsuleController.applySuppression(suppressed: Boolean) {
+internal fun CapsuleController.applySuppression(suppressed: Boolean, minimized: Boolean) {
     if (suppressed) {
         window?.setVisible(false)
         cardWindow?.setVisible(false)
         panelWindow?.setVisible(false)
+        dotForcedVisible = false
+        syncDotWindow(false)
+    } else if (minimized && !dotForcedVisible) {
+        window?.setVisible(false)
+        cardWindow?.setVisible(false)
+        panelWindow?.setVisible(false)
+        syncDotWindow(true)
     } else {
+        // 用户点了小圆点强制展开的,操控还在继续就保持展开;避让全部解除时才清标记
+        if (!minimized) dotForcedVisible = false
+        syncDotWindow(false)
         syncWindowVisibility()
         syncPanelWindow()
     }

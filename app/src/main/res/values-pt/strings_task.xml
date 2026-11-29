@@ -99,4 +99,5 @@
     <string name="task_no_phone_helper_shizuku">O controle do telefone não está pronto. Inicie o Shizuku e conceda permissão ao Mika (ou verifique o Controle do telefone nas Configurações). Tarefas de web e arquivos não são afetadas.</string>
 
     <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
+    <string name="task_projection_blocked">A tarefa no telefone precisa do serviço em primeiro plano de gravação de tela, mas o sistema não permite que a Mika o inicie em segundo plano nesta versão do Android. Abra a Mika uma vez com a gravação de tela permitida e tente novamente.</string>
 </resources>
