@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.59-android9.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.60-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.59-android9.apk
+          APK: dist/Mika-v0.1.60-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -88,7 +88,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.59-android9
+          # Mika 安卓九版 v0.1.60-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -114,6 +114,12 @@ jobs:
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
 
+          ## 0.1.60 修复
+          - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
+          - **VNC 新增「无线调试助手」画面来源（同自动任务，零录屏授权）**：内置助手以 shell 身份建镜像主屏的虚拟屏（与 adb shell screenrecord 同一机制）；设置 › VNC › 画面来源三档：自动（默认，助手优先）/无线调试助手/录屏授权；助手在线时打开 VNC 不再弹系统录屏授权框
+          - **VNC 服务跟随助手上线/下线自动重排**；端口只在真正有画面来源后开始监听；等待原因按所选来源如实显示；看门狗只在有客户端看时轻触（1 秒重试到出第一帧），不再空转重建、不与 AI 任务抢镜像
+          - **AI 系统提示词回滚**：按用户指示恢复上一版合并掉的三处重复规则（上下文块说明/意图判定/买·下单中英文条目），宁可多花 token 保稳定
+          - 12 语言补齐来源/等待/失败原因字符串；新增 VncSourceTest（来源解析）与 VncStringsTest（12 语言完备性）单测；VNC 模拟链路（RFB 3.3/3.8 握手/DES 认证/Raw/Zlib/增量/DesktopSize/输入/端口自检）全部通过
           ## 0.1.59 修复
           - **移除安全 DNS(DoH/ECH 前置域名)**:OkHttp/Conscrypt 无 TLS 层 ECH 能力,仅换 DNS 查询名挡不住 SNI 封锁,等效方案需要 fluxdo 那样的 Rust 代理栈;按用户指示整体删除,连接与内置浏览器回系统解析
           - **VNC「连不上」的真正根因(模拟链路测试抓到)**:RFB 版本号解析错位一位,所有 3.7/3.8 客户端(现代 VNC 客户端全部)都被按 3.3 老协议应答、字节流错位、握手必败;已修。另修:密码输错时认证失败结果先 flush 再断线;按客户端 SetPixelFormat 发像素(16/24/32bpp、大小端,对齐 droidVNC-NG/LibVNCServer);容忍 QEMU 扩展键盘消息
@@ -176,14 +182,14 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.59-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.60-android9.apk" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
         if: github.event_name == 'push' && github.ref == 'refs/heads/android9'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.59-android9.apk
+          APK: dist/Mika-v0.1.60-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -195,8 +201,14 @@ jobs:
           fi
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.58
+          # Mika 安卓九版 v0.1.60
 
+          ## 0.1.60 修复
+          - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
+          - **VNC 新增「无线调试助手」画面来源（同自动任务，零录屏授权）**：内置助手以 shell 身份建镜像主屏的虚拟屏（与 adb shell screenrecord 同一机制）；设置 › VNC › 画面来源三档：自动（默认，助手优先）/无线调试助手/录屏授权；助手在线时打开 VNC 不再弹系统录屏授权框
+          - **VNC 服务跟随助手上线/下线自动重排**；端口只在真正有画面来源后开始监听；等待原因按所选来源如实显示；看门狗只在有客户端看时轻触（1 秒重试到出第一帧），不再空转重建、不与 AI 任务抢镜像
+          - **AI 系统提示词回滚**：按用户指示恢复上一版合并掉的三处重复规则（上下文块说明/意图判定/买·下单中英文条目），宁可多花 token 保稳定
+          - 12 语言补齐来源/等待/失败原因字符串；新增 VncSourceTest（来源解析）与 VncStringsTest（12 语言完备性）单测；VNC 模拟链路（RFB 3.3/3.8 握手/DES 认证/Raw/Zlib/增量/DesktopSize/输入/端口自检）全部通过
           ## 0.1.59 修复
           - **移除安全 DNS(DoH/ECH 前置域名)**:OkHttp/Conscrypt 无 TLS 层 ECH 能力,仅换 DNS 查询名挡不住 SNI 封锁,等效方案需要 fluxdo 那样的 Rust 代理栈;按用户指示整体删除,连接与内置浏览器回系统解析
           - **VNC「连不上」的真正根因(模拟链路测试抓到)**:RFB 版本号解析错位一位,所有 3.7/3.8 客户端(现代 VNC 客户端全部)都被按 3.3 老协议应答、字节流错位、握手必败;已修。另修:密码输错时认证失败结果先 flush 再断线;按客户端 SetPixelFormat 发像素(16/24/32bpp、大小端,对齐 droidVNC-NG/LibVNCServer);容忍 QEMU 扩展键盘消息
@@ -233,7 +245,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.59-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.60-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST \
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/plain" \
