@@ -150,6 +150,9 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
             resources.acquire(Dispatchers.IO, { com.wangzan101.mika.cap.phone.mainscreen.ProjectionHolder.release("mika-main-task-$key") }) {
                 com.wangzan101.mika.cap.phone.mainscreen.ProjectionHolder.acquire("mika-main-task-$key", service)
             }
+        } catch (e: CancellationException) {
+            // 任务被取消(CancellationException 在 JDK 里也是 IllegalStateException 的子类):原样抛,不吞成「前台服务起不来」
+            throw e
         } catch (e: IllegalStateException) {
             // 起不来(安卓 12+ 不许后台起、系统拒了):照实说要怎么弄好,不让任务带着「以为前台服务在」的错觉去建镜像屏
             throw PhoneUnavailable(TaskService.PROJECTION_BLOCKED)
