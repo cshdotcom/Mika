@@ -1,8 +1,8 @@
 # Mika 增强版（Enhanced / 0.1.58-e3）
 
-基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) **v0.1.51** 原版源码制作的增强发行版（`enhanced` 分支）；当前版本 **0.1.58-e3**（versionCode 5308）。
+基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) **v0.1.51** 原版源码制作的增强发行版（`enhanced` 分支）；当前版本 **0.1.59-e3**（versionCode 5309）。
 自 0.1.53-e1 起 **支持安卓九（Android 9 / API 28，`minSdk` 28）**：与安卓九版同门槛，安装即可用；所有 API>=29 调用带 Build.VERSION 门禁回退。
-由 GitHub Actions 编译测试通过后自动打 tag（`v0.1.58-e3`）发 Release，APK 名 `Mika-v0.1.58-enhanced.apk`，附带 `SHA256SUMS.txt`。
+由 GitHub Actions 编译测试通过后自动打 tag（`v0.1.58-e3`）发 Release，APK 名 `Mika-v0.1.59-enhanced.apk`，附带 `SHA256SUMS.txt`。
 
 与 `android9` 分支（安卓九专用适配）不同，本分支保留原版的全部系统要求，在其上做增强。
 
@@ -81,7 +81,7 @@ AI 助手（完整管线）的激活：装 Shizuku（有线调试）激活一次
 # 本地门禁：./gradlew :app:lintDebug && bash tools/api_audit.sh
 ```
 
-GitHub Actions：`.github/workflows/enhanced.yml`，推 `enhanced` 分支自动跑单元测试 + 打包，全绿后自动打 tag 并建 Release 挂 APK（`Mika-v0.1.58-enhanced.apk`）。
+GitHub Actions：`.github/workflows/enhanced.yml`，推 `enhanced` 分支自动跑单元测试 + 打包，全绿后自动打 tag 并建 Release 挂 APK（`Mika-v0.1.59-enhanced.apk`）。
 
 ## 状态说明
 
