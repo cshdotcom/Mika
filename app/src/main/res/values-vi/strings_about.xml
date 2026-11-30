@@ -103,4 +103,7 @@
     <string name="about_mirrors_testing">Đang kiểm tra…</string>
     <string name="about_mirrors_test_ok">Hoạt động cho kiểm tra cập nhật.</string>
     <string name="about_mirrors_test_fail">Kiểm tra cập nhật không dùng được mirror này. Tải xuống có thể vẫn hoạt động.</string>
+    <string name="about_author_fork">Secondary development by cshdotcom, based on Mika by Wang Zan · © 2026</string>
+    <string name="about_upstream">Original author’s repository</string>
+    <string name="about_upstream_sub">Secondary development based on Mika by %1$s</string>
 </resources>

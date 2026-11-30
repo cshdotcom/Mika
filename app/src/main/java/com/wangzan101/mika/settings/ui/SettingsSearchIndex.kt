@@ -56,6 +56,8 @@ internal object SettingsSearchIndex {
             aliases = listOf(R.string.phone_transport_wireless),
         ),
         SettingsSearchEntry("pause", Page(SettingsPage.Pause), R.string.pause_title, listOf(CAPABILITIES)),
+        // VNC 远程桌面页(我们这条分支的功能):按标题/说明搜得到;别名带上「远程桌面」的叫法
+        SettingsSearchEntry("vnc", Page(SettingsPage.Vnc), R.string.vnc_title, listOf(CAPABILITIES), aliases = listOf(R.string.vnc_entry_sub)),
         SettingsSearchEntry("plans", SettingsDestination.Plans, R.string.drawer_plans, listOf(CAPABILITIES)),
         SettingsSearchEntry("files", SettingsDestination.Files, R.string.file_library_title, listOf(CAPABILITIES)),
         SettingsSearchEntry("wechat", Page(SettingsPage.Wechat), R.string.wechat_title, listOf(CAPABILITIES)),

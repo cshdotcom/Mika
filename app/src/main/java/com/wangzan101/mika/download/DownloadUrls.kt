@@ -16,6 +16,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  */
 object DownloadUrls {
     private val release = "${MikaLinks.RELEASES}/download/".toHttpUrl()
+    // 上游官方(wangzan101/Mika)的发布附件同样算「官方地址」:上游发的更新包/语音包走同一条白名单
+    // (本发行是从上游适配而来的分叉,两边的 Release 都可信,官方单测也按上游地址断言)。
+    private val upstreamRelease = "${MikaLinks.UPSTREAM_REPO}/releases/download/".toHttpUrl()
     private val commit = "[0-9a-f]{40}"
     /** 上游主机和它的固定提交路径形式:`/<作者>/<仓库>/resolve/<提交>/…`、`/<作者>/<仓库>/<提交>/…`。 */
     private val upstream = mapOf(
@@ -28,7 +31,10 @@ object DownloadUrls {
         val parsed = url.toHttpUrl()
         requireHttps(parsed)
         require(parsed.host == release.host)
-        require(parsed.encodedPath.startsWith(release.encodedPath))
+        require(
+            parsed.encodedPath.startsWith(release.encodedPath) ||
+                parsed.encodedPath.startsWith(upstreamRelease.encodedPath)
+        ) { "not an official release asset: ${parsed.encodedPath}" }
         requireSuffix(parsed, suffix)
     }
 
