@@ -81,6 +81,7 @@ object Licenses {
         Entry("SenseVoice Small(离线识别语音包)", "FunASR Model License 1.1", "不随安装包发布,下载语音包后存在手机上。FunAudioLLM(阿里巴巴集团通义实验室)。https://github.com/FunAudioLLM/SenseVoice"),
         Entry("Dolphin Base(离线识别语音包)", "Apache-2.0", "不随安装包发布,下载语音包后存在手机上。Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin"),
         Entry("Whisper(离线识别语音包)", "MIT", "不随安装包发布,下载语音包后存在手机上。Copyright (c) 2022 OpenAI. https://github.com/openai/whisper"),
+        Entry("models.dev", "MIT", "内置的模型资料(上下文、看图、工具调用、思考)由它的数据生成。Copyright (c) 2025 models.dev. https://models.dev"),
     )
 }
 

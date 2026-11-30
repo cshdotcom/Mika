@@ -126,4 +126,12 @@
     <string name="plans_screen_off_fix">Fix</string>
     <string name="plans_screen_off_foot">Reminders, web and sandbox steps run with the screen off without unlocking. Pattern locks can\'t be unlocked automatically.</string>
     <string name="plans_screen_off_open_failed">Couldn\'t open that settings page. Find Mika in system Settings.</string>
+    <string name="plans_preauth_call_title">Pre-authorize AI call</string>
+    <string name="plans_preauth_call_sub">Allow this scheduled task to dial one exact number without live confirmation</string>
+    <string name="plans_preauth_call_number">Approved number</string>
+    <string name="plans_preauth_call_number_hint">e.g. +1 202 555 0123</string>
+    <string name="plans_preauth_call_foot">Only this exact number can be dialed automatically when this schedule fires. Any other number still requires live confirmation.</string>
+    <string name="plans_preauth_call_invalid">Enter a phone number: 7–15 digits, optionally starting with +</string>
+    <string name="plans_completed_n">Done %1$d</string>
+    <string name="plans_none_completed">No completed one-off tasks yet</string>
 </resources>

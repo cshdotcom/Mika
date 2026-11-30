@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">Sil</string>
     <string name="calls_clear_draft">Taslağı temizle</string>
     <string name="calls_reset_history_filters">Filtreleri sıfırla</string>
+    <string name="calls_default_greeting">Merhaba, ben yapay zeka telefon asistanı Mika. İletmemi istediğiniz bir şey var mı?</string>
+    <string name="calls_task_greeting">Merhaba, ben yapay zeka telefon asistanı Mika. Şimdi konuşmak için uygun bir zaman mı?</string>
+    <string name="calls_closing_line">Süremiz neredeyse doldu, burada bitirelim. Hoşça kalın.</string>
+    <string name="calls_audio_probe_ready">Ses yolu hazır ancak çift yönlü ses için yine de canlı bir test araması gerekiyor</string>
+    <string name="calls_audio_probe_unavailable">Yerleşik yardımcı arama sesini algılayamadı</string>
+    <string name="calls_history_summary_updated">Özet güncellendi</string>
+    <string name="calls_voice_briefing_left_foreground">Ön plandan ayrılındı, arama yapılmadı</string>
+    <string name="calls_voice_briefing_greeting">Lütfen bu aramanın ne için olduğunu anlatın, dinliyorum.</string>
+    <string name="calls_draft_placeholder">Bu aramadan sonra gönderilecek kısa bir takip mesajı yazın…</string>
+    <string name="calls_result_farewell_ended">Arama sonlandırıldı · Android tarafından kapatıldı</string>
+    <string name="calls_result_max_duration_ended">Süre sınırına ulaşıldı · Android tarafından kapatıldı</string>
+    <string name="calls_result_user_hangup">Sizin tarafınızdan kapatıldı</string>
+    <string name="calls_result_android_ended">Arama sonlandı</string>
+    <string name="calls_result_busy">Hat meşgul · arama bitti</string>
+    <string name="calls_result_missed">Cevapsız arama</string>
+    <string name="calls_result_failed">Android aramanın başarısız olduğunu bildirdi</string>
+    <string name="calls_result_handed_off_to_dialer">Sistem çeviriciye devredildi</string>
+    <string name="calls_result_answer_canceled">Yapay zeka yanıtlama iptal edildi</string>
+    <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

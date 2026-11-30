@@ -49,6 +49,7 @@
     <string name="selfcheck_advice_battery">Penggunaan baterai dibatasi, jadi Mika mungkin dihentikan di latar belakang. Anda bisa melonggarkannya di Pemulihan &amp; perbaikan.</string>
     <string name="selfcheck_advice_setup">Pembantu bawaan tidak berjalan. Selesaikan penyiapan di Pengaturan › Kontrol ponsel, lalu jalankan ini lagi.</string>
     <string name="selfcheck_advice_display">Layar virtual Mika gagal dibuat. Sambungkan ulang pembantu dan coba lagi; jika masih gagal, mohon laporkan.</string>
+    <string name="selfcheck_advice_root_helper">Pembantu Mika berjalan sebagai root, dan Android tidak mengizinkan root membuat layar virtual. Mulai Shizuku lewat debugging nirkabel, bukan root; atau di Mika setel Transport Shell ke Wireless debugging.</string>
     <string name="selfcheck_advice_focus">Layar virtual Mika tidak punya fokus sendiri, jadi layar Anda mungkin sesaat kehilangan fokus input saat Mika bekerja. Semuanya tetap berfungsi.</string>
     <string name="selfcheck_advice_launch">Sebuah halaman tidak terbuka di layar virtual Mika. Mohon laporkan.</string>
     <string name="selfcheck_advice_on_main">Pengaturan sistem terbuka di layar Anda, bukan di layar virtual Mika. Mohon laporkan.</string>

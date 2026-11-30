@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">Xóa</string>
     <string name="calls_clear_draft">Xóa bản nháp</string>
     <string name="calls_reset_history_filters">Đặt lại bộ lọc</string>
+    <string name="calls_default_greeting">Xin chào, tôi là Mika, trợ lý điện thoại AI. Bạn có muốn tôi chuyển lời gì không?</string>
+    <string name="calls_task_greeting">Xin chào, tôi là Mika, trợ lý điện thoại AI. Bây giờ có tiện nói chuyện không?</string>
+    <string name="calls_closing_line">Thời gian của chúng ta sắp hết rồi, mình kết thúc ở đây nhé. Tạm biệt.</string>
+    <string name="calls_audio_probe_ready">Đường dẫn âm thanh đã sẵn sàng, nhưng vẫn cần gọi thử để kiểm tra âm thanh hai chiều</string>
+    <string name="calls_audio_probe_unavailable">Trình hỗ trợ tích hợp không phát hiện được âm thanh cuộc gọi</string>
+    <string name="calls_history_summary_updated">Đã cập nhật tóm tắt</string>
+    <string name="calls_voice_briefing_left_foreground">Đã rời khỏi nền trước, chưa thực hiện cuộc gọi</string>
+    <string name="calls_voice_briefing_greeting">Hãy cho tôi biết cuộc gọi này để làm gì, tôi đang nghe.</string>
+    <string name="calls_draft_placeholder">Viết tin nhắn ngắn để theo dõi sau cuộc gọi này…</string>
+    <string name="calls_result_farewell_ended">Cuộc gọi đã kết thúc · Android đã gác máy</string>
+    <string name="calls_result_max_duration_ended">Đã đạt giới hạn thời gian · Android đã gác máy</string>
+    <string name="calls_result_user_hangup">Bạn đã gác máy</string>
+    <string name="calls_result_android_ended">Cuộc gọi đã kết thúc</string>
+    <string name="calls_result_busy">Máy bận · cuộc gọi đã kết thúc</string>
+    <string name="calls_result_missed">Cuộc gọi nhỡ</string>
+    <string name="calls_result_failed">Android báo cuộc gọi thất bại</string>
+    <string name="calls_result_handed_off_to_dialer">Đã chuyển sang trình quay số</string>
+    <string name="calls_result_answer_canceled">Đã hủy AI trả lời</string>
+    <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

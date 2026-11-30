@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">変更した行:</string>
     <string name="skills_get">スキルを取得</string>
     <string name="skills_share">スキルを共有</string>
+    <string name="skills_edit_full">全文を編集</string>
     <string name="skills_import">スキルをインポート</string>
     <string name="skills_import_hint">まず「確認待ち」に入り、内容を見て受け入れるまでは使われません。</string>
     <string name="skills_import_confirm">インポート</string>

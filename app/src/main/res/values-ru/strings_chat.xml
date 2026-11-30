@@ -42,7 +42,6 @@
     <string name="chat_working_on">Работает в приложении «%1$s»</string>
     <string name="chat_working">Работает</string>
     <string name="share_draft_failed">Не удалось добавить материал в разговор</string>
-    <string name="chat_wait_previous_task">Начнётся после завершения предыдущей задачи</string>
     <string name="chat_wait_unlock">Ждёт, пока вы разблокируете телефон</string>
     <string name="chat_waiting_for_you">Ждёт вас</string>
     <string name="chat_paused">На паузе</string>
@@ -89,7 +88,6 @@
     <string name="memory_and_skills">Память и навыки</string>
     <string name="drawer_browser">Браузер</string>
     <string name="drawer_recent">Недавние</string>
-    <string name="drawer_busy">Идёт задача. Переключать чаты можно после её завершения.</string>
     <string name="drawer_delete_title">Удалить этот чат?</string>
     <string name="drawer_delete_body">Чат «%1$s» и файлы в нём будут удалены.</string>
     <string name="drawer_delete_running">Выполняемая в нём задача будет остановлена.</string>
@@ -319,9 +317,9 @@
     <string name="task_field_insert">Вставить</string>
     <string name="task_fields_too_many">Не более %1$d разных полей.</string>
     <string name="task_fill_apply">Заполнить ввод</string>
-    <string name="chat_audio">Audio</string>
-    <string name="chat_audio_play">Play</string>
-    <string name="chat_audio_stop">Stop</string>
+    <string name="chat_audio">Аудио</string>
+    <string name="chat_audio_play">Воспроизвести</string>
+    <string name="chat_audio_stop">Остановить</string>
     <string name="plus_clipboard">Буфер обмена</string>
     <string name="plus_sub_teach">Покажите один раз — Mika запомнит</string>
     <string name="plus_skills_empty">Личных навыков пока нет. Навыки, которым Mika научится на выполненных задачах, появятся здесь.</string>

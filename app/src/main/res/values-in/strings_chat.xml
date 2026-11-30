@@ -42,7 +42,6 @@
     <string name="chat_working_on">Bekerja di %1$s</string>
     <string name="chat_working">Bekerja</string>
     <string name="share_draft_failed">Konten yang dibagikan tidak dapat ditambahkan ke percakapan</string>
-    <string name="chat_wait_previous_task">Dimulai setelah tugas sebelumnya selesai</string>
     <string name="chat_wait_unlock">Menunggu Anda membuka kunci</string>
     <string name="chat_waiting_for_you">Menunggu Anda</string>
     <string name="chat_paused">Dijeda</string>
@@ -86,7 +85,6 @@
     <string name="memory_and_skills">Memori &amp; keterampilan</string>
     <string name="drawer_browser">Browser</string>
     <string name="drawer_recent">Terbaru</string>
-    <string name="drawer_busy">Ada tugas yang sedang berjalan. Anda bisa berpindah obrolan setelah selesai.</string>
     <string name="drawer_delete_title">Hapus obrolan ini?</string>
     <string name="drawer_delete_body">“%1$s” dan berkas di dalamnya akan dihapus.</string>
     <string name="drawer_delete_running">Tugasnya yang sedang berjalan akan dihentikan.</string>
@@ -281,8 +279,8 @@
     <string name="task_fields_too_many">Gunakan maksimal %1$d isian berbeda.</string>
     <string name="task_fill_apply">Isi kotak pesan</string>
     <string name="chat_audio">Audio</string>
-    <string name="chat_audio_play">Play</string>
-    <string name="chat_audio_stop">Stop</string>
+    <string name="chat_audio_play">Putar</string>
+    <string name="chat_audio_stop">Hentikan</string>
     <string name="plus_clipboard">Papan klip</string>
     <string name="plus_sub_teach">Tunjukkan sekali, Mika akan belajar</string>
     <string name="plus_skills_empty">Belum ada skill pribadi. Skill yang dipelajari Mika dari tugas yang selesai akan muncul di sini.</string>

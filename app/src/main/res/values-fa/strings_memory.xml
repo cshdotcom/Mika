@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">خط‌های تغییرکرده:</string>
     <string name="skills_get">دریافت مهارت‌ها</string>
     <string name="skills_share">اشتراک‌گذاری مهارت</string>
+    <string name="skills_edit_full">ویرایش متن کامل</string>
     <string name="skills_import">وارد کردن مهارت</string>
     <string name="skills_import_hint">ابتدا به بخش «در انتظار بررسی» می‌رود و تا زمانی که آن را بخوانید و بپذیرید استفاده نمی‌شود.</string>
     <string name="skills_import_confirm">وارد کردن</string>

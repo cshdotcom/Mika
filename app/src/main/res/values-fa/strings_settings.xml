@@ -61,10 +61,12 @@
     <string name="settings_live_task_updates_detail">انتخاب کنید که کارهای در حال اجرا در نوار وضعیت نمایش داده شوند یا نه</string>
     <string name="settings_keep_on">روشن نگه داشتن صفحه</string>
     <string name="settings_mute">بی‌صدا کردن برنامهٔ در حال استفاده</string>
+    <string name="settings_animations_off">خاموش کردن پویانمایی‌ها هنگام کار</string>
+    <string name="settings_animations_off_summary">صفحه‌ها بدون انتظار برای پویانمایی سیستم عوض می‌شوند؛ تنظیمات شما پس از پایان کار برمی‌گردد</string>
     <string name="settings_pace">سرعت انجام کار</string>
-    <string name="settings_pace_fast">سریع</string>
+    <string name="settings_pace_fast">سریع (پیش‌فرض)</string>
     <string name="settings_pace_fast_detail">بدون مکث بین مراحل؛ متن یک‌جا وارد می‌شود</string>
-    <string name="settings_pace_standard">معمولی (پیش‌فرض)</string>
+    <string name="settings_pace_standard">معمولی</string>
     <string name="settings_pace_standard_detail">مانند انسان تایپ می‌کند و بین مراحل کمی مکث دارد؛ در برنامه‌هایی که استفادهٔ سریع را محدود می‌کنند کندتر است</string>
     <string name="settings_pace_human">شبیه انسان</string>
     <string name="settings_pace_human_detail">در همهٔ برنامه‌ها آهسته عمل می‌کند و پیش از ادامه هر صفحه را می‌خواند</string>
@@ -78,8 +80,8 @@
     <string name="settings_pace_per_app_none">برنامه‌ای پیدا نشد</string>
     <string name="settings_pace_per_app_pick">انتخاب</string>
     <string name="settings_pace_per_app_remove">حذف (پیروی از سرعت کلی)</string>
-    <string name="settings_parallel">کارهای هم‌زمان</string>
-    <string name="settings_parallel_sub">کارهای گفتگوهای مختلف هر کدام صفحهٔ مجازی خود را دارند</string>
+    <string name="settings_parallel">کارهایی که هم‌زمان با گوشی کار می‌کنند</string>
+    <string name="settings_parallel_sub">هر کاری که با برنامه‌ها کار می‌کند یک صفحهٔ مجازی می‌گیرد؛ کارهای فقط گفتگو و وب حساب نمی‌شوند</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>
@@ -279,6 +281,8 @@
     <string name="settings_capabilities">قابلیت‌ها</string>
     <string name="settings_preferences">ترجیحات</string>
     <string name="settings_data">داده‌ها</string>
+    <string name="settings_keep_run_screens">نگه‌داشتن نماگرفت‌های اجرا</string>
+    <string name="settings_keep_run_screens_sub">سوابق اجرا صفحه‌هایی را که میکا خوانده نگه می‌دارند تا بعداً بتوانید کار را مرور کنید. با خاموش کردن، دیگر ذخیره نمی‌شوند و موارد ذخیره‌شده هم حذف می‌شوند.</string>
     <string name="settings_extensions">افزونه‌ها و اتصالات</string>
     <string name="settings_network">شبکه</string>
     <string name="settings_runtime">محیط اجرا</string>
@@ -325,4 +329,6 @@
     <string name="background_off">Off</string>
     <string name="settings_search_hint">جستجو در تنظیمات</string>
     <string name="settings_search_empty">تنظیمات مطابقی یافت نشد</string>
+    <string name="settings_splash_skip">رد کردن تبلیغ شروع</string>
+    <string name="settings_splash_skip_sub">وقتی برنامه‌ای که باز می‌کنید تبلیغ شروع نشان می‌دهد، «رد کردن» را می‌زند</string>
 </resources>

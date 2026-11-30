@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">حذف</string>
     <string name="calls_clear_draft">مسح المسودة</string>
     <string name="calls_reset_history_filters">إعادة ضبط الفلاتر</string>
+    <string name="calls_default_greeting">مرحباً، أنا ميكا، مساعد المكالمات بالذكاء الاصطناعي. هل هناك أي شيء تود أن أنقله؟</string>
+    <string name="calls_task_greeting">مرحباً، أنا ميكا، مساعد المكالمات بالذكاء الاصطناعي. هل الوقت مناسب للتحدث الآن؟</string>
+    <string name="calls_closing_line">لقد أوشك وقتنا على الانتهاء، لنختتم المكالمة هنا. مع السلامة.</string>
+    <string name="calls_audio_probe_ready">مسار الصوت جاهز، لكن الصوت ثنائي الاتجاه لا يزال يحتاج إلى مكالمة اختبار فعلية</string>
+    <string name="calls_audio_probe_unavailable">تعذّر على المساعد المدمج اكتشاف صوت المكالمة</string>
+    <string name="calls_history_summary_updated">تم تحديث الملخص</string>
+    <string name="calls_voice_briefing_left_foreground">تمت مغادرة الواجهة، لم يتم إجراء المكالمة</string>
+    <string name="calls_voice_briefing_greeting">من فضلك أخبرني بالغرض من هذه المكالمة، أنا أستمع.</string>
+    <string name="calls_draft_placeholder">اكتب رسالة متابعة قصيرة لإرسالها بعد هذه المكالمة…</string>
+    <string name="calls_result_farewell_ended">انتهت المكالمة · تم الإنهاء عبر Android</string>
+    <string name="calls_result_max_duration_ended">تم بلوغ الحد الزمني · تم الإنهاء عبر Android</string>
+    <string name="calls_result_user_hangup">تم الإنهاء بواسطتك</string>
+    <string name="calls_result_android_ended">انتهت المكالمة</string>
+    <string name="calls_result_busy">الخط مشغول · انتهت المكالمة</string>
+    <string name="calls_result_missed">مكالمة فائتة</string>
+    <string name="calls_result_failed">أبلغ Android بفشل المكالمة</string>
+    <string name="calls_result_handed_off_to_dialer">تم تسليم المكالمة إلى تطبيق الهاتف</string>
+    <string name="calls_result_answer_canceled">تم إلغاء الرد بالذكاء الاصطناعي</string>
+    <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

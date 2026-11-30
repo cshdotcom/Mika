@@ -65,7 +65,7 @@ jobs:
           mkdir -p dist
           # 拆分开启时(app/build.gradle.kts 的 splits.abi)产物是 app-universal-release.apk 与
           # app-arm64-v8a-release.apk,没有 app-release.apk——发全架构包,任何设备都能装
-          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.63-enhanced.apk"
+          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.64-enhanced.apk"
           cp tools/pc/mika-activate.sh tools/pc/mika-activate.ps1 dist/
           (cd dist && sha256sum * > SHA256SUMS.txt)
       - name: Upload APK artifact
@@ -81,7 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.63-enhanced.apk
+          APK: dist/Mika-v0.1.64-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -93,11 +93,15 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 增强版 v0.1.63-e3
+          # Mika 增强版 v0.1.64-e3(正式版)
 
-          基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的增强发行版（**Android 9+ / API 28+**，与安卓九版同门槛）。
+          基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.52 源码制作的增强发行版（**Android 9+ / API 28+**，与安卓九版同门槛）。
 
           - **修复 AI 读不到屏幕内容（核心）**：主屏通道此前把镜像屏号当任务屏号，无障碍树/元素永远为空、手势发不出去——AI 只看得到画面截图、读不到任何控件。现在主屏通道的任务屏就是主屏本身：无障碍树、元素、ref、手势、事件、输入整条原生机制真正生效；安卓 9/10 上助手虚拟屏读不了树时按原样走 OCR+画面识别的降级路径
+          ## 0.1.64 正式版(官方 v0.1.52 线合并 + 群控脚本批量升级)
+          - **首个正式版**:关于页不再带 Beta 标记(构建 BETA=false);基于官方 v0.1.52 发布点源码
+          - **合并官方主线 85 个提交**(上次合并到 v0.1.52 发布点之间的缺口):助手面板(长按电源/上滑叫出,说一句或打字发 Mika)、系统内录音频(录正在播放的声音)、后台读剪贴板、按 SIM 发短信、默认数字助理角色、启动广告自动跳过、手机座位(多对话共用手机先到先得)——32 处冲突逐个取舍,VNC 全线保留、两边功能都在;兼容门禁全绿:api_audit 零输出 / NewApi 0 / 单测 4294 全绿
+          - **电脑群控脚本批量升级**:所有在线设备同时操作(每台一个并行进程),单台出错只记一行日志、不拦其他设备;参数表补全(--interval 循环周期 / --vnc-port 端口 / --no-vnc / --no-helper / --no-a11y / --package / --settle / --adb / --log,两个脚本同名同义)
           ## 0.1.63 正式签名 + 官方主线合并
           - **固定正式签名**:从此每个版本的 APK 都由同一把钥匙签出,**升级安装不再要求卸载重装**。已装老版本的手机第一次换正式签名包需卸载重装一次,之后永久稳定
           - **合并官方主线 125 个提交**:官方 0.1.52 线全部新功能并进来(安全修复/性能/死代码清理),44 处冲突手动取舍,VNC 全线保留
@@ -193,7 +197,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.63-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.64-enhanced.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
@@ -209,7 +213,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.63-enhanced.apk
+          APK: dist/Mika-v0.1.64-enhanced.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -224,7 +228,13 @@ jobs:
           # Mika 增强版 v$ver(自动发行)
 
           发行附件除 APK 外,还带电脑侧群控脚本 mika-activate.sh(Linux/macOS)与
-          mika-activate.ps1(Windows),校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名。
+          mika-activate.ps1(Windows):所有在线设备同时操作、单台出错只记日志不拦别人,
+          --watch 守护模式,参数表见 tools/pc/README.md(--interval 循环周期/--vnc-port 等),
+          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名;0.1.64 起为正式版(关于页不再带 Beta 标记)。
+
+          ## 0.1.64 正式版(官方 v0.1.52 线合并 + 群控脚本批量升级)
+          - **合并官方主线 85 个提交**(补到 v0.1.52 发布点):助手面板、系统内录音频、后台读剪贴板、按 SIM 发短信、启动广告自动跳过、手机座位——32 处冲突逐个取舍,VNC 全线保留;兼容门禁全绿(api_audit 零输出 / NewApi 0 / 单测 4294 全绿)
+          - **电脑群控脚本批量升级**:所有在线设备同时操作,单台出错只记日志不拦别人;参数表补全(--interval 循环周期 / --vnc-port / --no-vnc / --no-helper / --no-a11y / --package / --settle / --adb / --log)
           ## 0.1.60 修复
           - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
           - **VNC 新增「无线调试助手」画面来源（同自动任务，零录屏授权）**：内置助手以 shell 身份建镜像主屏的虚拟屏（与 adb shell screenrecord 同一机制）；设置 › VNC › 画面来源三档：自动（默认，助手优先）/无线调试助手/录屏授权；助手在线时打开 VNC 不再弹系统录屏授权框
@@ -267,7 +277,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.63-enhanced.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.64-enhanced.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url

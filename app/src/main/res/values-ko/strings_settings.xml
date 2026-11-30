@@ -48,10 +48,12 @@
     <string name="settings_live_task_updates_detail">진행 중인 작업을 상태 표시줄에 표시할지 선택하세요</string>
     <string name="settings_keep_on">화면 켜 두기</string>
     <string name="settings_mute">사용 중인 앱 음소거</string>
+    <string name="settings_animations_off">작업 중 시스템 애니메이션 끄기</string>
+    <string name="settings_animations_off_summary">화면 전환 시 애니메이션을 기다리지 않아 더 빠릅니다. 작업이 끝나면 원래 설정으로 되돌립니다</string>
     <string name="settings_pace">조작 속도</string>
-    <string name="settings_pace_fast">빠르게</string>
+    <string name="settings_pace_fast">빠르게 (기본값)</string>
     <string name="settings_pace_fast_detail">단계 사이에 쉬지 않고 텍스트를 한 번에 입력해요</string>
-    <string name="settings_pace_standard">보통 (기본값)</string>
+    <string name="settings_pace_standard">보통</string>
     <string name="settings_pace_standard_detail">사람처럼 입력하고 단계 사이에 잠깐 쉬어요. 빠른 사용을 막는 앱에서는 더 느려요</string>
     <string name="settings_pace_human">사람처럼</string>
     <string name="settings_pace_human_detail">모든 앱에서 느리게, 화면을 읽고 나서 다음으로 넘어가요</string>
@@ -65,8 +67,8 @@
     <string name="settings_pace_per_app_none">일치하는 앱이 없습니다</string>
     <string name="settings_pace_per_app_pick">선택</string>
     <string name="settings_pace_per_app_remove">삭제(전역 속도 따르기)</string>
-    <string name="settings_parallel">동시 작업</string>
-    <string name="settings_parallel_sub">서로 다른 채팅의 작업이 각자 가상 화면을 가져요</string>
+    <string name="settings_parallel">휴대전화를 동시에 조작하는 작업</string>
+    <string name="settings_parallel_sub">앱을 조작하는 작업은 각각 가상 화면을 하나씩 써요. 채팅이나 웹 검색만 하는 작업은 포함되지 않아요</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>
@@ -263,6 +265,8 @@
     <string name="settings_capabilities">기능</string>
     <string name="settings_preferences">환경설정</string>
     <string name="settings_data">데이터</string>
+    <string name="settings_keep_run_screens">실행 스크린샷 보관</string>
+    <string name="settings_keep_run_screens_sub">실행 기록에는 Mika가 읽은 화면이 남아 나중에 확인할 수 있어요. 끄면 더 이상 저장하지 않고 이미 저장된 것도 삭제해요.</string>
     <string name="settings_extensions">확장 및 연결</string>
     <string name="settings_network">네트워크</string>
     <string name="settings_runtime">런타임</string>
@@ -305,4 +309,6 @@
     <string name="background_off">Off</string>
     <string name="settings_search_hint">설정 검색</string>
     <string name="settings_search_empty">일치하는 설정이 없습니다</string>
+    <string name="settings_splash_skip">시작 광고 자동 건너뛰기</string>
+    <string name="settings_splash_skip_sub">앱을 열 때 나오는 시작 광고에서 \'건너뛰기\'를 자동으로 누릅니다</string>
 </resources>

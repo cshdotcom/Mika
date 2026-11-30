@@ -42,7 +42,6 @@
     <string name="chat_working_on">%1$s에서 작업 중</string>
     <string name="chat_working">작업 중</string>
     <string name="share_draft_failed">공유한 내용을 대화에 추가하지 못했어요</string>
-    <string name="chat_wait_previous_task">이전 작업이 끝나면 시작해요</string>
     <string name="chat_wait_unlock">잠금 해제를 기다리는 중</string>
     <string name="chat_waiting_for_you">내 차례를 기다리는 중</string>
     <string name="chat_paused">일시 중지됨</string>
@@ -86,7 +85,6 @@
     <string name="memory_and_skills">메모리 및 스킬</string>
     <string name="drawer_browser">브라우저</string>
     <string name="drawer_recent">최근</string>
-    <string name="drawer_busy">작업이 실행 중이에요. 끝나면 채팅을 바꿀 수 있어요.</string>
     <string name="drawer_delete_title">이 채팅을 삭제할까요?</string>
     <string name="drawer_delete_body">“%1$s”과(와) 그 안의 파일이 삭제돼요.</string>
     <string name="drawer_delete_running">실행 중인 작업도 중지돼요.</string>
@@ -280,9 +278,9 @@
     <string name="task_field_insert">삽입</string>
     <string name="task_fields_too_many">서로 다른 항목은 최대 %1$d개입니다.</string>
     <string name="task_fill_apply">입력란에 채우기</string>
-    <string name="chat_audio">Audio</string>
-    <string name="chat_audio_play">Play</string>
-    <string name="chat_audio_stop">Stop</string>
+    <string name="chat_audio">오디오</string>
+    <string name="chat_audio_play">재생</string>
+    <string name="chat_audio_stop">중지</string>
     <string name="plus_clipboard">클립보드</string>
     <string name="plus_sub_teach">한 번 보여 주면 Mika가 배웁니다</string>
     <string name="plus_skills_empty">아직 개인 스킬이 없습니다. 완료한 작업에서 Mika가 배운 스킬이 여기에 표시됩니다.</string>

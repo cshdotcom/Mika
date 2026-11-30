@@ -1,5 +1,6 @@
 package com.wangzan101.mika.capsule.ui
 
+import com.wangzan101.mika.assistant.ui.AssistantRoleRow
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.R
 import androidx.compose.ui.res.stringResource
@@ -155,6 +156,7 @@ fun CapsuleScreen(
                 MikaSwitch(quickSettings, ::setQuickSettings, Modifier.testTag("capsule-quick-settings"))
             }
         }
+        AssistantRoleRow()
         FooterNote(CapsuleSettingsCopy.FOOTNOTE)
         FooterNote(CapsuleSettingsCopy.BACKGROUND)
     }

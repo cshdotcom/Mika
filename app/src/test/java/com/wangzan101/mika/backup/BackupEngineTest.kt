@@ -396,6 +396,36 @@ class BackupEngineTest {
         assertTrue(manifest.entries.any { it.path == "files/settings/provider-keys.json" })
     }
 
+    @Test fun roundTripRestoresAppLanguageAndFallbacks() {
+        val srcFiles = tmp.newFolder("src-files")
+        val srcPrefs = tmp.newFolder("src-prefs")
+        buildSource(srcFiles, srcPrefs)
+        srcFiles.write("settings/model-groups.json", """{"groups":[{"id":"g1","strategy":"failover"}]}""")
+        srcPrefs.write(
+            "mika_voice_model_catalog.xml",
+            """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name="tts_fallback_order">["v1","v2"]</string></map>""",
+        )
+
+        val out = ByteArrayOutputStream()
+        val exportManifest = BackupEngine(
+            srcFiles, srcPrefs, { exportCipher },
+            readAppLanguage = { "ja" },
+        ).export(out)
+        assertEquals("ja", exportManifest.appLanguageTag)
+
+        val dstFiles = tmp.newFolder("dst-files")
+        val dstPrefs = tmp.newFolder("dst-prefs")
+        var appliedLanguage: String? = null
+        BackupEngine(
+            dstFiles, dstPrefs, { importCipher },
+            applyAppLanguage = { appliedLanguage = it },
+        ).import(ByteArrayInputStream(out.toByteArray()), replace = true)
+
+        assertEquals("ja", appliedLanguage)
+        assertTrue(File(dstFiles, "settings/model-groups.json").readText().contains("failover"))
+        assertTrue(File(dstPrefs, "mika_voice_model_catalog.xml").readText().contains("tts_fallback_order"))
+    }
+
     private fun readZip(zip: ByteArray): Map<String, ByteArray> {
         val entries = mutableMapOf<String, ByteArray>()
         java.util.zip.ZipInputStream(ByteArrayInputStream(zip)).use { input ->

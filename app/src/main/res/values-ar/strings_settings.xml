@@ -58,10 +58,12 @@
     <string name="settings_live_task_updates_detail">اختر ما إذا كنت تريد عرض المهام الجارية في شريط الحالة</string>
     <string name="settings_keep_on">إبقاء الشاشة قيد التشغيل</string>
     <string name="settings_mute">كتم التطبيق المستخدم</string>
+    <string name="settings_animations_off">إيقاف الرسوم المتحركة أثناء العمل</string>
+    <string name="settings_animations_off_summary">تتبدّل الشاشات دون انتظار الرسوم المتحركة للنظام، وتُستعاد إعداداتك عند انتهاء المهام</string>
     <string name="settings_pace">سرعة التشغيل</string>
-    <string name="settings_pace_fast">سريع</string>
+    <string name="settings_pace_fast">سريع (افتراضي)</string>
     <string name="settings_pace_fast_detail">دون توقف بين الخطوات؛ يُملأ النص دفعة واحدة</string>
-    <string name="settings_pace_standard">عادي (افتراضي)</string>
+    <string name="settings_pace_standard">عادي</string>
     <string name="settings_pace_standard_detail">يكتب كالشخص ويتوقف قليلًا بين الخطوات؛ ويبطؤ في التطبيقات التي تمنع الاستخدام السريع</string>
     <string name="settings_pace_human">أقرب إلى تصرف البشر</string>
     <string name="settings_pace_human_detail">بطيء في كل التطبيقات، إذ يقرأ كل شاشة قبل المتابعة</string>
@@ -75,8 +77,8 @@
     <string name="settings_pace_per_app_none">لا تطبيقات مطابقة</string>
     <string name="settings_pace_per_app_pick">اختيار</string>
     <string name="settings_pace_per_app_remove">إزالة (يتبع السرعة العامة)</string>
-    <string name="settings_parallel">المهام المتزامنة</string>
-    <string name="settings_parallel_sub">تُخصّص شاشة افتراضية مستقلة لمهام المحادثات المختلفة</string>
+    <string name="settings_parallel">المهام التي تشغّل الهاتف معاً</string>
+    <string name="settings_parallel_sub">كل مهمة تشغّل التطبيقات تستخدم شاشة افتراضية؛ مهام المحادثة والويب فقط لا تُحتسب</string>
     <plurals name="settings_count_tasks">
         <item quantity="zero">%1$d</item>
         <item quantity="one">%1$d</item>
@@ -288,6 +290,8 @@
     <string name="settings_capabilities">القدرات</string>
     <string name="settings_preferences">التفضيلات</string>
     <string name="settings_data">البيانات</string>
+    <string name="settings_keep_run_screens">الاحتفاظ بلقطات شاشة التشغيل</string>
+    <string name="settings_keep_run_screens_sub">تحتفظ سجلات التشغيل بالشاشات التي قرأها Mika لتتمكن من مراجعة المهمة لاحقًا. أوقفه لإيقاف حفظها وحذف ما حُفظ منها.</string>
     <string name="settings_extensions">الإضافات والاتصالات</string>
     <string name="settings_network">الشبكة</string>
     <string name="settings_runtime">بيئة التشغيل</string>
@@ -350,4 +354,6 @@
     <string name="background_off">Off</string>
     <string name="settings_search_hint">ابحث في الإعدادات</string>
     <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
+    <string name="settings_splash_skip">تخطي إعلانات البدء</string>
+    <string name="settings_splash_skip_sub">النقر على \"تخطي\" عندما يعرض تطبيق تفتحه إعلان بدء</string>
 </resources>

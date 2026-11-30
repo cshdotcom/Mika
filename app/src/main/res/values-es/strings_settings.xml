@@ -52,10 +52,12 @@
     <string name="settings_live_task_updates_detail">Elige si quieres mostrar las tareas en curso en la barra de estado</string>
     <string name="settings_keep_on">Mantener la pantalla encendida</string>
     <string name="settings_mute">Silenciar la app en uso</string>
+    <string name="settings_animations_off">Desactivar animaciones mientras trabaja</string>
+    <string name="settings_animations_off_summary">Las pantallas cambian sin esperar las animaciones del sistema; tu configuración se restaura al terminar</string>
     <string name="settings_pace">Ritmo de manejo</string>
-    <string name="settings_pace_fast">Rápido</string>
+    <string name="settings_pace_fast">Rápido (predeterminado)</string>
     <string name="settings_pace_fast_detail">Sin pausas entre pasos; el texto se rellena de golpe</string>
-    <string name="settings_pace_standard">Estándar (predeterminado)</string>
+    <string name="settings_pace_standard">Estándar</string>
     <string name="settings_pace_standard_detail">Escribe como una persona y hace pausas breves entre pasos; más lento en apps que bloquean el uso rápido</string>
     <string name="settings_pace_human">Como una persona</string>
     <string name="settings_pace_human_detail">Lento en todas las apps, leyendo cada pantalla antes de seguir</string>
@@ -69,8 +71,8 @@
     <string name="settings_pace_per_app_none">No hay apps que coincidan</string>
     <string name="settings_pace_per_app_pick">Elegir</string>
     <string name="settings_pace_per_app_remove">Quitar (seguir el ritmo global)</string>
-    <string name="settings_parallel">Tareas a la vez</string>
-    <string name="settings_parallel_sub">Las tareas de chats distintos tienen cada una su propia pantalla virtual</string>
+    <string name="settings_parallel">Tareas con el teléfono a la vez</string>
+    <string name="settings_parallel_sub">Las tareas que manejan apps usan cada una una pantalla virtual; las de solo chat o web no cuentan</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="many">%1$d</item>
@@ -273,6 +275,8 @@
     <string name="settings_capabilities">Capacidades</string>
     <string name="settings_preferences">Preferencias</string>
     <string name="settings_data">Datos</string>
+    <string name="settings_keep_run_screens">Guardar capturas de las ejecuciones</string>
+    <string name="settings_keep_run_screens_sub">Los registros de ejecución guardan las pantallas que leyó Mika para que puedas revisar la tarea después. Desactívalo para dejar de guardarlas y borrar las ya guardadas.</string>
     <string name="settings_extensions">Extensiones y conexiones</string>
     <string name="settings_network">Red</string>
     <string name="settings_runtime">Entorno de ejecución</string>
@@ -323,4 +327,6 @@
     <string name="background_off">Off</string>
     <string name="settings_search_hint">Buscar ajustes</string>
     <string name="settings_search_empty">No hay ajustes coincidentes</string>
+    <string name="settings_splash_skip">Omitir anuncios de inicio</string>
+    <string name="settings_splash_skip_sub">Toca \"Omitir\" cuando una app que abres muestra un anuncio de inicio</string>
 </resources>

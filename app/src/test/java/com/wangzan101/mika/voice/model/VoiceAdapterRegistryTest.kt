@@ -97,6 +97,7 @@ class VoiceAdapterRegistryTest {
             credentials: VolcRealtimeCredentials,
             systemPrompt: String,
             enablePhoneDtmf: Boolean,
+            languageTag: String?,
         ): CallRealtimeSession {
             connectError?.let { throw it }
             this.profile = profile
@@ -554,15 +555,15 @@ class VoiceAdapterRegistryTest {
         }
     }
 
-    @Test fun `openAI realtime rejects unsupported endpoints during adapter creation`() {
-        val binding = RealtimeBinding(RealtimeProtocol.OpenAiRealtime, endpoint = "wss://chat.example/v1/realtime")
+    @Test fun `openAI realtime keeps a compatible custom endpoint`() {
+        val custom = "wss://token-plan.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.0-realtime-plus"
+        val binding = RealtimeBinding(RealtimeProtocol.OpenAiRealtime, endpoint = custom)
         val model = resolved(VoiceModel("rt", "realtime-1", "Realtime", realtime = binding), ownedAccount)
+        val delegate = RecordingRealtimeDelegate()
 
-        val error = assertThrows(VoiceModelError::class.java) {
-            OpenAiRealtimeAdapter(RecordingRealtimeDelegate()).create(model)
-        }
-        assertEquals(VoiceErrorCategory.INCOMPLETE_CONFIG, error.category)
-        assertTrue(error.detail.contains(OpenAiCallProtocol.ENDPOINT))
+        OpenAiRealtimeAdapter(delegate).create(model).validate(CallVoiceProfile(), "system")
+
+        assertEquals(custom, delegate.profile?.endpoint)
     }
 
     @Test fun `openAI realtime never derives its socket endpoint from an existing chat provider`() {
