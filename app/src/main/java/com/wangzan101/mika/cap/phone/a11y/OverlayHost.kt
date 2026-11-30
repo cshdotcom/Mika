@@ -365,7 +365,9 @@ class OverlayWindow internal constructor(
         if (!isOpen || content == null) return block()
         content.visibility = View.INVISIBLE
         try {
-            withTimeoutOrNull(GONE_WAIT_MS) {
+            // registerFrameCommitCallback 是 API 29 的:安卓九等不到「这一帧提交完」的回调,
+            // 直接落到下面的 Choreographer 帧等待(本来就有 GONE_FRAMES 帧缓冲,少等一步而已)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) withTimeoutOrNull(GONE_WAIT_MS) {
                 suspendCancellableCoroutine { cont ->
                     frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
                     frame.invalidate()

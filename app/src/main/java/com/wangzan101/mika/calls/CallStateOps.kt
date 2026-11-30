@@ -202,7 +202,11 @@ internal fun CallRuntime.managedCallPresent(): Boolean? = try {
     null
 }
 
-internal fun CallRuntime.isEmergency(number: String): Boolean? = runCatching { telephony?.isEmergencyNumber(number) }.getOrNull()
+// isEmergencyNumber 是 API 29 的:安卓九上没有公开等价物,按「查不到」(null)回退——调用方
+// 本来就要处理 null;系统自己拨紧急号不受这里影响。
+internal fun CallRuntime.isEmergency(number: String): Boolean? =
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) null
+    else runCatching { telephony?.isEmergencyNumber(number) }.getOrNull()
 
 internal fun CallRuntime.carrierCall(call: Call): Boolean {
     val d = call.details ?: return false
