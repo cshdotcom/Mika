@@ -71,6 +71,10 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
     /** 主屏通道(录屏后备)没有 shell 身份,建不了免授权的镜像屏:如实报「不可用」。 */
     override fun createMirrorDisplay(surface: Surface, width: Int, height: Int, dpi: Int): Int = -1
 
+    /** 任务的 taskId/displayId 要经 shell 身份读 ActivityTaskManager:主屏通道没有这个身份,
+     *  如实报「读取不了」(null);调用方(官方的找任务逻辑)自会走它自己的兜底。 */
+    override fun findTaskForPackage(packageName: String?, userId: Int, displayId: Int): IntArray? = null
+
     override fun releaseAll() {
         MainScreenProjection.detachMirror()
         clipBackup.set(null)
