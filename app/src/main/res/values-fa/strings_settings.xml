@@ -7,7 +7,6 @@
     <string name="language_prompt_confirm">تأیید</string>
     <string name="language_prompt_dismiss">فعلاً نه</string>
     <string name="language_system">پیروی از زبان سیستم</string>
-    <string name="language_system_detail">اگر میکا از زبان سیستم پشتیبانی کند از آن استفاده می‌کند؛ در غیر این صورت انگلیسی نمایش داده می‌شود</string>
 
 
 
@@ -21,16 +20,11 @@
 
     <string name="settings_language_appearance">زبان و ظاهر</string>
     <string name="settings_personal_start">باز کردن دستیار شخصی هنگام راه‌اندازی</string>
-    <string name="settings_personal_start_sub">استفاده از دستیار شخصی به عنوان نخستین صفحه میکا</string>
     <string name="settings_model">مدل</string>
-    <string name="settings_model_sub">مدل‌ها، ارائه‌دهندگان و مصرف توکن</string>
     <string name="settings_not_set">تنظیم نشده</string>
     <string name="settings_phone_ops">کنترل گوشی</string>
     <string name="settings_during_work">هنگام اجرای کار</string>
-    <string name="settings_during_work_sub">حالت خودکار، سرعت، محدودیت مراحل و صدا</string>
-    <string name="settings_notif_sub">زمان نمایش اعلان‌ها را در تنظیمات سیستم تغییر دهید</string>
     <string name="settings_memory_data">حافظه و داده‌ها</string>
-    <string name="settings_memory_sub">خاطره‌ها، مهارت‌ها، مسیرهای ذخیره‌شده و ورود به وب‌سایت‌ها</string>
     <string name="settings_saved_data">داده‌های ذخیره‌شده</string>
     <string name="settings_web_logins">ورود به وب‌سایت‌ها</string>
     <plurals name="settings_count_sites">
@@ -38,7 +32,6 @@
         <item quantity="other">%1$d سایت</item>
     </plurals>
     <string name="settings_advanced">پیشرفته</string>
-    <string name="settings_advanced_sub">افزونه‌ها، شبکه، محیط اجرا و نگهداری</string>
     <string name="settings_maintenance">نگهداری</string>
     <string name="settings_sandbox">محیط فایل‌ها و پردازش</string>
     <string name="settings_routes">مسیرهای ذخیره‌شده</string>
@@ -56,24 +49,18 @@
     <string name="sandbox_ready">آماده</string>
     <string name="sandbox_preparing">در حال آماده‌سازی</string>
     <string name="sandbox_not_prepared">راه‌اندازی نشده</string>
-    <string name="settings_all_ready_detail">مدل تنظیم شده · کنترل گوشی آماده است</string>
     <string name="settings_status">وضعیت</string>
     <string name="settings_a11y">سرویس دسترس‌پذیری</string>
-    <string name="settings_a11y_sub">صفحهٔ مجازی میکا را می‌خواند و کنترل می‌کند</string>
-    <string name="settings_notif_progress_sub">اعلان‌های پیشرفت و موارد نیازمند توجه شما</string>
     <string name="settings_system_version">نسخهٔ سیستم</string>
     <string name="settings_android_focus">اندروید %1$s · در اندروید ۱۲ و ۱۳، کار پس‌زمینه ممکن است تمرکز صفحه را تغییر دهد؛ اندروید ۱۴ یا بالاتر توصیه می‌شود</string>
     <string name="settings_android">اندروید %1$s</string>
-    <string name="settings_meets">پشتیبانی می‌شود</string>
     <string name="settings_notif_master">همهٔ اعلان‌ها</string>
     <string name="settings_allowed">مجاز</string>
     <string name="settings_task_notifs">اعلان‌های کار</string>
     <string name="settings_live_task_updates">اعلان زندهٔ کارها</string>
     <string name="settings_live_task_updates_detail">انتخاب کنید که کارهای در حال اجرا در نوار وضعیت نمایش داده شوند یا نه</string>
     <string name="settings_keep_on">روشن نگه داشتن صفحه</string>
-    <string name="settings_keep_on_sub">هنگام اجرای کار صفحه روشن می‌ماند (در صورت عدم استفاده ممکن است کم‌نور شود) و سپس به حالت عادی برمی‌گردد</string>
     <string name="settings_mute">بی‌صدا کردن برنامهٔ در حال استفاده</string>
-    <string name="settings_mute_sub">برنامه‌هایی که میکا استفاده می‌کند بی‌صدا می‌مانند؛ وقتی کنترل را به دست بگیرید صدا برمی‌گردد</string>
     <string name="settings_pace">سرعت انجام کار</string>
     <string name="settings_pace_fast">سریع</string>
     <string name="settings_pace_fast_detail">بدون مکث بین مراحل؛ متن یک‌جا وارد می‌شود</string>
@@ -125,7 +112,6 @@
     <string name="routes_clear_title">همهٔ مسیرهای ذخیره‌شده پاک شوند؟</string>
     <string name="routes_clear_body">پس از پاک کردن، میکا دفعهٔ بعد مراحل را دوباره قدم‌به‌قدم پیدا می‌کند. سایر تنظیمات تغییری نمی‌کنند.</string>
     <string name="clear">پاک کردن</string>
-    <string name="sandbox_proxy_off">%1$s · پس از روشن شدن دسترسی شبکه استفاده می‌شود</string>
     <string name="net_proxy">پروکسی شبکه</string>
     <string name="net_proxy_row_sub">برای درخواست‌های مدل، به‌روزرسانی‌ها، مرورگر داخلی و دستورها</string>
     <string name="net_proxy_hint">برای درخواست‌های مدل میکا (گفتگو، فهرست مدل‌ها و ورود به حساب)، دانلود به‌روزرسانی، مرورگر داخلی و دستورهای محیط فایل‌ها و پردازش، هنگامی که دسترسی شبکهٔ آن روشن است، استفاده می‌شود. نشانی‌های همین گوشی یا شبکهٔ محلی شما (localhost، ‎192.168.x.x، ‎10.x.x.x و نام‌های پایان‌یافته به ‎.local) همیشه مستقیم متصل می‌شوند تا مدل‌های محلی کار کنند. می‌تواند شامل user:password@ باشد که به‌صورت رمزگذاری‌شده در این گوشی ذخیره می‌شود. برای اتصال مستقیم خالی بگذارید.</string>
@@ -137,8 +123,6 @@
     <string name="net_proxy_browser_socks_auth">مرورگر داخلی نمی‌تواند از پروکسی SOCKS نیازمند نام کاربری و گذرواژه استفاده کند، بنابراین مستقیم متصل می‌شود.</string>
     <string name="net_proxy_unreachable">اتصال به پروکسی شبکه ممکن نشد یا پروکسی درخواست را منتقل نکرد. بررسی کنید پروکسی فعال باشد و نشانی آن در تنظیمات › پروکسی شبکه درست باشد.</string>
     <string name="net_proxy_auth_failed">پروکسی شبکه نام کاربری یا گذرواژه را رد کرد. آن‌ها را در تنظیمات › پروکسی شبکه بررسی کنید.</string>
-    <string name="sandbox_proxy_sub">تنظیم نشده: دستورها مستقیم متصل می‌شوند. آن را در تنظیمات › پروکسی شبکه تغییر دهید</string>
-    <string name="sandbox_proxy_on">%1$s · تغییر در تنظیمات › پروکسی شبکه</string>
     <string name="sandbox_usage">فضای مصرف‌شده</string>
     <string name="sandbox_usage_total">مجموع</string>
     <string name="sandbox_usage_runtime">محیط اجرا</string>
@@ -192,7 +176,6 @@
     <string name="mcp_servers_empty">سرور MCP اضافه نشده است</string>
     <string name="mcp_servers_empty_sub">یک سرور MCP خارجی اضافه کنید تا ابزارهای آن در اختیار میکا قرار گیرند.</string>
     <string name="mcp_servers_add">افزودن سرور</string>
-    <string name="mcp_servers_edit">ویرایش سرور</string>
     <string name="mcp_servers_name">نام</string>
     <string name="mcp_servers_url">نشانی سرور</string>
     <string name="mcp_servers_token">توکن دسترسی (اختیاری)</string>
@@ -210,7 +193,6 @@
     <string name="mcp_servers_transport_stdio">فرایند محلی</string>
     <string name="mcp_servers_command">دستور (فایل اجرایی و آرگومان‌ها)</string>
     <string name="mcp_servers_stdio_help">در محیط لینوکس اجرا می‌شود. ابتدا سرور را در همان محیط نصب کنید.</string>
-    <string name="mcp_servers_legacy_sse">استفاده از روش قدیمی HTTP+SSE ‏(2024-11-05)</string>
     <string name="mcp_servers_use_oauth">ورود با OAuth 2.1</string>
     <string name="mcp_servers_sign_in">ورود</string>
     <string name="mcp_servers_signing_in">در انتظار ورود در مرورگر…</string>
@@ -284,19 +266,16 @@
     <string name="settings_token_budget_invalid">یک عدد صحیح از %1$s تا %2$s وارد کنید.</string>
     <string name="settings_token_budget_unlimited">بدون محدودیت</string>
     <string name="settings_auto_archive">بایگانی خودکار گفتگوها</string>
-    <string name="settings_auto_archive_sub">گفتگوهایی که مدتی پیام جدید ندارند به بایگانی منتقل می‌شوند</string>
     <string name="settings_auto_archive_hint">گفتگوهایی که در مدت انتخاب‌شده پیام جدیدی ندارند به بایگانی منتقل می‌شوند.</string>
     <plurals name="settings_auto_archive_days">
         <item quantity="one">%1$d روز</item>
         <item quantity="other">%1$d روز</item>
     </plurals>
     <string name="settings_scheduled_quiet">ساعات سکوت کارهای زمان‌بندی‌شده</string>
-    <string name="settings_scheduled_quiet_detail">نتیجه‌ها و یادآوری‌های زمان‌بندی‌شده بی‌صدا در پنل اعلان‌ها نمایش داده می‌شوند.</string>
     <string name="settings_scheduled_quiet_start">زمان شروع</string>
     <string name="settings_scheduled_quiet_end">زمان پایان</string>
     <string name="settings_scheduled_quiet_equal">برای بی‌صدا کردن اعلان‌ها، زمان شروع و پایان متفاوتی انتخاب کنید.</string>
     <string name="settings_show_task_cost">نمایش هزینه کار</string>
-    <string name="settings_show_task_cost_sub">تخمین هزینه API DeepSeek به یوان چین برای کارهای جدید.</string>
     <string name="settings_capabilities">قابلیت‌ها</string>
     <string name="settings_preferences">ترجیحات</string>
     <string name="settings_data">داده‌ها</string>
@@ -329,19 +308,6 @@
         <item quantity="other">%1$d گیگابایت</item>
     </plurals>
 
-    <string name="doh_title">Secure DNS (DoH)</string>
-    <string name="doh_row_off">Off: DNS resolved by the system</string>
-    <string name="doh_row_sub">Encrypted DNS for Mika’s own requests and the in-app browser</string>
-    <string name="doh_row_upstream">The browser uses the network proxy; encrypted DNS covers Mika’s own requests</string>
-    <string name="doh_row_browser_on">Mika’s requests and the in-app browser resolve DNS over HTTPS</string>
-    <string name="doh_row_browser_off">This WebView can’t take a separate proxy: encrypted DNS covers Mika’s own requests only</string>
-    <string name="doh_summary">DNS queries are sent over HTTPS to the DoH server, so the local network provider’s DNS can neither see nor rewrite them. Pick a preset or enter any custom server URL.</string>
-    <string name="doh_server_hint">Optional bootstrap IPs for the DoH server itself, comma separated</string>
-    <string name="doh_use">Use secure DNS</string>
-    <string name="doh_presets">Presets (tap to fill)</string>
-    <string name="doh_invalid">Write the full https:// server URL, for example https://dns.alidns.com/dns-query</string>
-    <string name="doh_ech_title">ECH fronting domains</string>
-    <string name="doh_ech_use">Replace DNS queries for the listed domains</string>
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -357,11 +323,6 @@
     <string name="background_boot_sub">Granted with install: scheduled tasks and alarms return after a reboot</string>
     <string name="background_on">On</string>
     <string name="background_off">Off</string>
-    <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
-    <string name="settings_android_below12">کنترل گوشی در این اندروید از طریق Shizuku یا فرمان USB از کامپیوتر انجام می‌شود (ببینید «کنترل گوشی»)، یا روی صفحهٔ اصلی با ضبط صفحه (ببینید «قابلیت‌های پس‌زمینه»).</string>
-    <string name="doh_ipv6">اولویت IPv6</string>
-    <string name="doh_ipv6_sub">وقتی یک نام هم به IPv4 و هم به IPv6 حل می‌شود، ابتدا از طریق IPv6 متصل می‌شود (همان کلید preferIPv6 در fluxdo)</string>
-    <string name="doh_test">آزمایش سرورها</string>
-    <string name="doh_testing">در حال آزمایش…</string>
-    <string name="doh_test_note">برای اندازه‌گیری یک جستجوی واقعی در هر پیش‌تنظیم ضربه بزنید؛ سریع‌ترین روی دکمه آن نشان می‌شود.</string>
+    <string name="settings_search_hint">جستجو در تنظیمات</string>
+    <string name="settings_search_empty">تنظیمات مطابقی یافت نشد</string>
 </resources>

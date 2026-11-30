@@ -72,9 +72,7 @@ object SkinImage {
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, "$FILE.tmp")
         val written = try {
-            // WEBP_LOSSY 是 API 30 的;安卓九用 WEBP(在老系统上就是有损压缩,效果一致)
-            val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
-            tmp.outputStream().use { bitmap.compress(format, 85, it) }
+            tmp.outputStream().use { bitmap.compress(lossyWebp(), 85, it) }
         } catch (e: IOException) {
             false
         } finally {
@@ -200,3 +198,8 @@ fun rememberSkinBackdrop(): SkinBackdrop? {
     backdrop.scrim = bg.copy(alpha = spec.scrim / 100f)
     return backdrop
 }
+
+// WEBP_LOSSY 从 Android 11 起才有;更早的系统里旧的 WEBP 在质量低于 100 时就是有损压缩
+private fun lossyWebp(): Bitmap.CompressFormat =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY
+    else @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP

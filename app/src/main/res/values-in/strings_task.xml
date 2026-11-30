@@ -55,14 +55,7 @@
     <string name="task_shell_died">Pembantu kontrol ponsel terputus dan layar virtual ditutup. Coba lagi setelah tersambung kembali.</string>
     <string name="task_running">Berjalan</string>
     <string name="chip_thinking">Berpikir</string>
-    <string name="chip_read_screen">Membaca layar</string>
-    <string name="chip_use_phone">Mengoperasikan ponsel</string>
-    <string name="chip_browse">Menjelajah web</string>
     <string name="chip_take_over">Ambil alih</string>
-    <string name="chip_route_step">Langkah %1$d/%2$d</string>
-    <string name="chip_count">%1$d/%2$d</string>
-    <string name="chip_done">Selesai: %1$d</string>
-    <string name="chip_wait_app">Menunggu aplikasi</string>
     <string name="channel_task_accepted">Diterima — tugas sudah didaftarkan.</string>
     <string name="task_step_note">Langkah %1$d: %2$s</string>
     <string name="task_wait_unlock">Menunggu dibuka kuncinya</string>
@@ -94,4 +87,7 @@
 
     <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
     <string name="task_projection_blocked">Tugas ponsel membutuhkan layanan latar depan perekaman layar, tetapi sistem tidak mengizinkan Mika memulainya dari latar belakang di versi Android ini. Buka Mika sekali dengan izin perekaman layar tetap aktif, lalu coba lagi.</string>
+    <string name="task_video_submitted">Tugas video dikirim</string>
+    <string name="task_video_queued">Tugas video dalam antrean</string>
+    <string name="task_video_running">Membuat video…</string>
 </resources>

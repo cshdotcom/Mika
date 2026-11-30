@@ -25,6 +25,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ApplicationInfo
 import android.os.Build
+import androidx.annotation.RequiresApi
 
 /**
  * shell 进程里的系统上下文。系统服务会核对「包名属于调用方 uid」,
@@ -33,8 +34,7 @@ import android.os.Build
 internal class ShellContext private constructor(base: Context) : ContextWrapper(base) {
     override fun getPackageName(): String = SHELL_PACKAGE
     override fun getOpPackageName(): String = SHELL_PACKAGE
-    // AttributionSource 是安卓 12 起才有的类;这个重写只有系统(12+)才会调,旧系统不会走到
-    @SuppressLint("NewApi")
+    @RequiresApi(Build.VERSION_CODES.S)
     override fun getAttributionSource(): AttributionSource =
         AttributionSource.Builder(SHELL_UID).setPackageName(SHELL_PACKAGE).build()
     override fun getApplicationContext(): Context = this

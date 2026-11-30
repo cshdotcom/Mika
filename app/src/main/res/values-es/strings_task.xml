@@ -61,14 +61,7 @@
     <string name="task_shell_died">El asistente de control del teléfono se desconectó y la pantalla virtual se cerró. Inténtalo de nuevo cuando se reconecte.</string>
     <string name="task_running">En ejecución</string>
     <string name="chip_thinking">Pensando</string>
-    <string name="chip_read_screen">Leyendo pantalla</string>
-    <string name="chip_use_phone">Usando el móvil</string>
-    <string name="chip_browse">Navegando</string>
     <string name="chip_take_over">Toma el control</string>
-    <string name="chip_route_step">Paso %1$d/%2$d</string>
-    <string name="chip_count">%1$d/%2$d</string>
-    <string name="chip_done">Hecho: %1$d</string>
-    <string name="chip_wait_app">Esperando app</string>
     <string name="channel_task_accepted">Recibido: la tarea está registrada.</string>
     <string name="task_step_note">Paso %1$d: %2$s</string>
     <string name="task_wait_unlock">Esperando el desbloqueo</string>
@@ -100,4 +93,7 @@
 
     <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
     <string name="task_projection_blocked">La tarea del teléfono necesita el servicio en primer plano de grabación de pantalla, pero el sistema no permite que Mika lo inicie en segundo plano en esta versión de Android. Abre Mika una vez con el permiso de grabación concedido y vuelve a intentarlo.</string>
+    <string name="task_video_submitted">Tarea de vídeo enviada</string>
+    <string name="task_video_queued">Tarea de vídeo en cola</string>
+    <string name="task_video_running">Generando vídeo…</string>
 </resources>

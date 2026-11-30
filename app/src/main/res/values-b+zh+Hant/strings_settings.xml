@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_personal_start">啟動時開啟個人助理</string>
-    <string name="settings_personal_start_sub">將個人助理設為 Mika 的起始畫面</string>
     <string name="language_title">語言</string>
     <string name="language_prompt_title">語言偏好</string>
     <string name="language_prompt_hint">選擇 Mika 進行思考、執行步驟旁白與回覆的語言。</string>
@@ -9,24 +8,18 @@
     <string name="language_prompt_confirm">確定</string>
     <string name="language_prompt_dismiss">暫不設定</string>
     <string name="language_system">跟隨系統</string>
-    <string name="language_system_detail">系統語言 Mika 有譯文時用它,沒有時用英文</string>
     <string name="settings_language_appearance">語言與外觀</string>
     <string name="settings_model">模型</string>
-    <string name="settings_model_sub">模型、服務商與 Token 用量</string>
     <string name="settings_not_set">未設定</string>
     <string name="settings_phone_ops">手機操作</string>
     <string name="settings_during_work">任務運行</string>
-    <string name="settings_during_work_sub">自主模式、操作節奏、步數上限與聲音</string>
-    <string name="settings_notif_sub">什麼時候彈出、去系統裡改</string>
     <string name="settings_memory_data">記憶與資料</string>
-    <string name="settings_memory_sub">記憶、技能、操作路線與網站登入</string>
     <string name="settings_saved_data">儲存的資料</string>
     <string name="settings_web_logins">網站登入</string>
     <plurals name="settings_count_sites">
         <item quantity="other">%1$d 個</item>
     </plurals>
     <string name="settings_advanced">進階</string>
-    <string name="settings_advanced_sub">擴充、網路、執行環境與維護</string>
     <string name="settings_maintenance">維護</string>
     <string name="settings_sandbox">檔案與計算環境</string>
     <string name="settings_routes">記住的操作路線</string>
@@ -43,24 +36,18 @@
     <string name="sandbox_ready">已就緒</string>
     <string name="sandbox_preparing">準備中</string>
     <string name="sandbox_not_prepared">未準備</string>
-    <string name="settings_all_ready_detail">模型已設定 · 手機操作可用</string>
     <string name="settings_status">狀態</string>
     <string name="settings_a11y">無障礙服務</string>
-    <string name="settings_a11y_sub">讀取和操作 Mika 的虛擬螢幕</string>
-    <string name="settings_notif_progress_sub">進度和「需要你」提醒</string>
     <string name="settings_system_version">系統版本</string>
     <string name="settings_android_focus">Android %1$s · Android 12、13 上背景操作可能影響主螢幕焦點,建議 Android 14+</string>
     <string name="settings_android">Android %1$s</string>
-    <string name="settings_meets">滿足</string>
     <string name="settings_notif_master">通知總開關</string>
     <string name="settings_allowed">已允許</string>
     <string name="settings_task_notifs">任務通知</string>
     <string name="settings_live_task_updates">即時任務通知</string>
     <string name="settings_live_task_updates_detail">在系統設定中選擇是否在狀態列顯示進行中的任務</string>
     <string name="settings_keep_on">螢幕保持常亮</string>
-    <string name="settings_keep_on_sub">任務進行時螢幕不熄滅(沒在用時照常變暗),結束後恢復</string>
     <string name="settings_mute">被操作的 App 靜音</string>
-    <string name="settings_mute_sub">Mika 操作的 App 不出聲,你接手時恢復聲音</string>
     <string name="settings_pace">操作節奏</string>
     <string name="settings_pace_fast">快</string>
     <string name="settings_pace_fast_detail">步與步之間不停，文字一次填好</string>
@@ -110,7 +97,6 @@
     <string name="routes_clear_title">清除全部已記住的操作路線?</string>
     <string name="routes_clear_body">清除後,做過的事下次會重新一步步來做,不影響別的設定。</string>
     <string name="clear">清除</string>
-    <string name="sandbox_proxy_off">%1$s · 允許連網後才生效</string>
     <string name="net_proxy">網路代理</string>
     <string name="net_proxy_row_sub">呼叫模型、下載更新、內建瀏覽器和指令都走它</string>
     <string name="net_proxy_hint">Mika 呼叫模型（對話、模型清單、帳號登入）、在 App 裡下載更新、內建瀏覽器，以及「檔案與計算環境」裡的指令（那裡允許連網時）都走這個代理。這台手機和區域網路裡的位址（localhost、192.168.x.x、10.x.x.x、以 .local 結尾的名稱）一律直連，本機模型照常能用。可以帶「使用者:密碼@」，加密保存在這台手機上。留空表示直連。</string>
@@ -122,8 +108,6 @@
     <string name="net_proxy_browser_socks_auth">內建瀏覽器用不了需要帳號密碼的 SOCKS 代理，它直連。</string>
     <string name="net_proxy_unreachable">連不上網路代理，或代理沒有轉送這個請求。請檢查代理是否開著、設定 › 網路代理 裡的位址是否正確。</string>
     <string name="net_proxy_auth_failed">網路代理拒絕了帳號或密碼，請在 設定 › 網路代理 裡檢查。</string>
-    <string name="sandbox_proxy_sub">沒設定：指令直接連網。在 設定 › 網路代理 裡改</string>
-    <string name="sandbox_proxy_on">%1$s · 在 設定 › 網路代理 裡改</string>
     <string name="sandbox_usage">已用空間</string>
     <string name="sandbox_usage_total">合計</string>
     <string name="sandbox_usage_runtime">執行環境</string>
@@ -177,7 +161,6 @@
     <string name="mcp_servers_empty">還沒有 MCP 伺服器</string>
     <string name="mcp_servers_empty_sub">新增外部 MCP 伺服器，把它的工具交給 Mika。</string>
     <string name="mcp_servers_add">新增伺服器</string>
-    <string name="mcp_servers_edit">編輯伺服器</string>
     <string name="mcp_servers_name">名稱</string>
     <string name="mcp_servers_url">伺服器位址</string>
     <string name="mcp_servers_token">存取權杖（選填）</string>
@@ -195,7 +178,6 @@
     <string name="mcp_servers_transport_stdio">本機程序</string>
     <string name="mcp_servers_command">命令(可執行檔與參數)</string>
     <string name="mcp_servers_stdio_help">在 Linux 沙箱裡執行,請先在沙箱裡裝好伺服器。</string>
-    <string name="mcp_servers_legacy_sse">使用舊版 HTTP+SSE 傳輸(2024-11-05)</string>
     <string name="mcp_servers_use_oauth">使用 OAuth 2.1 登入</string>
     <string name="mcp_servers_sign_in">登入</string>
     <string name="mcp_servers_signing_in">等待瀏覽器登入…</string>
@@ -259,7 +241,6 @@
     <string name="mcp_custom_preview">結果預覽長度</string>
     <string name="mcp_custom_budget">單次任務成本預算</string>
     <string name="settings_show_task_cost">顯示任務費用</string>
-    <string name="settings_show_task_cost_sub">以人民幣估算新任務的 DeepSeek API 費用。</string>
     <string name="quit_title">完全結束 Mika</string>
     <string name="quit_row_sub">停止背景任務，收起浮動膠囊</string>
     <string name="quit_confirm_body">正在進行的任務會停止，浮動膠囊和通知都會收起。下次開啟 Mika 就回來。</string>
@@ -271,13 +252,11 @@
     <string name="settings_token_budget_apply">使用</string>
     <string name="settings_token_budget_invalid">請輸入 %1$s 到 %2$s 的整數。</string>
     <string name="settings_auto_archive">自動歸檔對話</string>
-    <string name="settings_auto_archive_sub">太久沒有新訊息的對話自動收進歸檔</string>
     <string name="settings_auto_archive_hint">超過選定的時間沒有新訊息的對話會收進歸檔。</string>
     <plurals name="settings_auto_archive_days">
         <item quantity="other">%1$d 天</item>
     </plurals>
     <string name="settings_scheduled_quiet">定時任務勿擾時段</string>
-    <string name="settings_scheduled_quiet_detail">定時任務的結果和提醒會靜默顯示在通知欄。</string>
     <string name="settings_scheduled_quiet_start">開始時間</string>
     <string name="settings_scheduled_quiet_end">結束時間</string>
     <string name="settings_scheduled_quiet_equal">請設定不同的開始與結束時間，通知才會靜音。</string>
@@ -309,19 +288,6 @@
         <item quantity="other">%1$d GB</item>
     </plurals>
 
-    <string name="doh_title">安全 DNS（DoH）</string>
-    <string name="doh_row_off">未開啟：DNS 由系統解析</string>
-    <string name="doh_row_sub">Mika 自己的請求與內建瀏覽器的加密 DNS</string>
-    <string name="doh_row_upstream">瀏覽器走了網路代理；加密 DNS 只覆蓋 Mika 自己的請求</string>
-    <string name="doh_row_browser_on">Mika 的請求與內建瀏覽器都經 DoH 解析</string>
-    <string name="doh_row_browser_off">這台手機的 WebView 不能單獨設代理：加密 DNS 只覆蓋 Mika 自己的請求</string>
-    <string name="doh_summary">DNS 查詢經 HTTPS 送給 DoH 伺服器，本機電信業者 DNS 看不到也改不了。選預設或填任意自訂伺服器位址。</string>
-    <string name="doh_server_hint">DoH 伺服器自己的 bootstrap IP，可選，逗號分隔</string>
-    <string name="doh_use">使用安全 DNS</string>
-    <string name="doh_presets">預設（點一下填入）</string>
-    <string name="doh_invalid">要寫完整的 https:// 伺服器位址，如 https://dns.alidns.com/dns-query</string>
-    <string name="doh_ech_title">ECH 前置網域</string>
-    <string name="doh_ech_use">列表裡的網域替換 DNS 查詢</string>
     <string name="background_title">背景能力</string>
     <string name="background_control">給強力背景執行授權</string>
     <string name="background_recording">手機操作的錄屏授權</string>
@@ -337,11 +303,6 @@
     <string name="background_boot_sub">隨安裝授予：重新開機後定時任務與鬧鐘自動恢復</string>
     <string name="background_on">已開啟</string>
     <string name="background_off">未開啟</string>
-    <string name="doh_ech_summary">列表裡網域的 DNS 查詢換成 Cloudflare 公共 ECH 入口（cloudflare-ech.com），再以真實主機名連線——與 fluxdo 同款機制，本機 DNS 擋不住、改不了這些查詢。完整的 TLS 層 ECH 需要 Android 17+ 的系統 API，這個 WebView 上做不了。</string>
-    <string name="settings_android_below12">這版 Android 的手機操作經 Shizuku 或電腦 USB 啟動指令進行（見「手機操作」），也可以經錄影在主螢幕進行（見「背景能力」）。</string>
-    <string name="doh_ipv6">IPv6 優先</string>
-    <string name="doh_ipv6_sub">網域同時解析到 IPv4 和 IPv6 時先連 IPv6（與 fluxdo 的 preferIPv6 相同）</string>
-    <string name="doh_test">伺服器測速</string>
-    <string name="doh_testing">測速中…</string>
-    <string name="doh_test_note">點一下對每個預設實測一次真實解析，延遲標在按鈕上，照著最快的選。</string>
+    <string name="settings_search_hint">搜尋設定</string>
+    <string name="settings_search_empty">沒有符合的設定項目</string>
 </resources>

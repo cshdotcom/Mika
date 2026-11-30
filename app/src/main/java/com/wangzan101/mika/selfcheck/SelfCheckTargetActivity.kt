@@ -56,13 +56,8 @@ class SelfCheckTargetActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Context.getDisplay 是 API 30 的;更早的系统用窗口的默认显示
-        val displayId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            display?.displayId ?: Display.DEFAULT_DISPLAY
-        } else {
-            @Suppress("DEPRECATION") windowManager.defaultDisplay.displayId
-        }
-        if (displayId == Display.DEFAULT_DISPLAY) {
+        val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else @Suppress("DEPRECATION") windowManager.defaultDisplay
+        if ((shown?.displayId ?: Display.DEFAULT_DISPLAY) == Display.DEFAULT_DISPLAY) {
             finish()
             return
         }
