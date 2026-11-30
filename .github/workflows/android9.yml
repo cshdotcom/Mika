@@ -32,7 +32,7 @@ jobs:
         with:
           cache-provider: basic
       - name: Unit tests and debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --stacktrace
       # NewApi 是安卓九闪退的直接来源(0.1.53 的 hasUserSetImportance):报告照出,但任何 NewApi 都让构建失败。
       - name: NewApi lint (report)
         continue-on-error: true
