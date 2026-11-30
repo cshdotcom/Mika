@@ -275,11 +275,6 @@ jobs:
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/plain" --data-binary @dist/SHA256SUMS.txt \
             "${upload_url}?name=SHA256SUMS.txt" | jq -r .browser_download_url
-          curl -sf -X POST \
-            -H "Authorization: token $GH_TOKEN" \
-            -H "Content-Type: text/plain" \
-            --data-binary @dist/SHA256SUMS.txt \
-            "${upload_url}?name=SHA256SUMS.txt" >/dev/null
           echo "Auto release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: Upload test reports on failure
         if: failure()
