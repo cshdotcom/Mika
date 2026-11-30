@@ -1,6 +1,7 @@
 package com.wangzan101.mika.settings
 
 import android.app.Activity
+import android.os.Build
 import android.app.ActivityManager
 
 /** Applies the user's recents choice to this activity and persists it as one transaction. */
@@ -30,7 +31,11 @@ class RecentsExclusion(
 class ActivityRecentsSystem(private val activity: Activity) : RecentsExclusion.System {
     override fun apply(exclude: Boolean): Boolean = try {
         val manager = activity.getSystemService(ActivityManager::class.java)
-        val current = manager.appTasks.firstOrNull { it.taskInfo?.taskId == activity.taskId } ?: return false
+        // TaskInfo.taskId 是 API 29 字段;安卓九用 RecentTaskInfo.id(弃用但含义同:同一任务的 id)
+        val current = manager.appTasks.firstOrNull {
+            val id = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) it.taskInfo?.taskId else it.taskInfo?.id
+            id == activity.taskId
+        } ?: return false
         current.setExcludeFromRecents(exclude)
         true
     } catch (_: RuntimeException) {
