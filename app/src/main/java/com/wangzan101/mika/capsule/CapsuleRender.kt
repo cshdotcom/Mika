@@ -34,7 +34,9 @@ internal fun CapsuleController.render(s: Snapshot) {
     val shown = model.update(inputs, System.currentTimeMillis()) as? CapsuleView.Shown
     schedule(model.nextChangeAt)
     if (shown == null || service == null) {
-        hide()
+        val suppressed = s.mode == CapsuleMode.Off || service == null || service === failedOn ||
+            s.fullscreen || s.mikaInForeground || s.locked
+        hide(clearLastLook = s.mode == CapsuleMode.Off || !suppressed)
         return
     }
     // App 已交到你手上:顶部那一条代替卡片
@@ -49,27 +51,31 @@ internal fun CapsuleController.render(s: Snapshot) {
     val keptCard = card as? CardView.Kept
     if (keptCard != null) watchKept(keptCard.page.id)
     else watchPreview(detail?.takeIf { CapsuleCards.showsScreen(it.content) }?.run?.run?.key)
+    val nowLook = CapsuleLook.of(shown)
+    val previousLook = look
+    val wakeOnShow = CapsuleEdge.shouldWake(
+        hideAtEdge = s.hideAtEdge,
+        visible = previousLook != null,
+        previous = previousLook ?: lastLook,
+        current = nowLook,
+    )
+    if (nowLook != previousLook) resetTaps()
+    look = nowLook
+    if (wakeOnShow) wake() else fade()
     val w = window ?: openWindows(service)
     if (w == null) {
+        fadeJob?.cancel()
+        look = null
+        lastActive = 0L
+        edgeHidden = false
         view = null
         card = null
         _showing.value = false
         return
     }
+    lastLook = nowLook
     applyDrag()
     place()
-    // 每一轮渲染都把三个窗口、说话面板和小圆点的显隐重新对齐:显隐是纯派生状态,重算一遍幂等。
-    // 只有个别路径做同步时,「点小圆点强制展开」后窗口会一直停在不可见,直到下一次避让变化才回来——悬浮窗就"不见了"。
-    syncWindowVisibility()
-    syncPanelWindow()
-    syncDotWindow(dotWanted())
-    // 换了状态、件数,展开或缩回:马上恢复,重新计时;只换了一句不算(一颗上看不到那句)
-    val nowLook = listOf(shown.kind, shown.pill, shown.count, shown.needCount)
-    if (nowLook != look) {
-        look = nowLook
-        resetTaps()
-        wake()
-    } else fade()
     _showing.value = true
 }
 
@@ -78,7 +84,7 @@ internal fun CapsuleController.openWindows(service: ScreenAccessibility): Overla
     val overlays = service.overlays()
     // 面板先加,在一颗下面:按着说话时压暗的那层不盖住胶囊
     val panel = overlays.open(OverlayPlacement(Gravity.TOP or Gravity.LEFT), touchable = false) { VoicePanelOverlay() }
-    val ball = overlays.open(OverlayPlacement(Gravity.TOP or Gravity.RIGHT)) { CapsuleOverlay() }
+    val ball = overlays.open(OverlayPlacement(Gravity.TOP or Gravity.RIGHT), allowOffscreen = true) { CapsuleOverlay() }
     val cardW = ball?.let { overlays.open(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL), ::outside) { CardOverlay() } }
     if (ball == null || cardW == null) {
         ball?.close()
@@ -125,16 +131,22 @@ internal fun CapsuleController.forget(id: String) {
     refresh()
 }
 
-internal fun CapsuleController.hide() {
+internal fun CapsuleController.hide(clearLastLook: Boolean = false) {
     resetTaps()
     snap?.cancel()
     fadeJob?.cancel()
     look = null
+    if (clearLastLook) lastLook = null
+    lastActive = 0L
     imeJob?.cancel()
     imeJob = null
     imeTop = null
     cardImeTop = null
     dragging = false
+    tucking = false
+    tuckJob?.cancel()
+    tuckPending = false
+    revealInstant = false
     edgeHidden = false
     talk.abort()
     talkIdle = null

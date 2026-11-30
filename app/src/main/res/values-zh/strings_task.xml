@@ -55,14 +55,7 @@
     <string name="task_shell_died">手机操作助手断开了,虚拟屏随之关闭;等它重新连上后再试</string>
     <string name="task_running">正在执行</string>
     <string name="chip_thinking">正在思考</string>
-    <string name="chip_read_screen">查看屏幕</string>
-    <string name="chip_use_phone">操作手机</string>
-    <string name="chip_browse">浏览网页</string>
     <string name="chip_take_over">等你接手</string>
-    <string name="chip_route_step">第%1$d/%2$d步</string>
-    <string name="chip_count">进度%1$d/%2$d</string>
-    <string name="chip_done">已完成 %1$d</string>
-    <string name="chip_wait_app">等待应用</string>
     <string name="channel_task_accepted">收到，任务已登记。</string>
     <string name="task_step_note">第 %1$d 步:%2$s</string>
     <string name="task_wait_unlock">等待解锁</string>
@@ -94,4 +87,7 @@
 
     <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
     <string name="task_projection_blocked">手机任务要用到录屏前台服务，但系统不允许 Mika 在后台启动它（安卓 12 起的限制）。保持录屏授权开着、打开一次 Mika，再试一次。</string>
+    <string name="task_video_submitted">视频任务已提交</string>
+    <string name="task_video_queued">视频任务排队中</string>
+    <string name="task_video_running">正在生成视频…</string>
 </resources>

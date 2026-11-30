@@ -55,14 +55,7 @@
     <string name="task_shell_died">手機操作助手中斷了,虛擬螢幕隨之關閉;等它重新連上後再試</string>
     <string name="task_running">正在執行</string>
     <string name="chip_thinking">正在思考</string>
-    <string name="chip_read_screen">查看螢幕</string>
-    <string name="chip_use_phone">操作手機</string>
-    <string name="chip_browse">瀏覽網頁</string>
     <string name="chip_take_over">等你接手</string>
-    <string name="chip_route_step">第%1$d/%2$d步</string>
-    <string name="chip_count">進度%1$d/%2$d</string>
-    <string name="chip_done">已完成 %1$d</string>
-    <string name="chip_wait_app">等待應用程式</string>
     <string name="channel_task_accepted">收到，任務已登記。</string>
     <string name="task_step_note">第 %1$d 步:%2$s</string>
     <string name="task_wait_unlock">等待解鎖</string>
@@ -94,4 +87,7 @@
 
     <string name="task_need_screen_recording">這個 Android 版本上做手機 App 操作要先授權錄屏。去 設定 › 背景能力 裡同意一次，再重新開始任務。</string>
     <string name="task_projection_blocked">手機任務要用到錄幕前景服務，但系統不允許 Mika 在背景啟動它（安卓 12 起的限制）。保持錄幕授權開著、開啟一次 Mika，再試一次。</string>
+    <string name="task_video_submitted">影片任務已提交</string>
+    <string name="task_video_queued">影片任務排隊中</string>
+    <string name="task_video_running">正在生成影片…</string>
 </resources>

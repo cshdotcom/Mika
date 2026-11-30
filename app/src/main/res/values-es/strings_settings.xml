@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_personal_start">Abrir el asistente personal al iniciar</string>
-    <string name="settings_personal_start_sub">Usar el asistente personal como pantalla inicial de Mika</string>
     <string name="language_title">Idioma</string>
     <string name="language_prompt_title">Idioma</string>
     <string name="language_prompt_hint">Elige el idioma que Mika utilizará para pensar, narrar pasos y responder.</string>
@@ -9,17 +8,12 @@
     <string name="language_prompt_confirm">Confirmar</string>
     <string name="language_prompt_dismiss">Ahora no</string>
     <string name="language_system">Seguir el sistema</string>
-    <string name="language_system_detail">Usa el idioma del sistema si Mika lo tiene; si no, inglés</string>
     <string name="settings_language_appearance">Idioma y apariencia</string>
     <string name="settings_model">Modelo</string>
-    <string name="settings_model_sub">Modelos, proveedores y uso de tokens</string>
     <string name="settings_not_set">Sin configurar</string>
     <string name="settings_phone_ops">Control del teléfono</string>
     <string name="settings_during_work">Ejecución de tareas</string>
-    <string name="settings_during_work_sub">Modo autónomo, ritmo, límite de pasos y sonido</string>
-    <string name="settings_notif_sub">Si aparecen en pantalla, se cambia en los ajustes del sistema</string>
     <string name="settings_memory_data">Memoria y datos</string>
-    <string name="settings_memory_sub">Recuerdos, habilidades, rutas guardadas e inicios de sesión web</string>
     <string name="settings_saved_data">Datos guardados</string>
     <string name="settings_web_logins">Inicios de sesión en sitios web</string>
     <plurals name="settings_count_sites">
@@ -28,7 +22,6 @@
         <item quantity="other">%1$d sitios</item>
     </plurals>
     <string name="settings_advanced">Avanzado</string>
-    <string name="settings_advanced_sub">Extensiones, red, entorno y mantenimiento</string>
     <string name="settings_maintenance">Mantenimiento</string>
     <string name="settings_sandbox">Archivos y entorno de cómputo</string>
     <string name="settings_routes">Rutas guardadas</string>
@@ -47,24 +40,18 @@
     <string name="sandbox_ready">Listo</string>
     <string name="sandbox_preparing">Preparando</string>
     <string name="sandbox_not_prepared">Sin configurar</string>
-    <string name="settings_all_ready_detail">Modelo configurado · Control del teléfono listo</string>
     <string name="settings_status">Estado</string>
     <string name="settings_a11y">Servicio de accesibilidad</string>
-    <string name="settings_a11y_sub">Lee y controla la pantalla virtual de Mika</string>
-    <string name="settings_notif_progress_sub">Progreso y avisos de “Te necesita”</string>
     <string name="settings_system_version">Versión del sistema</string>
     <string name="settings_android_focus">Android %1$s · En Android 12–13 el trabajo en segundo plano puede quitarle el foco a tu pantalla; se recomienda Android 14 o posterior</string>
     <string name="settings_android">Android %1$s</string>
-    <string name="settings_meets">Compatible</string>
     <string name="settings_notif_master">Todas las notificaciones</string>
     <string name="settings_allowed">Permitidas</string>
     <string name="settings_task_notifs">Notificaciones de tareas</string>
     <string name="settings_live_task_updates">Actualizaciones de tareas en directo</string>
     <string name="settings_live_task_updates_detail">Elige si quieres mostrar las tareas en curso en la barra de estado</string>
     <string name="settings_keep_on">Mantener la pantalla encendida</string>
-    <string name="settings_keep_on_sub">La pantalla se queda encendida mientras se ejecuta una tarea (se atenúa como siempre si no la usas) y luego vuelve a la normalidad</string>
     <string name="settings_mute">Silenciar la app en uso</string>
-    <string name="settings_mute_sub">Las apps que Mika usa se quedan en silencio; el sonido vuelve cuando tomas el control</string>
     <string name="settings_pace">Ritmo de manejo</string>
     <string name="settings_pace_fast">Rápido</string>
     <string name="settings_pace_fast_detail">Sin pausas entre pasos; el texto se rellena de golpe</string>
@@ -118,7 +105,6 @@
     <string name="routes_clear_title">¿Borrar todas las rutas guardadas?</string>
     <string name="routes_clear_body">Tras borrarlas, Mika volverá a resolver las cosas paso a paso la próxima vez. Los demás ajustes no se ven afectados.</string>
     <string name="clear">Borrar</string>
-    <string name="sandbox_proxy_off">%1$s · se usa cuando el acceso a la red está activado</string>
     <string name="net_proxy">Proxy de red</string>
     <string name="net_proxy_row_sub">Para las llamadas al modelo, las actualizaciones, el navegador integrado y los comandos</string>
     <string name="net_proxy_hint">Se usa para las llamadas de Mika al modelo (chat, listas de modelos, inicio de sesión con cuenta), las descargas de actualizaciones dentro de la app, el navegador integrado y los comandos de Archivos y entorno de cómputo mientras allí está activado el acceso a la red. Las direcciones de este teléfono o de tu red local (localhost, 192.168.x.x, 10.x.x.x, nombres que terminan en .local) siempre se conectan directamente, así que los modelos locales siguen funcionando. Puede incluir usuario:contraseña@, que se guarda cifrado en este teléfono. Déjalo vacío para una conexión directa.</string>
@@ -130,8 +116,6 @@
     <string name="net_proxy_browser_socks_auth">El navegador integrado no puede usar un proxy SOCKS que pida usuario y contraseña, así que se conecta directamente.</string>
     <string name="net_proxy_unreachable">No se pudo conectar con el proxy de red, o no reenvió la solicitud. Comprueba que el proxy esté en marcha y que la dirección en Ajustes › Proxy de red sea correcta.</string>
     <string name="net_proxy_auth_failed">El proxy de red rechazó el usuario o la contraseña. Revísalos en Ajustes › Proxy de red.</string>
-    <string name="sandbox_proxy_sub">Sin configurar: los comandos se conectan directamente. Cámbialo en Ajustes › Proxy de red</string>
-    <string name="sandbox_proxy_on">%1$s · cámbialo en Ajustes › Proxy de red</string>
     <string name="sandbox_usage">Espacio usado</string>
     <string name="sandbox_usage_total">Total</string>
     <string name="sandbox_usage_runtime">Entorno de ejecución</string>
@@ -185,7 +169,6 @@
     <string name="mcp_servers_empty">Aún no hay servidores MCP</string>
     <string name="mcp_servers_empty_sub">Añade un servidor MCP externo para que Mika use sus herramientas.</string>
     <string name="mcp_servers_add">Añadir servidor</string>
-    <string name="mcp_servers_edit">Editar servidor</string>
     <string name="mcp_servers_name">Nombre</string>
     <string name="mcp_servers_url">URL del servidor</string>
     <string name="mcp_servers_token">Token de acceso (opcional)</string>
@@ -203,7 +186,6 @@
     <string name="mcp_servers_transport_stdio">Proceso local</string>
     <string name="mcp_servers_command">Comando (ejecutable y argumentos)</string>
     <string name="mcp_servers_stdio_help">Se ejecuta dentro del sandbox de Linux. Instala primero el servidor allí.</string>
-    <string name="mcp_servers_legacy_sse">Usar transporte HTTP+SSE antiguo (2024-11-05)</string>
     <string name="mcp_servers_use_oauth">Usar inicio de sesión OAuth 2.1</string>
     <string name="mcp_servers_sign_in">Iniciar sesión</string>
     <string name="mcp_servers_signing_in">Esperando el inicio de sesión en el navegador…</string>
@@ -267,7 +249,6 @@
     <string name="mcp_custom_preview">Longitud de vista previa del resultado</string>
     <string name="mcp_custom_budget">Presupuesto de coste por tarea</string>
     <string name="settings_show_task_cost">Mostrar coste de la tarea</string>
-    <string name="settings_show_task_cost_sub">Estima en yuanes el coste de la API de DeepSeek para tareas nuevas.</string>
     <string name="quit_title">Salir de Mika por completo</string>
     <string name="quit_row_sub">Detiene las tareas en segundo plano y oculta la cápsula flotante</string>
     <string name="quit_confirm_body">Las tareas en curso se detendrán, y la cápsula flotante y las notificaciones desaparecerán. Al volver a abrir Mika, todo vuelve.</string>
@@ -279,7 +260,6 @@
     <string name="settings_token_budget_apply">Usar</string>
     <string name="settings_token_budget_invalid">Introduce un número entero entre %1$s y %2$s.</string>
     <string name="settings_auto_archive">Archivar chats automáticamente</string>
-    <string name="settings_auto_archive_sub">Los chats sin mensajes nuevos durante un tiempo pasan al archivo</string>
     <string name="settings_auto_archive_hint">Los chats sin mensajes nuevos durante el tiempo elegido pasan al archivo.</string>
     <plurals name="settings_auto_archive_days">
         <item quantity="one">%1$d día</item>
@@ -287,7 +267,6 @@
         <item quantity="other">%1$d días</item>
     </plurals>
     <string name="settings_scheduled_quiet">Horas de silencio para tareas programadas</string>
-    <string name="settings_scheduled_quiet_detail">Los resultados y recordatorios programados aparecen en silencio en el panel de notificaciones.</string>
     <string name="settings_scheduled_quiet_start">Hora de inicio</string>
     <string name="settings_scheduled_quiet_end">Hora de fin</string>
     <string name="settings_scheduled_quiet_equal">Elige horas de inicio y fin distintas para silenciar las notificaciones.</string>
@@ -327,19 +306,6 @@
         <item quantity="other">%1$d GB</item>
     </plurals>
 
-    <string name="doh_title">Secure DNS (DoH)</string>
-    <string name="doh_row_off">Off: DNS resolved by the system</string>
-    <string name="doh_row_sub">Encrypted DNS for Mika’s own requests and the in-app browser</string>
-    <string name="doh_row_upstream">The browser uses the network proxy; encrypted DNS covers Mika’s own requests</string>
-    <string name="doh_row_browser_on">Mika’s requests and the in-app browser resolve DNS over HTTPS</string>
-    <string name="doh_row_browser_off">This WebView can’t take a separate proxy: encrypted DNS covers Mika’s own requests only</string>
-    <string name="doh_summary">DNS queries are sent over HTTPS to the DoH server, so the local network provider’s DNS can neither see nor rewrite them. Pick a preset or enter any custom server URL.</string>
-    <string name="doh_server_hint">Optional bootstrap IPs for the DoH server itself, comma separated</string>
-    <string name="doh_use">Use secure DNS</string>
-    <string name="doh_presets">Presets (tap to fill)</string>
-    <string name="doh_invalid">Write the full https:// server URL, for example https://dns.alidns.com/dns-query</string>
-    <string name="doh_ech_title">ECH fronting domains</string>
-    <string name="doh_ech_use">Replace DNS queries for the listed domains</string>
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -355,11 +321,6 @@
     <string name="background_boot_sub">Granted with install: scheduled tasks and alarms return after a reboot</string>
     <string name="background_on">On</string>
     <string name="background_off">Off</string>
-    <string name="doh_ech_summary">Domains listed here have their DNS query replaced with Cloudflare’s public ECH entry (cloudflare-ech.com) and are then reached with the real host name, the same mechanism fluxdo uses. Local DNS can’t block or rewrite these lookups. Full TLS-level ECH needs Android 17+ APIs, not possible on this WebView.</string>
-    <string name="settings_android_below12">El control del teléfono en este Android se hace con Shizuku o con el comando USB desde un ordenador (ver «Control del teléfono»), o en la pantalla principal mediante grabación de pantalla (ver «Capacidades en segundo plano»).</string>
-    <string name="doh_ipv6">Preferir IPv6</string>
-    <string name="doh_ipv6_sub">Cuando un nombre se resuelve tanto a IPv4 como a IPv6, conecta primero por IPv6 (el mismo interruptor que preferIPv6 en fluxdo)</string>
-    <string name="doh_test">Probar servidores</string>
-    <string name="doh_testing">Probando…</string>
-    <string name="doh_test_note">Toca para medir una consulta real en cada servidor predefinido; el más rápido se indica en su botón.</string>
+    <string name="settings_search_hint">Buscar ajustes</string>
+    <string name="settings_search_empty">No hay ajustes coincidentes</string>
 </resources>
