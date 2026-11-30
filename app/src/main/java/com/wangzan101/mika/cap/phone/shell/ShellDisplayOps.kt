@@ -9,11 +9,8 @@ import android.view.Surface
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.TAG
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.TASK_INFO
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_OWN_DISPLAY_GROUP
-import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_PUBLIC
-import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_AUTO_MIRROR
-import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_ROTATES_WITH_CONTENT
-import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.FLAG_DESTROY_CONTENT_ON_REMOVAL
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.displayFlags
+import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.mirrorDisplayFlags
 import com.wangzan101.mika.cap.phone.shell.ShellService.Companion.IME_POLICY
 
 // 助手服务:虚拟屏创建、亮屏保活、方向同步与窗口模式
@@ -35,8 +32,7 @@ internal fun ShellService.createVirtualDisplay(surface: Surface, width: Int, hei
  * 不做全屏窗口模式/输入法策略/方向监听:镜像屏不承载任务,只把主屏画面照进调用方的 Surface。
  */
 internal fun ShellService.mirrorVirtualDisplay(surface: Surface, width: Int, height: Int, dpi: Int): Int {
-    val flags = FLAG_PUBLIC or FLAG_AUTO_MIRROR or FLAG_ROTATES_WITH_CONTENT or FLAG_DESTROY_CONTENT_ON_REMOVAL
-    val vd = displayManager.createVirtualDisplay("mika-mirror", width, height, dpi, surface, flags)
+    val vd = displayManager.createVirtualDisplay("mika-mirror", width, height, dpi, surface, mirrorDisplayFlags())
     val id = vd.display.displayId
     synchronized(displays) { displays[id] = vd }
     return id
