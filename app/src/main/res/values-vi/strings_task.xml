@@ -87,4 +87,6 @@
     <string name="task_video_submitted">Đã gửi tác vụ video</string>
     <string name="task_video_queued">Tác vụ video đang chờ</string>
     <string name="task_video_running">Đang tạo video…</string>
+    <string name="task_need_screen_recording">Screen recording permission is needed for phone app control on this Android version. Grant it once in Settings › Background capabilities, then start the task again.</string>
+    <string name="task_projection_blocked">The phone task needs the screen-recording foreground service, but the system will not let Mika start it from the background on this Android version. Open Mika once with screen recording still granted, then try again.</string>
 </resources>
