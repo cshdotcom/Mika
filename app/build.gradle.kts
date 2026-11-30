@@ -21,8 +21,8 @@ android {
         // 浏览器、沙箱、对话等其余能力在 28 上可用;API 29+ 行为不变。
         minSdk = 28
         targetSdk = 35
-        versionCode = 5212
-        versionName = "0.1.62-a9"
+        versionCode = 5213
+        versionName = "0.1.63-a9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
@@ -64,7 +64,32 @@ android {
     // 评测任务集(仓库根目录 eval/tasks)打进测试包的 assets,真机评测跑器从那里读题
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("eval/tasks"))
 
+    // 固定的正式发布签名(keystore/ 整个入库,按仓库所有者要求):从此每个版本的 APK 都由同一把
+    // 钥匙签出,升级安装不再要求卸载重装——此前 CI 的 debug 签名每台机器每次都不同。
+    // 没有 keystore/ 目录时(比如官方上游仓库直接构建)回退默认,构建不失败。
+    val releaseKeystore = rootProject.file("keystore/mika-release.jks")
+    if (releaseKeystore.exists()) {
+        signingConfigs {
+            create("release") {
+                val props = java.util.Properties().apply {
+                    rootProject.file("keystore/signing.properties").inputStream().use { load(it) }
+                }
+                storeFile = releaseKeystore
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+            }
+        }
+    }
+
     buildTypes {
+        if (releaseKeystore.exists()) {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
         // 真机验收时并排安装,保留发行版和用户数据;默认构建标识不变。
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
             applicationIdSuffix = ".dev"

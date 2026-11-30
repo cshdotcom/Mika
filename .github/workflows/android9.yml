@@ -32,7 +32,7 @@ jobs:
         with:
           cache-provider: basic
       - name: Unit tests and debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --stacktrace
       # NewApi 是安卓九闪退的直接来源(0.1.53 的 hasUserSetImportance):报告照出,但任何 NewApi 都让构建失败。
       - name: NewApi lint (report)
         continue-on-error: true
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Mika-v0.1.62-android9.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/Mika-v0.1.63-android9.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -76,7 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.62-android9.apk
+          APK: dist/Mika-v0.1.63-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -88,7 +88,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.62-android9
+          # Mika 安卓九版 v0.1.63-android9
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.51 源码制作的 Android 9（API 28）适配版。
 
@@ -114,6 +114,11 @@ jobs:
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
 
+          ## 0.1.63 正式签名 + 官方主线合并
+          - **固定正式签名**:从此每个版本的 APK 都由同一把钥匙签出,**升级安装不再要求卸载重装**(此前 CI 的 debug 签名每台机器每次都不同)。已装老版本的手机第一次换正式签名包需卸载重装一次,之后永久稳定
+          - **合并官方主线 125 个提交**:官方 0.1.52 线的全部新功能并进来(安全修复:密钥不再可能随异常消息泄漏、损坏备份不再互相覆盖;性能:读屏正则常量化;大量死代码/文案清理)——44 处冲突逐个手动取舍,VNC 全线保留,两边功能都在
+          - **电脑侧群控脚本**(tools/pc/):`mika-activate.sh`(Linux/macOS)与 `mika-activate.ps1`(Windows),识别设备→查进程/权限→缺哪步补哪步(权限 pm grant、无障碍 settings put、助手 usb-start.sh、VNC 点亮),`--watch` 守护模式 30 秒一巡——**开机群控全自动:电脑激活后手机自动开 App、自动配齐权限,录屏走助手免授权通道,不弹任何系统框**
+          - VNC 链路全部回归:62 项仿真断言 + 协议测试 + 单测全绿
           ## 0.1.62 修复
           - **「快连上了、最后连接被意外关闭」的根子修掉了**:RealVNC/TigerVNC 一族客户端连上后立刻发「扩展剪贴板宣告」,长度字段带标志位、读出来是负数——旧代码当成非法长度直接断会话;现在按低 28 位排干后忽略,连接不再被踢
           - **助手抖动不再踢客户端**:助手换实例(无线重连/Shizuku 重启/电脑再起一遍)时只重挂镜像、不再整个拆掉重建服务器——同一条连接继续服务;画面来源真变了(等待→助手/助手→录屏)才重排
@@ -199,7 +204,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.62-android9.apk
+          APK: dist/Mika-v0.1.63-android9.apk
         shell: bash
         run: |
           set -euo pipefail
