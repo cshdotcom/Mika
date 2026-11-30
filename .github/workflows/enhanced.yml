@@ -221,8 +221,10 @@ jobs:
           fi
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 增强版 v0.1.63
+          # Mika 增强版 v$ver(自动发行)
 
+          发行附件除 APK 外,还带电脑侧群控脚本 mika-activate.sh(Linux/macOS)与
+          mika-activate.ps1(Windows),校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名。
           ## 0.1.60 修复
           - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
           - **VNC 新增「无线调试助手」画面来源（同自动任务，零录屏授权）**：内置助手以 shell 身份建镜像主屏的虚拟屏（与 adb shell screenrecord 同一机制）；设置 › VNC › 画面来源三档：自动（默认，助手优先）/无线调试助手/录屏授权；助手在线时打开 VNC 不再弹系统录屏授权框
