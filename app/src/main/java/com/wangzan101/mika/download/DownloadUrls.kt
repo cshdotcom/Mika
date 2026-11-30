@@ -26,14 +26,19 @@ object DownloadUrls {
         "raw.githubusercontent.com" to Regex("/[^/]+/[^/]+/$commit/.+"),
     )
 
-    /** [url] 是 Mika 仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。 */
-    fun requireRelease(url: String, suffix: String?) {
+    /**
+     * [url] 是 Mika 仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。
+     * [allowUpstream] 为真时上游官方(wangzan101/Mika)的发布附件同样算「官方」——语音包清单和
+     * 官方单测都按上游地址走;更新包([ApkIntegrity])必须关掉它:装上游的 APK 会把用户换到另一条
+     * 发行线(另一套签名/版本号),所以那边只认本发行仓库。
+     */
+    fun requireRelease(url: String, suffix: String?, allowUpstream: Boolean = true) {
         val parsed = url.toHttpUrl()
         requireHttps(parsed)
         require(parsed.host == release.host)
         require(
             parsed.encodedPath.startsWith(release.encodedPath) ||
-                parsed.encodedPath.startsWith(upstreamRelease.encodedPath)
+                (allowUpstream && parsed.encodedPath.startsWith(upstreamRelease.encodedPath))
         ) { "not an official release asset: ${parsed.encodedPath}" }
         requireSuffix(parsed, suffix)
     }

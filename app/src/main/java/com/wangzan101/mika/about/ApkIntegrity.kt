@@ -21,7 +21,8 @@ class ApkRejected(val reason: Reason) : Exception(reason.name) {
  * 所以下载完的文件一律再验:大小与 SHA-256(发布元数据给了才验)、包名、版本号、签名证书。
  */
 internal object ApkIntegrity {
-    fun requireOfficialUrl(url: String) = DownloadUrls.requireRelease(url, ".apk")
+    // 更新包只认本发行仓库(cshdotcom):上游(wangzan101)的 APK 是另一条发行线,装上会换签名换线
+    fun requireOfficialUrl(url: String) = DownloadUrls.requireRelease(url, ".apk", allowUpstream = false)
 
     /**
      * 下载地址只能是官方发布附件,或「内置/用户添加的镜像前缀 + 官方附件地址」。
