@@ -64,7 +64,8 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/Mika-v0.1.63-enhanced.apk"
-          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          cp tools/pc/mika-activate.sh tools/pc/mika-activate.ps1 dist/
+          (cd dist && sha256sum * > SHA256SUMS.txt)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
@@ -191,6 +192,15 @@ jobs:
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
             "${upload_url}?name=Mika-v0.1.63-enhanced.apk" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
+            "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/mika-activate.ps1 \
+            "${upload_url}?name=mika-activate.ps1" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/SHA256SUMS.txt \
+            "${upload_url}?name=SHA256SUMS.txt" | jq -r .browser_download_url
           echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
       - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
         if: github.event_name == 'push' && github.ref == 'refs/heads/enhanced'
@@ -254,6 +264,15 @@ jobs:
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
             "${upload_url}?name=Mika-v0.1.63-enhanced.apk" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
+            "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/mika-activate.ps1 \
+            "${upload_url}?name=mika-activate.ps1" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/SHA256SUMS.txt \
+            "${upload_url}?name=SHA256SUMS.txt" | jq -r .browser_download_url
           curl -sf -X POST \
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/plain" \
