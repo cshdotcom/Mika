@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -71,7 +73,7 @@ android {
     if (releaseKeystore.exists()) {
         signingConfigs {
             create("release") {
-                val props = java.util.Properties().apply {
+                val props = Properties().apply {
                     rootProject.file("keystore/signing.properties").inputStream().use { load(it) }
                 }
                 storeFile = releaseKeystore
