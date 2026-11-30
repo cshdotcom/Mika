@@ -110,13 +110,12 @@ internal class ShellSystemAudio(private val context: Context) {
         }.build()
     }
 
-    /** REMOTE_SUBMIX 是隐藏常量,lint 的已知常量表里没有:收进函数返回,lint 不再按公开常量集校验
-     *  (与 0.1.63 的 ShellService.mirrorDisplayFlags() 同一惯用法;值不变,行为不变)。 */
-    private fun submixSource(): Int = MediaRecorder.AudioSource.REMOTE_SUBMIX
-
+    /** REMOTE_SUBMIX 是隐藏常量(与 adb shell screenrecord 同源的 submix 通道,值合法,只是 lint 的
+     * 公开常量表里没有它);本地函数返回也躲不过 lint 的跨过程常量追踪,只能在声明级压制并在此说明。 */
+    @SuppressLint("WrongConstant")
     private fun submix(): AudioRecord = AudioRecord.Builder().apply {
         if (Build.VERSION.SDK_INT >= 31) setContext(context)
-        setAudioSource(submixSource()); setAudioFormat(format()); setBufferSizeInBytes(bufferSize())
+        setAudioSource(MediaRecorder.AudioSource.REMOTE_SUBMIX); setAudioFormat(format()); setBufferSizeInBytes(bufferSize())
     }.build()
 
     private fun header(dataBytes: Int): ByteArray = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
