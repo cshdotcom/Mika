@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">الأسطر المتغيرة:</string>
     <string name="skills_get">الحصول على المهارات</string>
     <string name="skills_share">مشاركة المهارة</string>
+    <string name="skills_edit_full">تعديل النص الكامل</string>
     <string name="skills_import">استيراد مهارة</string>
     <string name="skills_import_hint">ستنتقل أولًا إلى «للمراجعة»، ولن تُستخدم حتى تقرأها وتقبلها.</string>
     <string name="skills_import_confirm">استيراد</string>

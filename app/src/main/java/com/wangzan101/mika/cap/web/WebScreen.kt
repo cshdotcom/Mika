@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.web
 
+import com.wangzan101.mika.core.tool.StepTimer
 import android.os.Build
 import android.util.Log
 import android.view.KeyEvent
@@ -249,9 +250,9 @@ class WebScreen(
         )
     }
 
-    override suspend fun waitStable(timeoutMs: Long): Boolean {
-        val tab = currentTab()?.takeIf { !it.crashed } ?: return true
-        return awaitQuiet(tab, QUIET_MS, timeoutMs)
+    override suspend fun waitStable(timeoutMs: Long): Boolean = StepTimer.settle {
+        val tab = currentTab()?.takeIf { !it.crashed } ?: return@settle true
+        awaitQuiet(tab, QUIET_MS, timeoutMs)
     }
 
     /** 页面的下一次变动(文档变动计数、地址、加载中、弹框),和等安静同一套信号;没有标签时等满时限。 */

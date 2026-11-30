@@ -48,10 +48,12 @@
     <string name="settings_live_task_updates_detail">Chọn có hiện các tác vụ đang chạy của bạn trên thanh trạng thái hay không</string>
     <string name="settings_keep_on">Giữ màn hình bật</string>
     <string name="settings_mute">Tắt tiếng ứng dụng đang dùng</string>
+    <string name="settings_animations_off">Tắt hiệu ứng hệ thống khi làm việc</string>
+    <string name="settings_animations_off_summary">Chuyển màn hình không phải chờ hiệu ứng; cài đặt của bạn được khôi phục khi xong việc</string>
     <string name="settings_pace">Nhịp độ thao tác</string>
-    <string name="settings_pace_fast">Nhanh</string>
+    <string name="settings_pace_fast">Nhanh (mặc định)</string>
     <string name="settings_pace_fast_detail">Không tạm dừng giữa các bước; văn bản được điền cùng lúc</string>
-    <string name="settings_pace_standard">Tiêu chuẩn (mặc định)</string>
+    <string name="settings_pace_standard">Tiêu chuẩn</string>
     <string name="settings_pace_standard_detail">Gõ như người và tạm dừng ngắn giữa các bước; chậm hơn trong các ứng dụng chặn dùng nhanh</string>
     <string name="settings_pace_human">Giống người</string>
     <string name="settings_pace_human_detail">Chậm trong mọi ứng dụng, đọc từng màn hình trước khi tiếp tục</string>
@@ -65,8 +67,8 @@
     <string name="settings_pace_per_app_none">Không có ứng dụng khớp</string>
     <string name="settings_pace_per_app_pick">Chọn</string>
     <string name="settings_pace_per_app_remove">Xóa (theo nhịp độ toàn cục)</string>
-    <string name="settings_parallel">Số tác vụ cùng lúc</string>
-    <string name="settings_parallel_sub">Các tác vụ từ các cuộc trò chuyện khác nhau mỗi tác vụ có màn hình ảo riêng</string>
+    <string name="settings_parallel">Số tác vụ dùng điện thoại cùng lúc</string>
+    <string name="settings_parallel_sub">Tác vụ thao tác ứng dụng mỗi tác vụ dùng một màn hình ảo; tác vụ chỉ trò chuyện, tra web thì không tính</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>
@@ -263,6 +265,8 @@
     <string name="settings_capabilities">Khả năng</string>
     <string name="settings_preferences">Tùy chọn</string>
     <string name="settings_data">Dữ liệu</string>
+    <string name="settings_keep_run_screens">Giữ ảnh chụp màn hình khi chạy</string>
+    <string name="settings_keep_run_screens_sub">Bản ghi lượt chạy giữ lại các màn hình Mika đã đọc để bạn xem lại sau. Tắt để ngừng lưu và xóa những ảnh đã lưu.</string>
     <string name="settings_extensions">Tiện ích mở rộng &amp; kết nối</string>
     <string name="settings_network">Mạng</string>
     <string name="settings_runtime">Môi trường chạy</string>
@@ -288,6 +292,8 @@
     </plurals>
     <string name="settings_search_hint">Tìm trong cài đặt</string>
     <string name="settings_search_empty">Không có cài đặt nào khớp</string>
+    <string name="settings_splash_skip">Bỏ qua quảng cáo khởi động</string>
+    <string name="settings_splash_skip_sub">Tự nhấn \"Bỏ qua\" khi ứng dụng bạn mở hiện quảng cáo khởi động</string>
     <string name="background_a11y">Accessibility service</string>
     <string name="background_a11y_sub">Reads the screen and injects input on the main screen</string>
     <string name="background_battery">Battery optimization</string>

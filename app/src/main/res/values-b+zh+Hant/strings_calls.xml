@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">退格</string>
     <string name="calls_clear_draft">清空草稿</string>
     <string name="calls_reset_history_filters">重設篩選</string>
+    <string name="calls_default_greeting">您好，我是 Mika AI 電話助手。請問有什麼需要我轉告？</string>
+    <string name="calls_task_greeting">您好，我是 Mika AI 電話助手。請問現在方便通話嗎？</string>
+    <string name="calls_closing_line">時間差不多了，那我們先這樣吧</string>
+    <string name="calls_audio_probe_ready">音訊路徑具備運作條件，仍需雙向實機驗證</string>
+    <string name="calls_audio_probe_unavailable">內建助手無法偵測電話音訊</string>
+    <string name="calls_history_summary_updated">摘要已更新</string>
+    <string name="calls_voice_briefing_left_foreground">已離開前景，未撥號</string>
+    <string name="calls_voice_briefing_greeting">請交代這通電話要辦的事，我在聽。</string>
+    <string name="calls_draft_placeholder">輸入通話後的簡短跟進訊息…</string>
+    <string name="calls_result_farewell_ended">通話已收尾，Android 已掛斷</string>
+    <string name="calls_result_max_duration_ended">達到時長上限，Android 已掛斷</string>
+    <string name="calls_result_user_hangup">已由您掛斷</string>
+    <string name="calls_result_android_ended">通話已結束</string>
+    <string name="calls_result_busy">對方忙線，通話已結束</string>
+    <string name="calls_result_missed">來電未接</string>
+    <string name="calls_result_failed">Android 回報通話失敗</string>
+    <string name="calls_result_handed_off_to_dialer">已停止 AI，通話交給系統撥號器</string>
+    <string name="calls_result_answer_canceled">已取消本次 AI 接聽</string>
+    <string name="calls_label_value">%1$s：%2$s</string>
 </resources>

@@ -48,10 +48,12 @@
     <string name="settings_live_task_updates_detail">Pilih apakah tugas yang sedang berjalan ditampilkan di bilah status</string>
     <string name="settings_keep_on">Biarkan layar menyala</string>
     <string name="settings_mute">Bisukan aplikasi yang dipakai</string>
+    <string name="settings_animations_off">Matikan animasi sistem saat bekerja</string>
+    <string name="settings_animations_off_summary">Layar berpindah tanpa menunggu animasi sistem; pengaturan Anda dipulihkan saat tugas selesai</string>
     <string name="settings_pace">Kecepatan pengoperasian</string>
-    <string name="settings_pace_fast">Cepat</string>
+    <string name="settings_pace_fast">Cepat (default)</string>
     <string name="settings_pace_fast_detail">Tanpa jeda antarlangkah; teks langsung diisi sekaligus</string>
-    <string name="settings_pace_standard">Standar (default)</string>
+    <string name="settings_pace_standard">Standar</string>
     <string name="settings_pace_standard_detail">Mengetik seperti manusia dan jeda singkat antarlangkah; lebih lambat di aplikasi yang memblokir pemakaian cepat</string>
     <string name="settings_pace_human">Seperti manusia</string>
     <string name="settings_pace_human_detail">Lambat di semua aplikasi, membaca tiap layar sebelum lanjut</string>
@@ -65,8 +67,8 @@
     <string name="settings_pace_per_app_none">Tidak ada aplikasi yang cocok</string>
     <string name="settings_pace_per_app_pick">Pilih</string>
     <string name="settings_pace_per_app_remove">Hapus (ikuti pace global)</string>
-    <string name="settings_parallel">Tugas sekaligus</string>
-    <string name="settings_parallel_sub">Tugas dari obrolan berbeda masing-masing mendapat layar virtual sendiri</string>
+    <string name="settings_parallel">Tugas yang memakai ponsel sekaligus</string>
+    <string name="settings_parallel_sub">Tugas yang mengoperasikan aplikasi masing-masing memakai satu layar virtual; tugas obrolan dan web saja tidak dihitung</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>
@@ -263,6 +265,8 @@
     <string name="settings_capabilities">Kemampuan</string>
     <string name="settings_preferences">Preferensi</string>
     <string name="settings_data">Data</string>
+    <string name="settings_keep_run_screens">Simpan tangkapan layar proses</string>
+    <string name="settings_keep_run_screens_sub">Catatan proses menyimpan layar yang dibaca Mika agar tugas bisa ditinjau nanti. Matikan untuk berhenti menyimpannya dan menghapus yang sudah tersimpan.</string>
     <string name="settings_extensions">Ekstensi &amp; koneksi</string>
     <string name="settings_network">Jaringan</string>
     <string name="settings_runtime">Runtime</string>
@@ -305,4 +309,6 @@
     <string name="background_off">Off</string>
     <string name="settings_search_hint">Cari pengaturan</string>
     <string name="settings_search_empty">Tidak ada pengaturan yang cocok</string>
+    <string name="settings_splash_skip">Lewati iklan pembuka</string>
+    <string name="settings_splash_skip_sub">Ketuk \"Lewati\" saat aplikasi yang Anda buka menampilkan iklan pembuka</string>
 </resources>

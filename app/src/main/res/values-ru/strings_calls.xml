@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">Удалить</string>
     <string name="calls_clear_draft">Очистить черновик</string>
     <string name="calls_reset_history_filters">Сбросить фильтры</string>
+    <string name="calls_default_greeting">Здравствуйте, я Mika, ИИ-помощник для звонков. Что-нибудь передать?</string>
+    <string name="calls_task_greeting">Здравствуйте, я Mika, ИИ-помощник для звонков. Вам сейчас удобно говорить?</string>
+    <string name="calls_closing_line">Наше время подходит к концу, давайте на этом закончим. До свидания.</string>
+    <string name="calls_audio_probe_ready">Аудиоканал готов, но двустороннюю связь всё ещё нужно проверить тестовым звонком</string>
+    <string name="calls_audio_probe_unavailable">Встроенный помощник не смог определить аудио звонка</string>
+    <string name="calls_history_summary_updated">Сводка обновлена</string>
+    <string name="calls_voice_briefing_left_foreground">Приложение свернуто, звонок не выполнен</string>
+    <string name="calls_voice_briefing_greeting">Расскажите, зачем нужен этот звонок, я слушаю.</string>
+    <string name="calls_draft_placeholder">Напишите короткое сообщение по итогам этого звонка…</string>
+    <string name="calls_result_farewell_ended">Звонок завершён · отключено Android</string>
+    <string name="calls_result_max_duration_ended">Достигнут лимит времени · отключено Android</string>
+    <string name="calls_result_user_hangup">Завершено вами</string>
+    <string name="calls_result_android_ended">Звонок завершён</string>
+    <string name="calls_result_busy">Линия занята · звонок завершён</string>
+    <string name="calls_result_missed">Пропущенный звонок</string>
+    <string name="calls_result_failed">Android сообщил о сбое звонка</string>
+    <string name="calls_result_handed_off_to_dialer">Передано в системную звонилку</string>
+    <string name="calls_result_answer_canceled">Ответ ИИ отменён</string>
+    <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

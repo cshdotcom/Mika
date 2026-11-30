@@ -14,6 +14,7 @@ object SettingsFocusKey {
     const val POCKET_GUARD = "pocket_guard"
     const val POCKET_COMPLETION_LOCK = "pocket_completion_lock"
     const val MUTE_TARGET = "mute_target"
+    const val ANIMATIONS_OFF = "animations_off"
     const val STEP_LIMIT = "step_limit"
     const val TRIGGER_RUN_LIMIT = "trigger_run_limit"
     const val SANDBOX_BUDGET = "sandbox_budget"
@@ -76,6 +77,7 @@ object SettingsFocusKey {
         POCKET_GUARD,
         POCKET_COMPLETION_LOCK,
         MUTE_TARGET,
+        ANIMATIONS_OFF,
         STEP_LIMIT,
         TRIGGER_RUN_LIMIT,
         SANDBOX_BUDGET,

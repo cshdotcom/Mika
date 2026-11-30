@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">改了这几行:</string>
     <string name="skills_get">获取技能</string>
     <string name="skills_share">分享技能</string>
+    <string name="skills_edit_full">编辑全文</string>
     <string name="skills_import">导入技能</string>
     <string name="skills_import_hint">会先放进「待确认」，你看过、收下后才会用。</string>
     <string name="skills_import_confirm">导入</string>

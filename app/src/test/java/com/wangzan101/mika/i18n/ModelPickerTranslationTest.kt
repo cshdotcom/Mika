@@ -31,8 +31,6 @@ class ModelPickerTranslationTest {
 
     /** 语言文件夹/条目名:这种语言里的拼写本来就和英文相同。 */
     private val sameSpelling = setOf(
-        "values-tr/chat_model_chip_model",
-        "values-in/chat_model_chip_model",
         "values-in/models_group_edit",
     )
 

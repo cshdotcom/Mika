@@ -127,4 +127,12 @@
     <string name="plans_screen_off_fix">Resolver</string>
     <string name="plans_screen_off_foot">Los recordatorios y los pasos web y de sandbox se ejecutan con la pantalla apagada sin desbloquear. El bloqueo por patrón no se puede quitar automáticamente.</string>
     <string name="plans_screen_off_open_failed">No se pudo abrir esa página de ajustes. Busca Mika en los Ajustes del sistema.</string>
+    <string name="plans_preauth_call_title">Preautorizar llamada IA</string>
+    <string name="plans_preauth_call_sub">Permitir que esta tarea programada marque un número exacto sin confirmación en vivo</string>
+    <string name="plans_preauth_call_number">Número aprobado</string>
+    <string name="plans_preauth_call_number_hint">ej. +1 202 555 0123</string>
+    <string name="plans_preauth_call_foot">Solo este número exacto podrá marcarse automáticamente al ejecutarse el plan. Cualquier otro número seguirá requiriendo confirmación.</string>
+    <string name="plans_preauth_call_invalid">Introduce un número de teléfono: de 7 a 15 dígitos, puede empezar con +</string>
+    <string name="plans_completed_n">Listo %1$d</string>
+    <string name="plans_none_completed">No hay tareas puntuales completadas aún</string>
 </resources>

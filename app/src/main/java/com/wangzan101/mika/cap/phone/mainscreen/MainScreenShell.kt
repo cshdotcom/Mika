@@ -75,6 +75,12 @@ class MainScreenShell(private val context: Context) : IMikaShell.Stub() {
      *  如实报「读取不了」(null);调用方(官方的找任务逻辑)自会走它自己的兜底。 */
     override fun findTaskForPackage(packageName: String?, userId: Int, displayId: Int): IntArray? = null
 
+    /** 官方 0.1.52 的后台读剪贴板要 shell 身份(安卓九/十的 App 没有这个权限):如实报「读不到」。 */
+    override fun readClipText(): String? = null
+
+    /** 录系统内录音频(playback capture / submix)要 shell 身份:主屏通道开不起来,如实返回 null。 */
+    override fun recordSystemAudio(seconds: Int, info: Bundle?): ParcelFileDescriptor? = null
+
     override fun releaseAll() {
         MainScreenProjection.detachMirror()
         clipBackup.set(null)

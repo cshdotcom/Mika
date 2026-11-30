@@ -126,4 +126,12 @@
     <string name="plans_screen_off_fix">Düzelt</string>
     <string name="plans_screen_off_foot">Hatırlatıcılar, web ve korumalı alan adımları ekran kapalıyken kilit açılmadan çalışır. Desen kilidi otomatik olarak açılamaz.</string>
     <string name="plans_screen_off_open_failed">Bu ayar sayfası açılamadı. Sistem Ayarlarından Mika uygulamasını bulun.</string>
+    <string name="plans_preauth_call_title">Yapay zeka aramasını önceden onayla</string>
+    <string name="plans_preauth_call_sub">Bu zamanlanmış görevin canlı onay olmadan tam bir numarayı aramasına izin ver</string>
+    <string name="plans_preauth_call_number">Onaylı numara</string>
+    <string name="plans_preauth_call_number_hint">örn. +1 202 555 0123</string>
+    <string name="plans_preauth_call_foot">Zamanlama çalıştığında yalnızca bu tam numara otomatik aranabilir. Diğer tüm numaralar yine canlı onay gerektirir.</string>
+    <string name="plans_preauth_call_invalid">Bir telefon numarası girin: 7–15 rakam, + ile başlayabilir</string>
+    <string name="plans_completed_n">Tamamlandı %1$d</string>
+    <string name="plans_none_completed">Henüz tamamlanmış tek seferlik görev yok</string>
 </resources>

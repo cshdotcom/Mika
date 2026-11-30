@@ -93,6 +93,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
             if (taskGate.pass({ phoneScreen.acquired && dispatcher?.surface != WEB }, w))
                 throw com.wangzan101.mika.core.safety.gate.ScreenRecoveryRequired()
         }, knowledge = knowledge, screenMaps = memoryRuntime.screenMaps(), sink = sink, trace = trace, installedApps = { apps },
+        appKinds = com.wangzan101.mika.cap.phone.SystemAppKinds(service),
         // 选渠道用的事实:装了哪些 App、在 Mika 里登录过哪些网站、有没有内置浏览器
         channelFacts = {
             val registry = WebSites.registry(service)
@@ -243,7 +244,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
         }
     }
     // 别的任务的接管进出队时,本任务的接管通知要跟着换(排到最前、或后面多了一个)
-    if (parallel) side.launch { service.takeoverQueue.changes.collect { service.refreshNotifications(this@assembleTakeover) } }
+    side.launch { service.takeoverQueue.changes.collect { service.refreshNotifications(this@assembleTakeover) } }
     side.launch {
         combine(handover.stage, handover.problem) { stage, _ -> stage }.collect {
             runState._takeoverStage.value = it

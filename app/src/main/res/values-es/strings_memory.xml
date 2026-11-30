@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">Líneas modificadas:</string>
     <string name="skills_get">Conseguir habilidades</string>
     <string name="skills_share">Compartir habilidad</string>
+    <string name="skills_edit_full">Editar texto completo</string>
     <string name="skills_import">Importar una habilidad</string>
     <string name="skills_import_hint">Primero va a «Por revisar» y no se usa hasta que la leas y la aceptes.</string>
     <string name="skills_import_confirm">Importar</string>

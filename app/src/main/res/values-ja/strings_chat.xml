@@ -42,7 +42,6 @@
     <string name="chat_working_on">%1$s で作業中</string>
     <string name="chat_working">作業中</string>
     <string name="share_draft_failed">共有された内容を会話に追加できませんでした</string>
-    <string name="chat_wait_previous_task">前のタスクが終わってから始まります</string>
     <string name="chat_wait_unlock">ロック解除を待っています</string>
     <string name="chat_waiting_for_you">あなたの対応を待っています</string>
     <string name="chat_paused">一時停止中</string>
@@ -86,7 +85,6 @@
     <string name="memory_and_skills">メモリとスキル</string>
     <string name="drawer_browser">ブラウザ</string>
     <string name="drawer_recent">最近</string>
-    <string name="drawer_busy">タスクを実行中です。終わったらチャットを切り替えられます。</string>
     <string name="drawer_delete_title">このチャットを削除しますか？</string>
     <string name="drawer_delete_body">「%1$s」とその中のファイルが削除されます。</string>
     <string name="drawer_delete_running">実行中のタスクは停止します。</string>
@@ -280,9 +278,9 @@
     <string name="task_field_insert">挿入</string>
     <string name="task_fields_too_many">入力項目は最大%1$d種類です。</string>
     <string name="task_fill_apply">入力欄に反映</string>
-    <string name="chat_audio">Audio</string>
-    <string name="chat_audio_play">Play</string>
-    <string name="chat_audio_stop">Stop</string>
+    <string name="chat_audio">音声</string>
+    <string name="chat_audio_play">再生</string>
+    <string name="chat_audio_stop">停止</string>
     <string name="plus_clipboard">クリップボード</string>
     <string name="plus_sub_teach">一度見せれば Mika が覚えます</string>
     <string name="plus_skills_empty">個人スキルはまだありません。やり遂げたタスクから Mika が覚えたスキルがここに表示されます。</string>

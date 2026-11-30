@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">Delete</string>
     <string name="calls_clear_draft">Clear draft</string>
     <string name="calls_reset_history_filters">Reset filters</string>
+    <string name="calls_default_greeting">Hello, I\'m Mika, an AI phone assistant. Is there anything you\'d like me to pass along?</string>
+    <string name="calls_task_greeting">Hello, I\'m Mika, an AI phone assistant. Is now a good time to talk?</string>
+    <string name="calls_closing_line">Our time is almost up, let\'s wrap up here. Goodbye.</string>
+    <string name="calls_audio_probe_ready">Audio path is ready, but two-way audio still needs a live test call</string>
+    <string name="calls_audio_probe_unavailable">Built-in helper could not detect phone audio</string>
+    <string name="calls_history_summary_updated">Summary updated</string>
+    <string name="calls_voice_briefing_left_foreground">Left foreground, call not placed</string>
+    <string name="calls_voice_briefing_greeting">Please tell me what this call is for. I\'m listening.</string>
+    <string name="calls_draft_placeholder">Write a short follow-up message to send after this call…</string>
+    <string name="calls_result_farewell_ended">Call wrapped up · ended by Android</string>
+    <string name="calls_result_max_duration_ended">Time limit reached · ended by Android</string>
+    <string name="calls_result_user_hangup">Hung up by you</string>
+    <string name="calls_result_android_ended">Call ended</string>
+    <string name="calls_result_busy">Line busy · call ended</string>
+    <string name="calls_result_missed">Missed call</string>
+    <string name="calls_result_failed">Android reported the call failed</string>
+    <string name="calls_result_handed_off_to_dialer">Handed off to dialer</string>
+    <string name="calls_result_answer_canceled">AI answering canceled</string>
+    <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">Değişen satırlar:</string>
     <string name="skills_get">Beceri edin</string>
     <string name="skills_share">Beceriyi paylaş</string>
+    <string name="skills_edit_full">Tüm metni düzenle</string>
     <string name="skills_import">Bir beceri içe aktar</string>
     <string name="skills_import_hint">Önce \“İncelenecek\”e gider ve siz okuyup kabul edene kadar kullanılmaz.</string>
     <string name="skills_import_confirm">İçe aktar</string>

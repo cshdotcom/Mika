@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">Baris yang berubah:</string>
     <string name="skills_get">Dapatkan keterampilan</string>
     <string name="skills_share">Bagikan keterampilan</string>
+    <string name="skills_edit_full">Edit teks lengkap</string>
     <string name="skills_import">Impor keterampilan</string>
     <string name="skills_import_hint">Masuk ke “Perlu ditinjau” dulu dan baru dipakai setelah kamu baca dan terima.</string>
     <string name="skills_import_confirm">Impor</string>

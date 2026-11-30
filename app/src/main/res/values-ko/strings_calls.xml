@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">삭제</string>
     <string name="calls_clear_draft">초안 지우기</string>
     <string name="calls_reset_history_filters">필터 초기화</string>
+    <string name="calls_default_greeting">안녕하세요, AI 전화 비서 Mika입니다. 전해드릴 말씀이 있을까요?</string>
+    <string name="calls_task_greeting">안녕하세요, AI 전화 비서 Mika입니다. 지금 통화 가능하실까요?</string>
+    <string name="calls_closing_line">시간이 다 되어 이만 마무리하겠습니다. 안녕히 계세요.</string>
+    <string name="calls_audio_probe_ready">오디오 경로는 준비되었지만 양방향 통화 테스트가 필요합니다</string>
+    <string name="calls_audio_probe_unavailable">내장 도우미가 통화 오디오를 감지하지 못했습니다</string>
+    <string name="calls_history_summary_updated">요약이 업데이트되었습니다</string>
+    <string name="calls_voice_briefing_left_foreground">포그라운드를 벗어나 전화를 걸지 않았습니다</string>
+    <string name="calls_voice_briefing_greeting">이 전화로 처리할 일을 말씀해 주세요. 듣고 있어요.</string>
+    <string name="calls_draft_placeholder">통화 후 보낼 짧은 후속 메시지를 작성하세요…</string>
+    <string name="calls_result_farewell_ended">통화가 마무리되어 Android에서 종료됨</string>
+    <string name="calls_result_max_duration_ended">최대 통화 시간에 도달하여 Android에서 종료됨</string>
+    <string name="calls_result_user_hangup">사용자가 종료함</string>
+    <string name="calls_result_android_ended">통화가 종료되었습니다</string>
+    <string name="calls_result_busy">통화 중 · 통화 종료</string>
+    <string name="calls_result_missed">부재중 전화</string>
+    <string name="calls_result_failed">Android에서 통화 실패를 알렸어요</string>
+    <string name="calls_result_handed_off_to_dialer">AI 중지, 기본 전화 앱으로 전환됨</string>
+    <string name="calls_result_answer_canceled">AI 응대 취소됨</string>
+    <string name="calls_label_value">%1$s: %2$s</string>
 </resources>

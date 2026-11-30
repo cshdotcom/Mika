@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">Các dòng đã thay đổi:</string>
     <string name="skills_get">Lấy kỹ năng</string>
     <string name="skills_share">Chia sẻ kỹ năng</string>
+    <string name="skills_edit_full">Sửa toàn văn</string>
     <string name="skills_import">Nhập một kỹ năng</string>
     <string name="skills_import_hint">Nó sẽ vào mục “Cần xem xét” trước và không được dùng cho tới khi bạn đọc và chấp nhận nó.</string>
     <string name="skills_import_confirm">Nhập</string>

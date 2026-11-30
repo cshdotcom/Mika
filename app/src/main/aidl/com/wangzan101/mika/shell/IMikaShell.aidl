@@ -153,10 +153,17 @@ interface IMikaShell {
     // 找同一份 App 的任务,优先指定屏、再主屏、再其他屏。返回 [taskId, displayId],无任务为空,读取失败为 null。
     @nullable int[] findTaskForPackage(String packageName, int userId, int displayId) = 63;
 
+    // 以 shell 身份读此刻剪贴板的文字(shell 有后台读剪贴板的权限);空的或读不到为 null
+    @nullable String readClipText() = 64;
+
+    // 录系统正在放的声音 seconds 秒,WAV 写进返回的管道;info 里放 source(playback_capture / submix)。开不起来为 null。
+    @nullable ParcelFileDescriptor recordSystemAudio(int seconds, out Bundle info) = 65;
+
     // 建一块镜像主屏的虚拟屏(与 adb shell screenrecord 同一机制,不要任何录屏授权),画面送进调用方给的
     // Surface。VNC 等要看真实主屏的调用方用;返回屏号,失败 -1。释放走 releaseDisplay(displayId)。
-    // 注意 63 被官方的 findTaskForPackage 占了,合并时这里从 63 改到 64:App 与助手同包同升,事务号一起换。
-    int createMirrorDisplay(in Surface surface, int width, int height, int dpi) = 64;
+    // 注意 64 被官方的 readClipText 占了(63 上次已让给 findTaskForPackage),这里从 64 改到 66:
+    // App 与助手同包同升,事务号一起换。
+    int createMirrorDisplay(in Surface surface, int width, int height, int dpi) = 66;
 
     // 沿用早先定下的销毁事务号;AIDL 要求要么全部方法编号要么都不编号
     void destroy() = 16777114;

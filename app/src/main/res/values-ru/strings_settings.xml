@@ -54,10 +54,12 @@
     <string name="settings_live_task_updates_detail">Выберите, показывать ли текущие задачи в строке состояния</string>
     <string name="settings_keep_on">Не выключать экран</string>
     <string name="settings_mute">Отключать звук используемого приложения</string>
+    <string name="settings_animations_off">Отключать анимации во время работы</string>
+    <string name="settings_animations_off_summary">Экраны переключаются без ожидания системных анимаций; ваши настройки восстанавливаются после задачи</string>
     <string name="settings_pace">Темп работы</string>
-    <string name="settings_pace_fast">Быстрый</string>
+    <string name="settings_pace_fast">Быстрый (по умолчанию)</string>
     <string name="settings_pace_fast_detail">Без пауз между шагами; текст вводится сразу</string>
-    <string name="settings_pace_standard">Стандартный (по умолчанию)</string>
+    <string name="settings_pace_standard">Стандартный</string>
     <string name="settings_pace_standard_detail">Печатает как человек и ненадолго останавливается между шагами; медленнее в приложениях, которые блокируют быструю работу</string>
     <string name="settings_pace_human">Как человек</string>
     <string name="settings_pace_human_detail">Медленно в каждом приложении, перед следующим шагом читает каждый экран</string>
@@ -71,8 +73,8 @@
     <string name="settings_pace_per_app_none">Нет подходящих приложений</string>
     <string name="settings_pace_per_app_pick">Выбрать</string>
     <string name="settings_pace_per_app_remove">Убрать (глобальный темп)</string>
-    <string name="settings_parallel">Задач одновременно</string>
-    <string name="settings_parallel_sub">Задачи из разных чатов получают каждая свой виртуальный экран</string>
+    <string name="settings_parallel">Задач с телефоном одновременно</string>
+    <string name="settings_parallel_sub">Задачи, которые управляют приложениями, получают каждая свой виртуальный экран; задачи только с чатом или поиском в сети не считаются</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="few">%1$d</item>
@@ -278,6 +280,8 @@
     <string name="settings_capabilities">Возможности</string>
     <string name="settings_preferences">Настройки</string>
     <string name="settings_data">Данные</string>
+    <string name="settings_keep_run_screens">Сохранять снимки экрана при выполнении</string>
+    <string name="settings_keep_run_screens_sub">В записях выполнения сохраняются экраны, которые читал Mika, чтобы задачу можно было просмотреть позже. Выключите, чтобы не сохранять их и удалить уже сохранённые.</string>
     <string name="settings_extensions">Расширения и подключения</string>
     <string name="settings_network">Сеть</string>
     <string name="settings_runtime">Среда выполнения</string>
@@ -332,4 +336,6 @@
     <string name="background_off">Off</string>
     <string name="settings_search_hint">Поиск в настройках</string>
     <string name="settings_search_empty">Подходящие настройки не найдены</string>
+    <string name="settings_splash_skip">Пропускать рекламу при запуске</string>
+    <string name="settings_splash_skip_sub">Нажимать «Пропустить», когда открытое приложение показывает рекламу при запуске</string>
 </resources>

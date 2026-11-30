@@ -85,6 +85,7 @@
     <string name="skills_changed_lines">Changed lines:</string>
     <string name="skills_get">Get skills</string>
     <string name="skills_share">Share skill</string>
+    <string name="skills_edit_full">Edit full text</string>
     <string name="skills_import">Import a skill</string>
     <string name="skills_import_hint">It goes to “To review” first and isn’t used until you read it and accept it.</string>
     <string name="skills_import_confirm">Import</string>

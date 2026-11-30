@@ -48,10 +48,12 @@
     <string name="settings_live_task_updates_detail">実行中のタスクをステータスバーに表示するか選べます</string>
     <string name="settings_keep_on">画面をオンのままにする</string>
     <string name="settings_mute">使用中のアプリをミュート</string>
+    <string name="settings_animations_off">作業中はシステムのアニメーションをオフにする</string>
+    <string name="settings_animations_off_summary">画面切り替えでアニメーションを待たずに済みます。タスク終了後に元の設定へ戻します</string>
     <string name="settings_pace">操作のペース</string>
-    <string name="settings_pace_fast">速い</string>
+    <string name="settings_pace_fast">速い(デフォルト)</string>
     <string name="settings_pace_fast_detail">ステップの間に間を置かず、テキストは一度に入力します</string>
-    <string name="settings_pace_standard">標準(デフォルト)</string>
+    <string name="settings_pace_standard">標準</string>
     <string name="settings_pace_standard_detail">人のように入力し、ステップの間に少し間を置きます。速い操作を受け付けないアプリでは、さらにゆっくりになります</string>
     <string name="settings_pace_human">人に近いペース</string>
     <string name="settings_pace_human_detail">どのアプリでもゆっくり進み、各画面を読み取ってから次に進みます</string>
@@ -65,8 +67,8 @@
     <string name="settings_pace_per_app_none">該当するアプリはありません</string>
     <string name="settings_pace_per_app_pick">選択</string>
     <string name="settings_pace_per_app_remove">削除（全体設定に従う）</string>
-    <string name="settings_parallel">同時に実行するタスク</string>
-    <string name="settings_parallel_sub">別々のチャットのタスクに、それぞれ専用の仮想画面を割り当てます</string>
+    <string name="settings_parallel">同時にスマホを操作するタスク</string>
+    <string name="settings_parallel_sub">アプリを操作するタスクはそれぞれ仮想画面を 1 つ使います。チャットやウェブ検索だけのタスクは数えません</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>
@@ -263,6 +265,8 @@
     <string name="settings_capabilities">機能</string>
     <string name="settings_preferences">設定</string>
     <string name="settings_data">データ</string>
+    <string name="settings_keep_run_screens">実行時のスクリーンショットを残す</string>
+    <string name="settings_keep_run_screens_sub">実行記録には Mika が読み取った画面が残り、あとから確認できます。オフにすると保存をやめ、保存済みのものも削除します。</string>
     <string name="settings_extensions">拡張と接続</string>
     <string name="settings_network">ネットワーク</string>
     <string name="settings_runtime">ランタイム</string>
@@ -305,4 +309,6 @@
     <string name="background_off">Off</string>
     <string name="settings_search_hint">設定を検索</string>
     <string name="settings_search_empty">一致する設定はありません</string>
+    <string name="settings_splash_skip">起動広告を自動スキップ</string>
+    <string name="settings_splash_skip_sub">アプリを開いたときの起動広告で「スキップ」を自動でタップします</string>
 </resources>

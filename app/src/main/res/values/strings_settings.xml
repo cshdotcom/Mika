@@ -63,10 +63,12 @@
     <string name="settings_live_task_updates_detail">Choose whether to show your running tasks in the status bar</string>
     <string name="settings_keep_on">Keep screen on</string>
     <string name="settings_mute">Mute the app being used</string>
+    <string name="settings_animations_off">Turn off animations while working</string>
+    <string name="settings_animations_off_summary">Pages switch without waiting for system animations; your settings are restored when tasks end</string>
     <string name="settings_pace">Operating pace</string>
-    <string name="settings_pace_fast">Fast</string>
+    <string name="settings_pace_fast">Fast (default)</string>
     <string name="settings_pace_fast_detail">No pauses between steps; text is filled in at once</string>
-    <string name="settings_pace_standard">Standard (default)</string>
+    <string name="settings_pace_standard">Standard</string>
     <string name="settings_pace_standard_detail">Types like a person and pauses briefly between steps; slower in apps that block fast use</string>
     <string name="settings_pace_human">Human-like</string>
     <string name="settings_pace_human_detail">Slow in every app, reading each screen before going on</string>
@@ -80,8 +82,8 @@
     <string name="settings_pace_per_app_none">No matching apps</string>
     <string name="settings_pace_per_app_pick">Pick</string>
     <string name="settings_pace_per_app_remove">Remove (follow the global pace)</string>
-    <string name="settings_parallel">Tasks at once</string>
-    <string name="settings_parallel_sub">Tasks from different chats each get their own virtual screen</string>
+    <string name="settings_parallel">Phone tasks at once</string>
+    <string name="settings_parallel_sub">Tasks that operate apps each use a virtual screen; chat and web-only tasks don\'t count</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>
@@ -296,6 +298,8 @@
     <string name="settings_capabilities">Capabilities</string>
     <string name="settings_preferences">Preferences</string>
     <string name="settings_data">Data</string>
+    <string name="settings_keep_run_screens">Keep run screenshots</string>
+    <string name="settings_keep_run_screens_sub">Run records keep the screens Mika read so you can review a task later. Turn off to stop saving them and delete the ones already saved.</string>
     <string name="settings_extensions">Extensions &amp; connections</string>
     <string name="settings_network">Network</string>
     <string name="settings_runtime">Runtime</string>
@@ -326,4 +330,6 @@
     </plurals>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_empty">No matching settings</string>
+    <string name="settings_splash_skip">Skip splash ads</string>
+    <string name="settings_splash_skip_sub">Tap \"Skip\" when an app you open shows a launch ad</string>
 </resources>

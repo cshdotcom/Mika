@@ -133,4 +133,23 @@
     <string name="calls_delete_digit">削除</string>
     <string name="calls_clear_draft">下書きを消去</string>
     <string name="calls_reset_history_filters">絞り込みをリセット</string>
+    <string name="calls_default_greeting">こんにちは、AI電話アシスタントのMikaです。お伝えしたいご用件はありますか？</string>
+    <string name="calls_task_greeting">こんにちは、AI電話アシスタントのMikaです。今お話ししてもよろしいでしょうか？</string>
+    <string name="calls_closing_line">そろそろお時間ですので、このあたりで失礼いたします。</string>
+    <string name="calls_audio_probe_ready">音声経路の準備は整っていますが、双方向通話の実機テストが必要です</string>
+    <string name="calls_audio_probe_unavailable">内蔵ヘルパーが通話音声を検出できませんでした</string>
+    <string name="calls_history_summary_updated">要約を更新しました</string>
+    <string name="calls_voice_briefing_left_foreground">フォアグラウンドを離れたため発信しませんでした</string>
+    <string name="calls_voice_briefing_greeting">この電話でお願いしたい用件を教えてください。お聞きしています。</string>
+    <string name="calls_draft_placeholder">通話後に送る短いフォローアップメッセージを入力…</string>
+    <string name="calls_result_farewell_ended">通話が終了しました（Androidにより切断）</string>
+    <string name="calls_result_max_duration_ended">通話時間の上限に達したためAndroidが切断しました</string>
+    <string name="calls_result_user_hangup">ユーザーにより切断</string>
+    <string name="calls_result_android_ended">通話が終了しました</string>
+    <string name="calls_result_busy">話し中 · 通話終了</string>
+    <string name="calls_result_missed">不在着信</string>
+    <string name="calls_result_failed">Android が通話の失敗を報告しました</string>
+    <string name="calls_result_handed_off_to_dialer">AI を停止し、標準の電話アプリへ引き継ぎました</string>
+    <string name="calls_result_answer_canceled">AI 応答をキャンセルしました</string>
+    <string name="calls_label_value">%1$s：%2$s</string>
 </resources>
