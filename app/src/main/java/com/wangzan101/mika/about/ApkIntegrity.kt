@@ -13,8 +13,21 @@ class ApkRejected(val reason: Reason) : Exception(reason.name) {
         NotNewer,
         /** 签名证书和已装的 Mika 不同。 */
         Signer,
+        /** 安装包里的版本名和发布的版本对不上。 */
+        Version,
+        ;
+
+        /** 与来源无关的拒绝:换一个来源重下同一份包也不会通过,不该再换源重下。 */
+        val intrinsic: Boolean get() = this != Corrupt
     }
 }
+
+/**
+ * 把「与来源无关」的拒绝包一层交给下载引擎识别([com.wangzan101.mika.download.IntrinsicRejection]):
+ * 换来源重下没有意义,直接终止。界面解出 [rejected] 照常按原因说明。
+ */
+class ApkIntrinsicRejected(val rejected: ApkRejected) :
+    Exception(rejected.message), com.wangzan101.mika.download.IntrinsicRejection
 
 /**
  * 下载地址只接受官方仓库的 HTTPS 发布附件。之后的跳转(到 GitHub 的附件存储)由系统下载服务处理、我们管不到,
@@ -42,7 +55,10 @@ internal object ApkIntegrity {
     }
 
     fun requireReleaseVersion(archiveVersion: String?, releaseVersion: String) {
-        corruptUnless(archiveVersion != null && AppVersion.compare(archiveVersion, releaseVersion) == 0)
+        // 版本名对不上与来源无关:换来源重下的还是同一个包,直接拒绝。
+        if (archiveVersion == null || AppVersion.compare(archiveVersion, releaseVersion) != 0) {
+            throw ApkRejected(ApkRejected.Reason.Version)
+        }
     }
 
     /**

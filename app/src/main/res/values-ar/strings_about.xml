@@ -46,6 +46,8 @@
     <string name="about_update_working">جارٍ العمل…</string>
     <string name="about_update_install_hint">بعد التنزيل، انقر على «تثبيت التحديث» وأكّد ذلك في أداة تثبيت النظام. قد تحتاج أولاً إلى السماح لـ Mika بتثبيت تطبيقات غير معروفة.</string>
     <string name="about_update_error">لم يكتمل التنزيل أو التثبيت. يُرجى المحاولة مجدداً لاحقاً.</string>
+    <string name="about_update_verifying">جارٍ التحقق من الحزمة المُنزّه…</string>
+    <string name="about_update_bad_version">إصدار الحزمة لا يطابق هذا الإصدار المنشور. تم حذفها؛ يرجى انتظار الإصدار التالي.</string>
     <string name="about_update_bad_file">الحزمة التي تم تنزيلها غير مكتملة أو لا تطابق الإصدار. حُذفت؛ يُرجى تنزيلها مجدداً.</string>
     <string name="about_update_not_newer">الحزمة التي تم تنزيلها ليست أحدث من Mika المثبتة. حُذفت.</string>
     <string name="about_update_bad_signer">وُقّعت هذه الحزمة بطريقة مختلفة عن Mika المثبتة، لذا لا يمكنها تحديثها. حُذفت. إذا أنشأت Mika بنفسك، فأزل تثبيتها أولاً ثم ثبّت الإصدار الرسمي.</string>

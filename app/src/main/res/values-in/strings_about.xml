@@ -46,6 +46,8 @@
     <string name="about_update_working">Memproses…</string>
     <string name="about_update_install_hint">Setelah selesai diunduh, ketuk “Instal pembaruan” dan konfirmasi di penginstal sistem. Anda mungkin perlu mengizinkan Mika menginstal aplikasi tidak dikenal terlebih dahulu.</string>
     <string name="about_update_error">Pengunduhan atau penginstalan belum selesai. Silakan coba lagi nanti.</string>
+    <string name="about_update_verifying">Memeriksa paket yang diunduh…</string>
+    <string name="about_update_bad_version">Versi paket tidak cocok dengan rilis ini. Paket telah dihapus; tunggu rilis berikutnya.</string>
     <string name="about_update_bad_file">Paket yang diunduh tidak lengkap atau tidak cocok dengan rilisnya. Paket sudah dihapus; silakan unduh ulang.</string>
     <string name="about_update_not_newer">Paket yang diunduh tidak lebih baru dari Mika yang terpasang. Paket sudah dihapus.</string>
     <string name="about_update_bad_signer">Paket ini ditandatangani berbeda dari Mika yang terpasang, jadi tidak bisa memperbaruinya. Paket sudah dihapus. Jika Anda membangun Mika sendiri, copot dulu, lalu instal versi resmi.</string>

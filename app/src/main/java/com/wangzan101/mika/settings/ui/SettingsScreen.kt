@@ -286,7 +286,8 @@ fun SettingsScreen(
     // 设置搜索:搜索框的字记在这里,从结果点进子页再回来还在;能力条件和下面各入口的显示条件一致
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchAvailable = buildSet {
-        if (status.sdkInt >= Prerequisites.MIN_SDK) add(SettingsRequirement.Recovery)
+        // 恢复与修复 9-11 照样给(无障碍修复、电池、开机恢复);页面里无线调试那一项才按版本裁
+        add(SettingsRequirement.Recovery)
         if (sandboxStatus !is SandboxStatus.Unsupported) add(SettingsRequirement.Sandbox)
         if (mcpServers != null) add(SettingsRequirement.McpServers)
         if (rootState.suPresent) add(SettingsRequirement.Root)
@@ -375,7 +376,7 @@ fun SettingsScreen(
             sandbox = sandboxStatus, onOpenSandbox = { page = SettingsPage.Sandbox },
             pluginsCount = pluginRecords.size, onOpenPlugins = { page = SettingsPage.Plugins },
             onOpenEnvVars = { page = SettingsPage.EnvVars },
-            showRecovery = status.sdkInt >= Prerequisites.MIN_SDK, onOpenRecovery = { page = SettingsPage.Recovery },
+            showRecovery = true, onOpenRecovery = { page = SettingsPage.Recovery },
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             vncRunning = remember { com.wangzan101.mika.vnc.VncSettings.get(context).config().enabled },
             onOpenVnc = { page = SettingsPage.Vnc },
@@ -393,6 +394,7 @@ fun SettingsScreen(
         SettingsPage.PhoneOps -> PhoneOpsScreen(
             status, androidRelease, onProblem,
             onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) }, onBack = back,
+            channel = flags.phoneChannel(), onSelectChannel = { flags.setPhoneChannel(it) },
             onSelectTransport = { shellManager.engine.selectTransport(it) },
             onGrantShizuku = {
                 if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {
@@ -456,7 +458,7 @@ fun SettingsScreen(
         SettingsPage.SelfCheck -> SelfCheckScreen(status, onBack = back)
         SettingsPage.ComputerAccess -> McpScreen(mcp, onBack = back, onOpenRun = onOpenRun)
         SettingsPage.McpServers -> mcpServers?.let { McpServersScreen(it, onBack = back) }
-        SettingsPage.Root -> RootScreen(helperRow = status.sdkInt >= Prerequisites.MIN_SDK, onBack = back)
+        SettingsPage.Root -> RootScreen(helperRow = true, onBack = back)
         SettingsPage.Developer -> DeveloperOptionsScreen(
             speed, onSpeed = { flags.setSpeed(it); speed = it }, onBack = back,
             deviceFiles = deviceFiles, onDeviceFiles = { flags.setDeviceFiles(it); deviceFiles = it },
@@ -879,7 +881,9 @@ fun AdvancedSettingsContent(
 @Composable
 private fun PhoneOpsPill(status: SystemStatus) {
     when {
-        status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(stringResource(R.string.pill_unsupported), PillTone.Neutral)
+        // 12 以下:助手在跑(Shizuku/USB 命令起的)或主屏通道已授权时手机操作可用,只有两条都没着落才算不支持
+        status.sdkInt < Prerequisites.MIN_SDK && status.builtinShell != BuiltinShellStatus.Running && !status.screenRecording ->
+            StatusPill(stringResource(R.string.pill_unsupported), PillTone.Neutral)
         status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On -> StatusPill(stringResource(R.string.pill_available), PillTone.Ok)
         else -> StatusPill(stringResource(R.string.pill_needs_attention), PillTone.Warn)
     }

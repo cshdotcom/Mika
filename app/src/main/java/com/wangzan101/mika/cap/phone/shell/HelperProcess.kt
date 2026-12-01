@@ -175,16 +175,20 @@ object HelperProcess {
                         putLong(HelperHandoff.KEY_GAVE_UP_AT, r.gaveUpAtMs)
                     }
                 }
-                // 带 AttributionSource 的 provider 调用从 Android 12 起才有;更早的系统交接不了
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-                    Log.w(TAG, "handoff needs Android 12+")
-                    return Outcome.Failed
+                // 12+ 用带 AttributionSource 的 5 参 provider 调用;更早的系统没有这个类,
+                // 用从 API 1 就有的 3 参 call(Provider 侧 HandoffProvider 实现的就是它)——12 以下 USB 命令和 root 起的助手靠它交接。
+                val result = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                    val call = provider.javaClass.methods.first {
+                        it.name == "call" && it.parameterTypes.size == 3
+                    }
+                    call.invoke(provider, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
+                } else {
+                    val call = provider.javaClass.methods.first {
+                        it.name == "call" && it.parameterTypes.size == 5 && it.parameterTypes[0] == AttributionSource::class.java
+                    }
+                    val caller = AttributionSource.Builder(Process.myUid()).setPackageName(ShellContext.SHELL_PACKAGE).build()
+                    call.invoke(provider, caller, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
                 }
-                val call = provider.javaClass.methods.first {
-                    it.name == "call" && it.parameterTypes.size == 5 && it.parameterTypes[0] == AttributionSource::class.java
-                }
-                val caller = AttributionSource.Builder(Process.myUid()).setPackageName(ShellContext.SHELL_PACKAGE).build()
-                val result = call.invoke(provider, caller, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
                 if (result?.getBoolean(HelperHandoff.KEY_ACCEPTED) != true) {
                     Log.w(TAG, "handoff rejected: ${result?.getString(HelperHandoff.KEY_REASON)}")
                     return Outcome.Rejected

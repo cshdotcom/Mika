@@ -21,6 +21,8 @@ data class ApkDownloadState(
     val phase: DownloadPhase = DownloadPhase.Idle,
     val bytes: Long = 0,
     val total: Long = -1,
+    /** 下载已失败时的拒绝原因(版本、签名这类和来源无关的问题);给界面具体说明用,没有为 null。 */
+    val rejection: ApkRejected.Reason? = null,
 ) {
     val percent: Int? get() = if (total > 0) ((bytes.toDouble() / total) * 100).toInt().coerceIn(0, 100) else null
 }
@@ -90,8 +92,13 @@ class ApkUpdater(
         // 镜像可能不止一个,要在一次任务里逐个换;系统下载器做不到,所以开了镜像就由 Mika 自己下。
         if (wifi != null || proxy != null || sources.size > 1) {
             check(prefs.edit().putBoolean("viaApp", true).putString("url", official).putString("file", target.name).commit()) { "could not save download" }
-            proxied.start(sources, target, wifi) {
-                verifyApk(it, release)
+            proxied.start(sources, target, wifi) { file ->
+                try {
+                    verifyApk(file, release)
+                } catch (e: ApkRejected) {
+                    // 与来源无关的拒绝(版本、签名)包一层交给下载引擎:不再换来源整包重下,直接失败并带原因。
+                    throw if (e.reason.intrinsic) ApkIntrinsicRejected(e) else e
+                }
             }
             return
         }

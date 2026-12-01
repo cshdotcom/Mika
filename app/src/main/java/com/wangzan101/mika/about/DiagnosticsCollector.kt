@@ -27,6 +27,7 @@ import com.wangzan101.mika.core.device.shell.SetupStep
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.settings.AccessibilityState
+import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.SystemStatus
 import com.wangzan101.mika.settings.chatGptProvider
 import com.wangzan101.mika.settings.configFor
@@ -48,6 +49,8 @@ fun SystemStatus.setupInputs(
     developerOptions = developerOptions, wirelessDebugging = wirelessDebugging,
     status = builtinShell, discovery = discovery, notificationsAllowed = notificationsAllowed,
     pairingChannel = pairingChannel, repair = repair,
+    // 安卓 12 以下没有无线配对:无线调试一步换义成「激活助手」;Shizuku 就绪时那一步自动打勾。
+    wirelessCapable = sdkInt >= Prerequisites.MIN_SDK, shizukuReady = shizuku.ready,
     usbDebugging = usbDebugging, accessibility = accessibility == AccessibilityState.On,
     accessibilitySkipped = accessibilitySkipped, restrictedSettings = restrictedSettings,
     confirmed = confirmed, revisit = revisit,

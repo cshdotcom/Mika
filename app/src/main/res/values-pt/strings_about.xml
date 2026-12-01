@@ -46,6 +46,8 @@
     <string name="about_update_working">Processando…</string>
     <string name="about_update_install_hint">Quando o download terminar, toque em “Instalar atualização” e confirme no instalador do sistema. Talvez seja preciso antes permitir que o Mika instale apps desconhecidos.</string>
     <string name="about_update_error">O download ou a instalação não foi concluído. Tente de novo mais tarde.</string>
+    <string name="about_update_verifying">Verificando o pacote baixado…</string>
+    <string name="about_update_bad_version">A versão do pacote não corresponde a esta versão publicada. Ele foi excluído; aguarde a próxima versão.</string>
     <string name="about_update_bad_file">O pacote baixado está incompleto ou não corresponde à versão publicada. Ele foi excluído; baixe de novo.</string>
     <string name="about_update_not_newer">O pacote baixado não é mais novo que o Mika instalado. Ele foi excluído.</string>
     <string name="about_update_bad_signer">Este pacote tem uma assinatura diferente da do Mika instalado, então não pode atualizá-lo. Ele foi excluído. Se você compilou o Mika por conta própria, desinstale-o primeiro e depois instale a versão oficial.</string>

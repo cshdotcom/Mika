@@ -46,6 +46,8 @@
     <string name="about_update_working">Çalışıyor…</string>
     <string name="about_update_install_hint">İndirildiğinde \“Güncellemeyi yükle\”ye dokunun ve sistem yükleyicisinde onaylayın. Önce Mika\'nın bilinmeyen uygulamaları yüklemesine izin vermeniz gerekebilir.</string>
     <string name="about_update_error">İndirme veya kurulum tamamlanmadı. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="about_update_verifying">İndirilen paket kontrol ediliyor…</string>
+    <string name="about_update_bad_version">Paket sürümü bu sürümle eşleşmiyor. Paket silindi; sonraki sürümü bekleyin.</string>
     <string name="about_update_bad_file">İndirilen paket eksik veya sürümle eşleşmiyor. Silindi; lütfen tekrar indirin.</string>
     <string name="about_update_not_newer">İndirilen paket, yüklü Mika\'dan daha yeni değil. Silindi.</string>
     <string name="about_update_bad_signer">Bu paket, yüklü Mika\'dan farklı imzalanmış, bu yüzden onu güncelleyemez. Silindi. Mika\'yı kendiniz derlediyseniz, önce kaldırıp sonra resmi sürümü kurun.</string>

@@ -441,6 +441,7 @@ fun PhoneSetupContent(
                                         onConfirmStep, onSubmit, onAppInfo, onSkipAccessibility, onRevisit, onDiagnostics, onConnectPort,
                                         assistPairing, assistAccessibility, assistDeveloperOptions, onManualDeveloperOptions, assistFailed,
                                         onAskUsb = if (usbCommand != null && !view.usbFallback) onAskUsb else null,
+                                        wirelessCapable = wirelessCapable,
                                     )
                                     if (connecting) WorkingLine(scanning)
                                     if (usbCommand != null && view.usbFallback && (step == view.current || connecting)) {
@@ -577,9 +578,10 @@ private fun CurrentStepBody(
     onManualDeveloperOptions: () -> Unit,
     assistFailed: Boolean,
     onAskUsb: (() -> Unit)?,
+    wirelessCapable: Boolean = true,
 ) {
     val c = MikaTheme.colors
-    val copy = PhoneSetupCopy.step(step)
+    val copy = PhoneSetupCopy.step(step, wirelessCapable)
     if (view.canConfirmAccessibility && step == SetupStep.Accessibility) {
         BodyText(stringResource(R.string.phone_step_a11y_confirm_body))
         StepActions(listOf(StepAction(PhoneSetupCopy.TURNED_ON_NEXT, "setup-confirm", true) { onConfirmStep(step) }))
@@ -606,7 +608,7 @@ private fun CurrentStepBody(
     // 没成功时最可能的原因在前面哪一步:说清楚,给回去的按钮
     view.suspect?.let { s ->
         Notice(PhoneSetupCopy.suspect(s), "setup-suspect")
-        actions += StepAction(PhoneSetupCopy.goBackTo(s.step), "setup-suspect-back", view.failure == null) { onRevisit(s.step) }
+        actions += StepAction(PhoneSetupCopy.goBackTo(s.step, wirelessCapable), "setup-suspect-back", view.failure == null) { onRevisit(s.step) }
     }
     // 没有无障碍时配对码只能填在通知里:通知发不出来就先修它,这是这一步的主按钮
     val fixNotificationsFirst = step == SetupStep.PairingCode && view.needsNotifications && !view.autoRead
@@ -680,7 +682,7 @@ private fun CurrentStepBody(
     if (step == SetupStep.PairingCode && manualOpen) ManualCode(askPort = !view.portFound, onSubmit = onSubmit)
     // 自动找不到端口:让用户照着「无线调试」页面填
     if (step == SetupStep.Connect && view.failure?.reason == BuiltinShellFailure.ConnectFailed) onConnectPort?.let { ConnectPort(it) }
-    Trouble(PhoneSetupCopy.trouble(step, assistedDeveloper, view.autoRead))
+    Trouble(PhoneSetupCopy.trouble(step, assistedDeveloper, view.autoRead, wirelessCapable))
 }
 
 /** 无障碍一步的可视化路径:四行编号小图示(设置 → 无障碍 → 已下载的应用 → Mika 的开关),附各家入口差异和可选的快捷方式。 */

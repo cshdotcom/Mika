@@ -149,6 +149,8 @@ fun RecoverySwitches() {
     RecoverySection(
         consent = consent, busy = busy, notes = notes, lastRestore = lastRestore, restartNote = RecoveryCopy.restarted(repaired),
         autoOnNote = RecoveryCopy.autoOnBlocked(autoOnBlocked),
+        // 无线调试自动恢复只在安卓 12+ 有意义(无线配对 12 才有),其余开关 9-11 照样给
+        wirelessCapable = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S,
         onToggle = { cap, on ->
             busy = cap
             message = null
@@ -177,10 +179,12 @@ fun RecoverySection(
     onToggle: (RecoveryCapability, Boolean) -> Unit,
     restartNote: String? = null,
     autoOnNote: String? = null,
+    /** 无线调试自动恢复这项只在安卓 12+ 显示;其余(无障碍修复、电池、开机恢复)全版本可用。 */
+    wirelessCapable: Boolean = true,
 ) {
     var showExplain by remember { mutableStateOf(false) }
     GroupCard {
-        RecoveryCapability.entries.forEachIndexed { i, cap ->
+        RecoveryCapability.entries.filter { wirelessCapable || it != RecoveryCapability.AutoWirelessDebugging }.forEachIndexed { i, cap ->
             val copy = RecoveryCopy.switch(cap)
             val on = consent.wants(cap)
             val icon = iconOf(cap)
@@ -201,7 +205,7 @@ fun RecoverySection(
             RowChevron()
         }
         if (showExplain) {
-            RecoveryCapability.entries.forEach { Note(RecoveryCopy.switch(it).explain, MikaTheme.colors.ink3) }
+            RecoveryCapability.entries.filter { wirelessCapable || it != RecoveryCapability.AutoWirelessDebugging }.forEach { Note(RecoveryCopy.switch(it).explain, MikaTheme.colors.ink3) }
         }
     }
 }

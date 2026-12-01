@@ -46,6 +46,8 @@
     <string name="about_update_working">Подождите…</string>
     <string name="about_update_install_hint">Когда загрузка завершится, нажмите «Установить обновление» и подтвердите в системном установщике. Возможно, сначала придётся разрешить Mika установку неизвестных приложений.</string>
     <string name="about_update_error">Загрузка или установка не завершена. Попробуйте позже.</string>
+    <string name="about_update_verifying">Проверка загруженного пакета…</string>
+    <string name="about_update_bad_version">Версия пакета не совпадает с этим выпуском. Пакет удалён; дождитесь следующего выпуска.</string>
     <string name="about_update_bad_file">Скачанный пакет неполный или не совпадает с релизом. Он удалён, скачайте его заново.</string>
     <string name="about_update_not_newer">Скачанный пакет не новее установленной Mika. Он удалён.</string>
     <string name="about_update_bad_signer">Подпись этого пакета отличается от подписи установленной Mika, поэтому обновить её им нельзя. Пакет удалён. Если вы собирали Mika сами, сначала удалите её, а затем установите официальную версию.</string>

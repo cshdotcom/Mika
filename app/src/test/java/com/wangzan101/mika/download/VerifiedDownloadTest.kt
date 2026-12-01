@@ -73,6 +73,22 @@ class VerifiedDownloadTest {
         assertTrue(dir.listFiles()!!.none { it.name.endsWith(".part") })
     }
 
+    /** 与来源无关的拒绝(版本、签名这类,见 [IntrinsicRejection]):不换来源整包重下,第一个来源之后任务直接失败,原因随进度带出。 */
+    @Test fun intrinsicRejectionFailsTheJobWithoutTryingNextSource() = runTest {
+        server.enqueue(MockResponse().setBody("one"))
+        server.enqueue(MockResponse().setBody("two")) // 不会被取:与来源无关的拒绝不换源
+        val d = VerifiedDownload(http, this)
+        val rejection = object : IOException("not newer than installed"), IntrinsicRejection {}
+        val rejected = DownloadFile(File(dir, "a"), listOf(url("/a1"), url("/a2"))) { throw rejection }
+        d.start("pack", listOf(rejected))
+        advanceUntilIdle()
+        val p = d.progress("pack").value
+        assertEquals(DownloadPhase.Failed, p.phase)
+        assertEquals(rejection, p.error)
+        assertEquals(1, server.requestCount)
+        assertFalse(File(dir, "a").exists())
+    }
+
     @Test fun allSourcesFailFailsJobAndLeavesNoTargets() = runTest {
         server.enqueue(MockResponse().setBody("one"))
         server.enqueue(MockResponse().setResponseCode(404))
