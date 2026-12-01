@@ -54,8 +54,13 @@ class WebDownloadsTest {
     fun tearDown() {
         // 有的用例只看登记、不等下载跑完:先等在途下载收尾再关服务器,
         // 否则下载撞上断开的连接走出错分支(android.util.Log 在 JVM 里会抛),异常漏到同进程后面的测试里。
-        runBlocking { withTimeoutOrNull(10_000) { scope.coroutineContext[Job]!!.children.forEach { it.join() } } }
-        scope.cancel()
+        runBlocking {
+            withTimeoutOrNull(10_000) { scope.coroutineContext[Job]!!.children.forEach { it.join() } }
+            // 上面 join 超时后只 cancel 不等:被取消的协程走 catch 分支再调一次 Log.w,这条退出路径
+            // 会在类结束之后才执行,未捕获异常就漏给同进程后面的测试了(见 gradle 里的 returnDefaultValues
+            // 注释)——cancelAndJoin 把退出路径也收在本类里,双保险
+            withTimeoutOrNull(5_000) { scope.coroutineContext[Job]!!.cancelAndJoin() }
+        }
         server.shutdown()
     }
 
