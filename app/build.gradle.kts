@@ -15,6 +15,11 @@ val gitHash: String = runCatching {
 
 android {
     namespace = "com.wangzan101.mika"
+    // JVM 单测里未 mock 的 android 调用(典型:后台协程出错分支的 android.util.Log.w)返回默认值而非抛
+    // 「Method ... not mocked」。0.1.63 末 CapsulePreviewTest 那次偶发 UncaughtExceptionsBeforeTest 的根因:
+    // 被取消的下载协程在测试收尾后走 catch 分支调 Log.w,未捕获异常打进 stderr,被 kotlinx-coroutines-test
+    // 的 ExceptionCollector 归到同进程里下一个进场的测试头上。日志类调用回默认值无副作用。
+    testOptions { unitTests { isReturnDefaultValues = true } }
     compileSdk = 36
 
     defaultConfig {
