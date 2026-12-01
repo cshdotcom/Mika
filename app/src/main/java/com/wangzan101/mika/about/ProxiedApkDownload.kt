@@ -57,7 +57,7 @@ class ProxiedApkDownload(
         downloads.start(KEY, listOf(DownloadFile(file, sources, verify)), client)
     }
 
-    /** [file] 这一份的状态:正在下、下好了,或失败(没在下、也没有完整的文件)。 */
+    /** [file] 这一份的状态:正在下、下好了,或失败(没在下、也没有完整的文件)。失败时带上拒绝原因(如果有)。 */
     @Synchronized
     fun state(file: File): ApkDownloadState {
         val progress = downloads.progress(KEY).value
@@ -65,8 +65,14 @@ class ProxiedApkDownload(
             progress.phase == DownloadPhase.Downloading && target == file ->
                 ApkDownloadState(DownloadPhase.Downloading, progress.doneBytes, progress.totalBytes)
             file.isFile -> ApkDownloadState(DownloadPhase.Ready, file.length(), file.length())
-            else -> ApkDownloadState(DownloadPhase.Failed)
+            else -> ApkDownloadState(DownloadPhase.Failed, rejection = progress.error.rejectionReason())
         }
+    }
+
+    private fun Throwable?.rejectionReason(): ApkRejected.Reason? = when (this) {
+        is ApkIntrinsicRejected -> rejected.reason
+        is ApkRejected -> reason
+        else -> null
     }
 
     @Synchronized

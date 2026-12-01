@@ -39,24 +39,38 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
         if (_ready.value?.apkUrl == dismissedUrl) _ready.value = null
     }
 
+    /** 记住被拒绝的发布(版本、签名这类装不上的):之后不再自动重下它,直到发布换地址/换版本。手动下载不受影响。 */
+    fun reject(release: ReleaseInfo) {
+        release.apkUrl?.let { prefs.edit().putString("rejected", it).apply() }
+        if (_ready.value?.apkUrl == release.apkUrl) _ready.value = null
+    }
+
+    private fun rejectedUrl(): String? = prefs.getString("rejected", null)
+
     suspend fun watch(updates: StateFlow<UpdateState>) {
         combine(enabled, updates, wifiNetworks()) { on, state, wifi ->
             state.update?.takeIf { on && it.apkUrl != null } to wifi
         }.distinctUntilChanged().collectLatest { (release, wifi) ->
             if (_ready.value?.apkUrl != release?.apkUrl) _ready.value = null
-            if (release == null || release.apkUrl == dismissedUrl) return@collectLatest
+            // 被拒绝过的发布(版本、签名装不上):不自动重下,免得反复下完整包又装不上。
+            if (release == null || release.apkUrl == dismissedUrl || release.apkUrl == rejectedUrl()) return@collectLatest
             try {
                 if (wifi != null) {
                     withContext(Dispatchers.IO) { updater.download(release, wifi) }
                 }
                 while (true) {
-                    when (withContext(Dispatchers.IO) { updater.state(release).phase }) {
+                    val state = withContext(Dispatchers.IO) { updater.state(release) }
+                    when (state.phase) {
                         DownloadPhase.Ready -> {
                             if (enabled.value && release.apkUrl != dismissedUrl) _ready.value = release
                             break
                         }
                         DownloadPhase.Downloading, DownloadPhase.Paused -> delay(1000)
-                        DownloadPhase.Idle, DownloadPhase.Failed -> break
+                        else -> {
+                            // 与来源无关的拒绝(版本、签名):这个发布装不上,记住它,本次和以后都不再自动重下。
+                            if (state.phase == DownloadPhase.Failed && state.rejection?.intrinsic == true) reject(release)
+                            break
+                        }
                     }
                 }
             } catch (e: CancellationException) {

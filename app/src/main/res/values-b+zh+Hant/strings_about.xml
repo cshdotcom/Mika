@@ -66,6 +66,8 @@
     <string name="about_update_working">正在處理…</string>
     <string name="about_update_install_hint">下載完成後點「安裝更新」，在系統安裝頁確認。第一次安裝需要允許 Mika 安裝未知應用程式。</string>
     <string name="about_update_error">下載或安裝沒有完成，請稍後再試。</string>
+    <string name="about_update_verifying">正在檢查下載的安裝包…</string>
+    <string name="about_update_bad_version">下載的安裝包版本和發布的不一致，已刪除，請等下一個發布。</string>
     <string name="about_update_bad_file">下載的安裝包不完整，或和發布的不一致，已刪除，請重新下載。</string>
     <string name="about_update_not_newer">下載的安裝包不比已安裝的 Mika 新，已刪除。</string>
     <string name="about_update_bad_signer">這個安裝包的簽名和已安裝的 Mika 不同，不能覆蓋安裝，已刪除。自己編譯的版本請先解除安裝，再裝官方版本。</string>

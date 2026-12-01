@@ -46,6 +46,8 @@
     <string name="about_update_working">Working…</string>
     <string name="about_update_install_hint">When downloaded, tap “Install update” and confirm in the system installer. You may first need to allow Mika to install unknown apps.</string>
     <string name="about_update_error">Download or installation did not complete. Please try again later.</string>
+    <string name="about_update_verifying">Checking the downloaded package…</string>
+    <string name="about_update_bad_version">The package version does not match this release. It was deleted; please wait for the next release.</string>
     <string name="about_update_bad_file">The downloaded package is incomplete or does not match the release. It was deleted; please download again.</string>
     <string name="about_update_not_newer">The downloaded package is not newer than the installed Mika. It was deleted.</string>
     <string name="about_update_bad_signer">This package is signed differently from the installed Mika, so it cannot update it. It was deleted. If you built Mika yourself, uninstall it first, then install the official version.</string>

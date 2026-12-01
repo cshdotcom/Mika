@@ -46,6 +46,8 @@
     <string name="about_update_working">در حال انجام…</string>
     <string name="about_update_install_hint">پس از دانلود، روی «نصب به‌روزرسانی» بزنید و در نصب‌کنندهٔ سیستم تأیید کنید. ممکن است ابتدا لازم باشد به میکا اجازهٔ نصب برنامه‌های ناشناس بدهید.</string>
     <string name="about_update_error">دانلود یا نصب کامل نشد. لطفاً بعداً دوباره تلاش کنید.</string>
+    <string name="about_update_verifying">در حال بررسی بستهٔ دانلودشده…</string>
+    <string name="about_update_bad_version">نسخهٔ بسته با این انتشار مطابقت ندارد. حذف شد؛ انتشار بعدی را منتظر بمانید.</string>
     <string name="about_update_bad_file">بستهٔ دانلودشده ناقص است یا با نسخهٔ منتشرشده مطابقت ندارد. بسته حذف شد؛ لطفاً دوباره دانلود کنید.</string>
     <string name="about_update_not_newer">بستهٔ دانلودشده جدیدتر از میکای نصب‌شده نیست و حذف شد.</string>
     <string name="about_update_bad_signer">امضای این بسته با میکای نصب‌شده متفاوت است، بنابراین نمی‌تواند آن را به‌روزرسانی کند و حذف شد. اگر میکا را خودتان ساخته‌اید، ابتدا آن را حذف و سپس نسخهٔ رسمی را نصب کنید.</string>

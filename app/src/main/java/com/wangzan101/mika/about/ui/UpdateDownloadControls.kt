@@ -58,11 +58,13 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ApkRejected) {
-                app.automaticUpdates.dismiss(release)
+                // 装不上的(版本、签名)发布记住它,自动更新不再反复下;别的原因只是本次挥手。理由见 about_update_* 文案。
+                if (e.reason.intrinsic) app.automaticUpdates.reject(release) else app.automaticUpdates.dismiss(release)
                 error = when (e.reason) {
                     ApkRejected.Reason.Corrupt -> R.string.about_update_bad_file
                     ApkRejected.Reason.NotNewer -> R.string.about_update_not_newer
                     ApkRejected.Reason.Signer -> R.string.about_update_bad_signer
+                    ApkRejected.Reason.Version -> R.string.about_update_bad_version
                 }
             } catch (_: Exception) {
                 error = R.string.about_update_error
@@ -127,8 +129,13 @@ internal fun UpdateDownloadActions(
     val active = downloading || state.phase == DownloadPhase.Paused
     val text = when {
         busy -> stringResource(R.string.about_update_working)
-        downloading -> state.percent?.let { stringResource(R.string.about_update_progress, it) }
-            ?: stringResource(R.string.about_update_downloading)
+        downloading -> {
+            // 下完整包之后过校验(摘要、签名)还要一小会儿:停在 100% 时明确说是在校验,免得看起来卡住。
+            val percent = state.percent
+            if (percent != null && percent >= 100) stringResource(R.string.about_update_verifying)
+            else percent?.let { stringResource(R.string.about_update_progress, it) }
+                ?: stringResource(R.string.about_update_downloading)
+        }
         state.phase == DownloadPhase.Ready -> stringResource(R.string.about_update_install)
         state.phase == DownloadPhase.Paused || state.phase == DownloadPhase.Failed -> stringResource(R.string.about_update_retry)
         else -> stringResource(R.string.about_update_download_in_app)
@@ -139,7 +146,13 @@ internal fun UpdateDownloadActions(
         MikaButton(stringResource(R.string.about_update_cancel), onCancel,
             Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.Tonal, enabled = !busy)
     }
-    val note = error ?: if (state.phase == DownloadPhase.Failed) R.string.about_update_error else R.string.about_update_install_hint
+    val note = error ?: when (state.rejection) {
+        ApkRejected.Reason.Corrupt -> R.string.about_update_bad_file
+        ApkRejected.Reason.NotNewer -> R.string.about_update_not_newer
+        ApkRejected.Reason.Signer -> R.string.about_update_bad_signer
+        ApkRejected.Reason.Version -> R.string.about_update_bad_version
+        null -> if (state.phase == DownloadPhase.Failed) R.string.about_update_error else R.string.about_update_install_hint
+    }
     Text(stringResource(note),
         Modifier.padding(top = 8.dp), style = MikaType.Caption, color = MikaTheme.colors.ink3)
 }

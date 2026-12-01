@@ -485,4 +485,55 @@ class PhoneSetupFlowTest {
         assertFalse(PhoneSetupFlow.unavailable(noWay.copy(restart = HelperRestart.Shizuku)))
         assertTrue(PhoneSetupFlow.unavailable(true, true, BuiltinShellStatus.NotPaired, HelperRestart.None))
     }
+
+    // ---------- 安卓 12 以下(无无线配对):激活助手一步换义,状态机按 wirelessCapable/shizukuReady 走 ----------
+
+    /** 12 以下走到激活一步:停在无线调试那一步(换义成「激活助手」);配对一步还没轮到;无线调试开关读没读都不影响。 */
+    @Test
+    fun belowTwelveTurnsWirelessStepIntoActivationAndIgnoresTheSwitch() {
+        val v = PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false))
+        assertEquals(SetupPhase.Guide, v.phase)
+        assertEquals(SetupStep.WirelessDebugging, v.current)
+        assertEquals(StepMark.Current, v.marks[SetupStep.WirelessDebugging])
+        // 那一步不再是「打开无线调试」:开关读到关着、读不到,都照样停在激活,不退回去也不卡住
+        assertEquals(SetupStep.WirelessDebugging, PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false, wirelessDebugging = false)).current)
+        assertEquals(SetupStep.WirelessDebugging, PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false, wirelessDebugging = null)).current)
+    }
+
+    /** Shizuku 就绪、引擎起助手(正在连接/已运行):激活一步自动打勾,配对一步记作跳过。 */
+    @Test
+    fun belowTwelveTicksActivationAndSkipsPairingWhenConnectingOrDone() {
+        val connecting = PhoneSetupFlow.view(
+            switchesOn.copy(wirelessCapable = false, shizukuReady = true, status = BuiltinShellStatus.Connecting),
+        )
+        assertEquals(SetupPhase.Working, connecting.phase)
+        assertEquals(StepMark.Done, connecting.marks[SetupStep.WirelessDebugging])
+        assertEquals(StepMark.Skipped, connecting.marks[SetupStep.PairingCode])
+        val running = PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false, shizukuReady = true, status = BuiltinShellStatus.Running))
+        assertEquals(SetupPhase.Success, running.phase)
+        assertEquals(StepMark.Skipped, running.marks[SetupStep.PairingCode])
+        assertEquals(StepMark.Done, running.marks[SetupStep.WirelessDebugging])
+    }
+
+    /** 12 以下助手起失败:落回激活一步说原因(不是配对);到了激活一步(或正在连接)就给 USB 命令卡片。 */
+    @Test
+    fun belowTwelveFailureLandsOnActivationAndOffersTheUsbCommand() {
+        val startFailed = BuiltinShellStatus.Failed(BuiltinShellFailure.HelperStartFailed)
+        val v = PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false, status = startFailed))
+        assertEquals(SetupPhase.Failed, v.phase)
+        assertEquals(SetupStep.WirelessDebugging, v.current)
+        assertEquals(startFailed, v.failure)
+        // 激活界面本身就有命令卡片:走到激活一步(或正在连接)就给
+        assertTrue(PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false)).usbFallback)
+        assertTrue(PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false, status = BuiltinShellStatus.Connecting)).usbFallback)
+        // 成功了就不给
+        assertFalse(PhoneSetupFlow.view(switchesOn.copy(wirelessCapable = false, status = BuiltinShellStatus.Running)).usbFallback)
+    }
+
+    /** 前两步(开发者选项、USB 调试)电脑激活也要用:没做完时 USB 命令卡片不提前出现。 */
+    @Test
+    fun belowTwelveDoesNotOfferUsbBeforeTheFirstTwoStepsAreDone() {
+        assertFalse(PhoneSetupFlow.view(fresh.copy(wirelessCapable = false)).usbFallback)
+        assertFalse(PhoneSetupFlow.view(fresh.copy(developerOptions = true, wirelessCapable = false)).usbFallback)
+    }
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.Problem
+import com.wangzan101.mika.settings.PhoneChannelMode
 import com.wangzan101.mika.settings.SystemStatus
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.DetailNote
@@ -54,6 +55,9 @@ fun PhoneOpsScreen(
     onRepair: () -> Unit,
     onUnpair: () -> Unit,
     onBack: () -> Unit,
+    /** 手机操控走哪条通道(自动/助手/主屏);12 以下自动会退主屏,助手经 Shizuku/USB 命令起。 */
+    channel: PhoneChannelMode = PhoneChannelMode.Auto,
+    onSelectChannel: (PhoneChannelMode) -> Unit = {},
     onSelectTransport: (ShellTransport) -> Unit = {},
     onGrantShizuku: () -> Unit = {},
     onOpenShizukuGuide: () -> Unit = {},
@@ -71,8 +75,8 @@ fun PhoneOpsScreen(
                 onClick = check.problems.firstOrNull { it is Problem.Accessibility }?.let { { onProblem(it) } },
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
             ) { RowValue(a11yText, a11yTone) }
-            // 安卓 12 以下手机功能不可用,不列这一行(系统版本那一行已说明)
-            if (status.sdkInt >= Prerequisites.MIN_SDK) {
+            // 助手与 Shizuku 行全版本列出:12+ 无线调试起,12 以下 Shizuku/电脑 USB 命令起的是同一条助手管线
+            run {
                 val helper = status.builtinShell
                 val (hText, hTone) = PhoneSetupCopy.statusValue(helper)
                 val reconnect = PhoneSetupCopy.canReconnect(helper)
@@ -112,7 +116,9 @@ fun PhoneOpsScreen(
                     modifier = Modifier.testTag("phone-shizuku-status").focusHighlightTarget(SettingsFocusKey.SHIZUKU),
                 ) { RowChevron() }
             }
-            val tooOld = status.sdkInt < Prerequisites.MIN_SDK
+            // 12 以下助手在跑(Shizuku/USB 命令起的)或主屏通道已授权时手机操作照样能用,不再亮「不支持」
+            val tooOld = status.sdkInt < Prerequisites.MIN_SDK &&
+                status.builtinShell != BuiltinShellStatus.Running && !status.screenRecording
             val focusWarning = Problem.FocusMayLeak in check.problems
             ListRow(
                 MikaIcons.Phone, stringResource(R.string.settings_system_version),
@@ -134,19 +140,43 @@ fun PhoneOpsScreen(
                 }
             }
         }
-        if (status.sdkInt >= Prerequisites.MIN_SDK) {
+        // 12 以下没有无线调试可选;Shizuku、传输选择、手机数据和修复照样可用
+        run {
+            GroupLabel(stringResource(R.string.phone_channel_mode_title))
+            GroupCard {
+                Box(Modifier.fillMaxWidth()) {
+                    // 通道三选一(自动/只用助手/只用主屏):其余页面一样用分段控件
+                    val channelOptions = listOf(
+                        PhoneChannelMode.Auto to stringResource(R.string.phone_channel_auto),
+                        PhoneChannelMode.Helper to stringResource(R.string.phone_channel_helper),
+                        PhoneChannelMode.MainScreen to stringResource(R.string.phone_channel_mainscreen),
+                    )
+                    SegmentedControl(
+                        channelOptions.map { it.second },
+                        channelOptions.indexOfFirst { it.first == channel },
+                        { onSelectChannel(channelOptions[it].first) },
+                        Modifier.padding(12.dp),
+                        tags = channelOptions.map { "phone-channel-${it.first.name}" },
+                    )
+                }
+            }
+            FooterNote(stringResource(R.string.phone_channel_mode_sub))
+
             GroupLabel(stringResource(R.string.phone_transport_title))
             GroupCard {
                 Box(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.SHELL_TRANSPORT)) {
-                    // 固定三选一,和其它页面一样用分段控件
-                    val options = listOf(
-                        ShellTransport.Auto to stringResource(R.string.phone_transport_auto),
-                        ShellTransport.WirelessDebugging to stringResource(R.string.phone_transport_wireless),
-                        ShellTransport.Shizuku to stringResource(R.string.phone_transport_shizuku),
-                    )
+                    // 12 以下没有无线调试这一档,自动(Shizuku 优先)/Shizuku 两选一
+                    val options = buildList {
+                        add(ShellTransport.Auto to stringResource(R.string.phone_transport_auto))
+                        if (status.sdkInt >= Prerequisites.MIN_SDK) {
+                            add(ShellTransport.WirelessDebugging to stringResource(R.string.phone_transport_wireless))
+                        }
+                        add(ShellTransport.Shizuku to stringResource(R.string.phone_transport_shizuku))
+                    }
+                    val selected = options.indexOfFirst { it.first == status.shellTransport }.takeIf { it >= 0 } ?: 0
                     SegmentedControl(
                         options.map { it.second },
-                        options.indexOfFirst { it.first == status.shellTransport },
+                        selected,
                         { onSelectTransport(options[it].first) },
                         Modifier.padding(12.dp),
                         tags = options.map { "phone-transport-${it.first.name}" },
@@ -192,13 +222,16 @@ fun PhoneOpsScreen(
                 ListRow(MikaIcons.Link, PhoneSetupCopy.REPAIR, first = true, onClick = onRepair) {
                     RowChevron()
                 }
-                val paired = status.wirelessPaired ?: (status.builtinShell != BuiltinShellStatus.NotPaired)
-                ListRow(
-                    MikaIcons.Close, PhoneSetupCopy.UNPAIR,
-                    titleColor = if (paired) MikaTheme.colors.bad else MikaTheme.colors.ink3,
-                    tone = if (paired) TileTone.Bad else TileTone.Neutral,
-                    onClick = if (paired) ({ confirmUnpair = true }) else null,
-                )
+                // 解除配对只对 12+ 的无线配对有意义
+                if (status.sdkInt >= Prerequisites.MIN_SDK) {
+                    val paired = status.wirelessPaired ?: (status.builtinShell != BuiltinShellStatus.NotPaired)
+                    ListRow(
+                        MikaIcons.Close, PhoneSetupCopy.UNPAIR,
+                        titleColor = if (paired) MikaTheme.colors.bad else MikaTheme.colors.ink3,
+                        tone = if (paired) TileTone.Bad else TileTone.Neutral,
+                        onClick = if (paired) ({ confirmUnpair = true }) else null,
+                    )
+                }
             }
             DetailNote(
                 PhoneSetupCopy.usageSummary(status.helperRestart),

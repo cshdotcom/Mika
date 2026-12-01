@@ -46,6 +46,8 @@
     <string name="about_update_working">Đang xử lý…</string>
     <string name="about_update_install_hint">Khi tải xong, nhấn “Cài đặt bản cập nhật” và xác nhận trong trình cài đặt hệ thống. Có thể bạn cần cho phép Mika cài đặt ứng dụng không rõ nguồn gốc trước.</string>
     <string name="about_update_error">Tải xuống hoặc cài đặt chưa hoàn tất. Vui lòng thử lại sau.</string>
+    <string name="about_update_verifying">Đang kiểm tra gói đã tải xuống…</string>
+    <string name="about_update_bad_version">Phiên bản của gói không khớp với bản phát hành này. Gói đã bị xóa; vui lòng chờ bản phát hành tiếp theo.</string>
     <string name="about_update_bad_file">Gói đã tải không đầy đủ hoặc không khớp với bản phát hành. Gói đã bị xóa; vui lòng tải lại.</string>
     <string name="about_update_not_newer">Gói đã tải không mới hơn Mika đã cài đặt. Gói đã bị xóa.</string>
     <string name="about_update_bad_signer">Gói này được ký khác với Mika đã cài đặt nên không thể cập nhật cho Mika. Gói đã bị xóa. Nếu bạn tự build Mika, hãy gỡ cài đặt trước, rồi cài phiên bản chính thức.</string>

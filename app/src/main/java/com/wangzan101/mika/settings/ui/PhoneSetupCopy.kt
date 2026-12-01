@@ -81,14 +81,17 @@ object PhoneSetupCopy {
     val DEV_MANUAL: String get() = tr(R.string.phone_dev_manual)
     val TROUBLE: String get() = tr(R.string.phone_trouble)
 
-    /** 当前一步「遇到问题?」里收着的几行:少见的情况怎么办。 */
-    fun trouble(s: SetupStep, assistedDeveloper: Boolean, autoRead: Boolean): List<String> = when (s) {
+    /** 当前一步「遇到问题?」里收着的几行:少见的情况怎么办。[wirelessCapable] 为假时激活一步的麻烦按 USB 命令/Shizuku 的路数说。 */
+    fun trouble(s: SetupStep, assistedDeveloper: Boolean, autoRead: Boolean, wirelessCapable: Boolean = true): List<String> = when (s) {
         SetupStep.DeveloperOptions ->
             if (assistedDeveloper) listOf(tr(R.string.phone_trouble_lock))
             else listOf(tr(R.string.phone_trouble_dev), tr(R.string.phone_trouble_lock))
         SetupStep.UsbDebugging -> listOf(tr(R.string.phone_trouble_usb_ok), tr(R.string.phone_trouble_usb_cable))
         SetupStep.Accessibility -> listOf(tr(R.string.phone_trouble_a11y_overlay))
-        SetupStep.WirelessDebugging -> listOf(tr(R.string.phone_trouble_wireless_allow), tr(R.string.phone_trouble_wireless_wifi))
+        // 12 以下这一步换义成「激活助手」(Shizuku/USB 命令):麻烦也是 USB 调试和数据线的,不是无线网络的
+        SetupStep.WirelessDebugging -> if (wirelessCapable)
+            listOf(tr(R.string.phone_trouble_wireless_allow), tr(R.string.phone_trouble_wireless_wifi))
+            else listOf(tr(R.string.phone_trouble_usb_ok), tr(R.string.phone_trouble_usb_cable))
         SetupStep.PairingCode -> if (autoRead) listOf(AUTO_READ_FALLBACK) else emptyList()
         SetupStep.Connect -> emptyList()
     }
@@ -127,7 +130,7 @@ object PhoneSetupCopy {
         else -> tr(R.string.phone_suspect_wireless_off)
     }
 
-    fun goBackTo(s: SetupStep): String = tr(R.string.phone_suspect_go_back, step(s).title)
+    fun goBackTo(s: SetupStep, wirelessCapable: Boolean = true): String = tr(R.string.phone_suspect_go_back, step(s, wirelessCapable).title)
     val PORT_FOUND: String get() = tr(R.string.phone_port_found)
     val NEED_NOTIFICATIONS: String get() = tr(R.string.phone_need_notif)
     val ALLOW_NOTIFICATIONS: String get() = tr(R.string.explain_notif)

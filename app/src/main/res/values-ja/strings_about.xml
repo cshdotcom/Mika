@@ -46,6 +46,8 @@
     <string name="about_update_working">処理中…</string>
     <string name="about_update_install_hint">ダウンロードが終わったら「アップデートをインストール」をタップし、システムのインストール画面で確認してください。先に Mika に不明なアプリのインストールを許可する必要がある場合があります。</string>
     <string name="about_update_error">ダウンロードまたはインストールが完了しませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="about_update_verifying">ダウンロードしたパッケージを確認中…</string>
+    <string name="about_update_bad_version">パッケージのバージョンがこのリリースと一致しません。削除しました。次のリリースをお待ちください。</string>
     <string name="about_update_bad_file">ダウンロードしたパッケージが不完全か、リリースと一致しません。削除しましたので、もう一度ダウンロードしてください。</string>
     <string name="about_update_not_newer">ダウンロードしたパッケージは、インストール済みの Mika より新しくありません。削除しました。</string>
     <string name="about_update_bad_signer">このパッケージはインストール済みの Mika と署名が異なるため、上書きできません。削除しました。自分でビルドした Mika の場合は、先にアンインストールしてから公式版をインストールしてください。</string>

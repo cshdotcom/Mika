@@ -1,7 +1,9 @@
 package com.wangzan101.mika.about
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -65,8 +67,17 @@ class ApkIntegrityTest {
 
     @Test fun archiveVersionMustMatchRelease() {
         ApkIntegrity.requireReleaseVersion("0.3.0", "v0.3.0")
-        rejects { ApkIntegrity.requireReleaseVersion("0.2.0", "v0.3.0") }
-        rejects { ApkIntegrity.requireReleaseVersion(null, "v0.3.0") }
+        rejects(ApkRejected.Reason.Version) { ApkIntegrity.requireReleaseVersion("0.2.0", "v0.3.0") }
+        rejects(ApkRejected.Reason.Version) { ApkIntegrity.requireReleaseVersion(null, "v0.3.0") }
+    }
+
+    /** 版本、签名这类拒绝与来源无关:换来源重下同一个包也不会通过;包一层给下载引擎识别。 */
+    @Test fun intrinsicRejectionsAreMarkedForTheEngine() {
+        assertFalse(ApkRejected.Reason.Corrupt.intrinsic)
+        for (reason in ApkRejected.Reason.entries) assertEquals(reason != ApkRejected.Reason.Corrupt, reason.intrinsic)
+        val wrapped = ApkIntrinsicRejected(ApkRejected(ApkRejected.Reason.NotNewer))
+        assertTrue(wrapped is com.wangzan101.mika.download.IntrinsicRejection)
+        assertEquals(ApkRejected.Reason.NotNewer, wrapped.rejected.reason)
     }
 
     @Test fun signerMustMatchInstalledOrCarryItInHistory() {
@@ -94,13 +105,13 @@ class ApkIntegrityTest {
         assertEquals(100, ApkDownloadState(bytes = 101, total = 100).percent)
     }
 
-    private fun rejects(block: () -> Unit) {
+    private fun rejects(expected: ApkRejected.Reason = ApkRejected.Reason.Corrupt, block: () -> Unit) {
         try {
             block()
         } catch (_: IllegalArgumentException) {
             return
         } catch (e: ApkRejected) {
-            assertEquals(ApkRejected.Reason.Corrupt, e.reason)
+            assertEquals(expected, e.reason)
             return
         }
         throw AssertionError("应拒绝不可信或不完整的 APK")

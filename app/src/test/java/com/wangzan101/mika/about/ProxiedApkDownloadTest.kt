@@ -146,6 +146,22 @@ class ProxiedApkDownloadTest {
         assertEquals(2, proxy.requestCount)
     }
 
+    /** 与来源无关的拒绝(版本、签名):不换来源重下,任务直接失败,拒绝原因带进状态给界面显示。 */
+    @Test fun intrinsicRejectionFailsWithoutNextSourceAndCarriesReason() = runTest {
+        proxy.enqueue(MockResponse().setBody("same"))
+        val target = File(dir, "intrinsic.apk")
+        val d = ProxiedApkDownload(client(), this)
+        d.start(listOf("http://mirror.test/mika.apk", "http://releases.example.test/mika.apk"), target) {
+            throw ApkIntrinsicRejected(ApkRejected(ApkRejected.Reason.NotNewer))
+        }
+        advanceUntilIdle()
+        assertEquals(1, proxy.requestCount)
+        val state = d.state(target)
+        assertEquals(DownloadPhase.Failed, state.phase)
+        assertEquals(ApkRejected.Reason.NotNewer, state.rejection)
+        assertFalse(target.exists())
+    }
+
     @Test fun missingMetadataStillFallsBackOnApkIdentityFailures() = runTest {
         for ((reason, size) in ApkRejected.Reason.entries.flatMap { reason -> listOf(reason to null, reason to 4L) }) {
             proxy.enqueue(MockResponse().setBody("bad!"))

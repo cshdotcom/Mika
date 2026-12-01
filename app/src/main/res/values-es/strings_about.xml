@@ -46,6 +46,8 @@
     <string name="about_update_working">Trabajando…</string>
     <string name="about_update_install_hint">Cuando se descargue, toca “Instalar actualización” y confirma en el instalador del sistema. Puede que primero tengas que permitir que Mika instale apps desconocidas.</string>
     <string name="about_update_error">La descarga o la instalación no se completó. Inténtalo de nuevo más tarde.</string>
+    <string name="about_update_verifying">Comprobando el paquete descargado…</string>
+    <string name="about_update_bad_version">La versión del paquete no coincide con esta publicación. Se eliminó; espera la próxima publicación.</string>
     <string name="about_update_bad_file">El paquete descargado está incompleto o no coincide con la versión publicada. Se eliminó; descárgalo de nuevo.</string>
     <string name="about_update_not_newer">El paquete descargado no es más reciente que el Mika instalado. Se eliminó.</string>
     <string name="about_update_bad_signer">Este paquete está firmado de forma distinta al Mika instalado, así que no puede actualizarlo. Se eliminó. Si compilaste Mika tú mismo, desinstálalo primero y luego instala la versión oficial.</string>
