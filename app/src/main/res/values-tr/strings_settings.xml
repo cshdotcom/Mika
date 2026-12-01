@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="language_title">Dil</string>
     <string name="language_prompt_title">Dil</string>
     <string name="language_prompt_hint">Mika\'nın düşünmek, adımları açıklamak ve yanıt vermek için kullanacağı dili seçin.</string>
@@ -51,7 +53,7 @@
     <string name="settings_keep_on">Ekranı açık tut</string>
     <string name="settings_mute">Kullanılan uygulamayı sessize al</string>
     <string name="settings_animations_off">Çalışırken sistem animasyonlarını kapat</string>
-    <string name="settings_animations_off_summary">Ekranlar sistem animasyonlarını beklemeden geçer; görevler bitince ayarlarınız geri yüklenir</string>
+    <string name="settings_animations_off_summary">Ekranlar daha hızlı geçer, ancak görevler sürerken kullandığınız uygulamalar dahil tüm telefonda animasyonlar kapanır; görevler bitince ayarlarınız geri yüklenir</string>
     <string name="settings_pace">Çalışma hızı</string>
     <string name="settings_pace_fast">Hızlı (varsayılan)</string>
     <string name="settings_pace_fast_detail">Adımlar arasında bekleme yok; metin bir seferde doldurulur</string>
@@ -281,7 +283,6 @@
         <item quantity="one">%1$d dakika</item>
         <item quantity="other">%1$d dakika</item>
     </plurals>
-
     <string name="settings_sandbox_budget">Görev başına bilgi işlem ortamı süre sınırı</string>
     <string name="settings_sandbox_budget_sub">Bir görevde ortam komutlarının toplam çalışma süresi (bağımlılık kurma, derleme gibi). Varsayılan 30 dakika; değişiklik sonraki görevden itibaren geçerli olur.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -300,7 +301,6 @@
         <item quantity="one">%1$d GB</item>
         <item quantity="other">%1$d GB</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -320,4 +320,6 @@
     <string name="settings_search_empty">Eşleşen ayar yok</string>
     <string name="settings_splash_skip">Açılış reklamlarını atla</string>
     <string name="settings_splash_skip_sub">Açtığınız uygulama açılış reklamı gösterdiğinde \"Atla\"ya dokunur</string>
+    <string name="mcp_oauth_page_ok">Oturum açıldı. Mika\'ya dönebilirsiniz.</string>
+    <string name="mcp_oauth_page_failed">Oturum açma başarısız. Mika\'ya dönüp tekrar deneyin.</string>
 </resources>

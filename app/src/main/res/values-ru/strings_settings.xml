@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="settings_personal_start">Открывать личного помощника при запуске</string>
     <string name="language_title">Язык</string>
     <string name="language_prompt_title">Язык</string>
@@ -55,7 +57,7 @@
     <string name="settings_keep_on">Не выключать экран</string>
     <string name="settings_mute">Отключать звук используемого приложения</string>
     <string name="settings_animations_off">Отключать анимации во время работы</string>
-    <string name="settings_animations_off_summary">Экраны переключаются без ожидания системных анимаций; ваши настройки восстанавливаются после задачи</string>
+    <string name="settings_animations_off_summary">Экраны переключаются быстрее, но пока идёт задача, анимации выключены на всём телефоне, в том числе в приложениях, которыми вы пользуетесь; настройки восстанавливаются после задачи</string>
     <string name="settings_pace">Темп работы</string>
     <string name="settings_pace_fast">Быстрый (по умолчанию)</string>
     <string name="settings_pace_fast_detail">Без пауз между шагами; текст вводится сразу</string>
@@ -293,7 +295,6 @@
         <item quantity="many">%1$d минут</item>
         <item quantity="other">%1$d минуты</item>
     </plurals>
-
     <string name="settings_sandbox_budget">Лимит времени среды вычислений на задачу</string>
     <string name="settings_sandbox_budget_sub">Суммарное время выполнения команд среды в одной задаче (установка зависимостей, сборка и т. п.). По умолчанию 30 минут; изменение действует со следующей задачи.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -318,7 +319,6 @@
         <item quantity="many">%1$d ГБ</item>
         <item quantity="other">%1$d ГБ</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -338,4 +338,6 @@
     <string name="settings_search_empty">Подходящие настройки не найдены</string>
     <string name="settings_splash_skip">Пропускать рекламу при запуске</string>
     <string name="settings_splash_skip_sub">Нажимать «Пропустить», когда открытое приложение показывает рекламу при запуске</string>
+    <string name="mcp_oauth_page_ok">Вход выполнен. Можно вернуться в Mika.</string>
+    <string name="mcp_oauth_page_failed">Не удалось войти. Вернитесь в Mika и повторите попытку.</string>
 </resources>

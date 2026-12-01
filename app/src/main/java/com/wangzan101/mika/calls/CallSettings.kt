@@ -60,6 +60,7 @@ class CallSettings(
         val committed = prefs.edit()
             .putBoolean("enabled", next.enabled)
             .putBoolean("summary_enabled", next.summaryEnabled)
+            .putBoolean("record_audio", next.recordAudio)
             .putBoolean("auto_answer", next.autoAnswer)
             .putBoolean(BACKGROUND_AUTHORIZED, next.backgroundStandbyAuthorized)
             .putInt("auto_answer_delay_seconds", next.autoAnswerDelaySeconds)
@@ -151,6 +152,7 @@ class CallSettings(
             audioVerified = verified,
             credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null,
             summaryEnabled = prefs.getBoolean("summary_enabled", false),
+            recordAudio = prefs.getBoolean("record_audio", false),
             greeting = CallPolicy.migrateDefaultGreeting(prefs.getString("greeting", defaults.greeting).orEmpty())
                 .take(CallPolicy.MAX_GREETING_CHARS),
             systemPrompt = prefs.getString("prompt", "").orEmpty().take(CallPolicy.MAX_PROMPT_CHARS),

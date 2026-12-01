@@ -6,8 +6,10 @@ import com.wangzan101.mika.capsule.CapsuleCardScale
 import com.wangzan101.mika.capsule.CapsuleDock
 import com.wangzan101.mika.capsule.CardDocking
 import com.wangzan101.mika.capsule.CapsuleIdleOpacity
+import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.capsule.DockSide
+import com.wangzan101.mika.capsule.LaunchSlot
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
@@ -188,8 +190,11 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(MUTE_TARGET, on).commit()
     }
 
-    /** 干活时关掉系统动画、结束后还原(见 [com.wangzan101.mika.task.AnimationHold]);默认开,用户可以关。 */
-    fun animationsOffInTasks(): Boolean = prefs.getBoolean(ANIMATIONS_OFF, true)
+    /**
+     * 干活时关掉系统动画、结束后还原(见 [com.wangzan101.mika.task.AnimationHold]);默认关,用户可以开。
+     * 系统动画是整台手机共用的:任务在后台屏上跑时用户还在用手机,开着会让用户自己切页面也没有动画。
+     */
+    fun animationsOffInTasks(): Boolean = prefs.getBoolean(ANIMATIONS_OFF, false)
 
     fun setAnimationsOffInTasks(on: Boolean) {
         prefs.edit().putBoolean(ANIMATIONS_OFF, on).commit()
@@ -453,15 +458,47 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
 
+    /** 点开胶囊后扇形里能换的那四格,按从上到下的顺序;没存过或存坏了就是默认四个。 */
+    fun capsuleSlots(): List<LaunchSlot> = CapsuleLauncher.parse(prefs.getString(CAPSULE_SLOTS, null))
+
+    fun setCapsuleSlots(slots: List<LaunchSlot>) {
+        prefs.edit().putString(CAPSULE_SLOTS, CapsuleLauncher.format(slots)).commit()
+    }
+
+    fun capsuleSlotsChanges(): Flow<List<LaunchSlot>> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == CAPSULE_SLOTS) trySend(capsuleSlots())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        send(capsuleSlots())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
+
+    /** 长按胶囊直接说话;默认开。 */
+    fun capsuleHoldToTalk(): Boolean = prefs.getBoolean(CAPSULE_HOLD_TO_TALK, true)
+    fun setCapsuleHoldToTalk(on: Boolean) { prefs.edit().putBoolean(CAPSULE_HOLD_TO_TALK, on).commit() }
+    fun capsuleHoldToTalkChanges(): Flow<Boolean> = booleanChanges(CAPSULE_HOLD_TO_TALK, ::capsuleHoldToTalk)
+
     /**
      * 用户点了「完全退出」,要到下次打开 Mika 的界面为止([com.wangzan101.mika.MikaQuit])。
      * 在这期间进程可能被无障碍服务重新拉起:胶囊不画、后台服务不补起、自动恢复也不做,直到用户自己打开 App。
      */
     fun quitRequested(): Boolean = prefs.getBoolean(QUIT_REQUESTED, false)
 
-    fun setQuitRequested(on: Boolean) {
-        prefs.edit().putBoolean(QUIT_REQUESTED, on).commit()
+    /** [keepSchedules]:定时任务跑完后的自动退出,定时任务的闹钟照排,到点自己恢复([com.wangzan101.mika.MikaQuit.exitAfterSchedule])。 */
+    fun setQuitRequested(on: Boolean, keepSchedules: Boolean = false) {
+        prefs.edit().putBoolean(QUIT_REQUESTED, on).putBoolean(QUIT_KEEPS_SCHEDULES, on && keepSchedules).commit()
     }
+
+    /** 这次退出保留了定时任务的闹钟(定时任务跑完后自动退的)。 */
+    fun quitKeepsSchedules(): Boolean = prefs.getBoolean(QUIT_KEEPS_SCHEDULES, false)
+
+    /** 定时任务的闹钟此刻该不该撤掉:用户点了「完全退出」才撤,定时任务跑完后的自动退出不撤。 */
+    fun schedulesSuspended(): Boolean = quitRequested() && !quitKeepsSchedules()
+
+    /** 定时任务跑完、手上没别的事时自动退出 Mika;默认关(#962)。 */
+    fun exitAfterScheduled(): Boolean = prefs.getBoolean(EXIT_AFTER_SCHEDULED, false)
+    fun setExitAfterScheduled(on: Boolean) { prefs.edit().putBoolean(EXIT_AFTER_SCHEDULED, on).commit() }
 
     /** 退出标记的当前值,之后每次改动再发一次。 */
     fun quitChanges(): Flow<Boolean> = callbackFlow {
@@ -565,7 +602,11 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val CAPSULE_HIDE_FULLSCREEN = "capsule_hide_fullscreen"
         private const val CAPSULE_IDLE_OPACITY = "capsule_idle_opacity"
         private const val CAPSULE_CARD_SCALE = "capsule_card_scale"
+        private const val CAPSULE_SLOTS = "capsule_slots"
+        private const val CAPSULE_HOLD_TO_TALK = "capsule_hold_to_talk"
         private const val QUIT_REQUESTED = "quit_requested"
+        private const val QUIT_KEEPS_SCHEDULES = "quit_keeps_schedules"
+        private const val EXIT_AFTER_SCHEDULED = "exit_after_scheduled"
         private const val CAPSULE_SIDE = "capsule_side"
         private const val CAPSULE_HEIGHT = "capsule_height"
         private const val CAPSULE_CARD_HEIGHT = "capsule_card_height"

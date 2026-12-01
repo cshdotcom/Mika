@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">Include all incoming numbers</string>
     <string name="calls_all_note">Includes numbers outside the list and unknown callers</string>
     <string name="calls_allowlist">Allowed incoming numbers</string>
-    <string name="calls_privacy_note">Call audio is sent to the selected voice service only during AI handling. No audio recordings are saved. Transcripts stay encrypted on this phone; use Take over at any time.</string>
+    <string name="calls_privacy_note">Call audio is sent to the selected voice service only during AI handling. Audio is not recorded unless you turn on call recording in Call settings. Transcripts stay encrypted on this phone; use Take over at any time.</string>
     <string name="calls_history_empty">No AI call records yet</string>
     <string name="calls_collapse">Collapse</string>
     <string name="calls_transcript">Show transcript</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">Handed off to dialer</string>
     <string name="calls_result_answer_canceled">AI answering canceled</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">Call companion mode is set up; call audio on this phone model still needs to be verified separately</string>
+    <string name="calls_turned_off_dialer_works">AI phone calls are off; the system dialer works as usual</string>
 </resources>

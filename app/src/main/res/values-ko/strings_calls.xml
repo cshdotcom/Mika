@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">모든 수신 전화 받기</string>
     <string name="calls_all_note">목록에 없는 번호와 발신 번호가 표시되지 않는 전화도 포함됩니다</string>
     <string name="calls_allowlist">자동 응답을 허용할 번호</string>
-    <string name="calls_privacy_note">AI가 통화하는 동안에만 통화 음성이 선택한 음성 서비스으로 전송됩니다. 녹음은 저장되지 않습니다. 통화 텍스트는 이 휴대전화에 암호화되어 저장되며, 언제든 직접 통화할 수 있습니다.</string>
+    <string name="calls_privacy_note">AI가 통화하는 동안에만 통화 음성이 선택한 음성 서비스으로 전송됩니다. 녹음은 기본적으로 저장되지 않으며 전화 설정에서 켤 수 있습니다. 통화 텍스트는 이 휴대전화에 암호화되어 저장되며, 언제든 직접 통화할 수 있습니다.</string>
     <string name="calls_history_empty">아직 AI 통화 기록이 없습니다</string>
     <string name="calls_collapse">접기</string>
     <string name="calls_transcript">통화 텍스트 보기</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">AI 중지, 기본 전화 앱으로 전환됨</string>
     <string name="calls_result_answer_canceled">AI 응대 취소됨</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">통화 컴패니언을 설정했습니다. 이 기기의 통화 오디오 지원은 따로 확인해야 합니다</string>
+    <string name="calls_turned_off_dialer_works">AI 전화를 껐습니다. 기본 전화 앱은 평소처럼 작동합니다</string>
 </resources>

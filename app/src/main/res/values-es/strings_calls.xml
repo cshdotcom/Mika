@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">Incluir todos los números entrantes</string>
     <string name="calls_all_note">Incluye números que no están en la lista y llamadas con número oculto</string>
     <string name="calls_allowlist">Números autorizados para la respuesta automática</string>
-    <string name="calls_privacy_note">El audio solo se envía a tu servicio de voz mientras la IA atiende la llamada. No se guardan grabaciones. Las transcripciones se guardan cifradas en este teléfono; puedes tomar el control en cualquier momento.</string>
+    <string name="calls_privacy_note">El audio solo se envía a tu servicio de voz mientras la IA atiende la llamada. No se guardan grabaciones salvo que actives la grabación en los ajustes de llamadas. Las transcripciones se guardan cifradas en este teléfono; puedes tomar el control en cualquier momento.</string>
     <string name="calls_history_empty">Todavía no hay llamadas con IA en el historial</string>
     <string name="calls_collapse">Contraer</string>
     <string name="calls_transcript">Mostrar transcripción</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">Transferida al marcador</string>
     <string name="calls_result_answer_canceled">Respuesta de IA cancelada</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">El modo acompañante de llamadas está configurado; el audio de llamadas en este modelo aún debe verificarse por separado</string>
+    <string name="calls_turned_off_dialer_works">Las llamadas con IA están desactivadas; el marcador del sistema funciona como siempre</string>
 </resources>

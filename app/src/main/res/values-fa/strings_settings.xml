@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
+
+
+
+
+
+
+
+
+
+
+
     <string name="language_title">زبان</string>
     <string name="language_prompt_title">زبان</string>
     <string name="language_prompt_hint">زبانی را که Mika برای فکر کردن، توضیح مراحل و پاسخ‌ها استفاده می‌کند انتخاب کنید.</string>
@@ -7,17 +20,6 @@
     <string name="language_prompt_confirm">تأیید</string>
     <string name="language_prompt_dismiss">فعلاً نه</string>
     <string name="language_system">پیروی از زبان سیستم</string>
-
-
-
-
-
-
-
-
-
-
-
     <string name="settings_language_appearance">زبان و ظاهر</string>
     <string name="settings_personal_start">باز کردن دستیار شخصی هنگام راه‌اندازی</string>
     <string name="settings_model">مدل</string>
@@ -62,7 +64,7 @@
     <string name="settings_keep_on">روشن نگه داشتن صفحه</string>
     <string name="settings_mute">بی‌صدا کردن برنامهٔ در حال استفاده</string>
     <string name="settings_animations_off">خاموش کردن پویانمایی‌ها هنگام کار</string>
-    <string name="settings_animations_off_summary">صفحه‌ها بدون انتظار برای پویانمایی سیستم عوض می‌شوند؛ تنظیمات شما پس از پایان کار برمی‌گردد</string>
+    <string name="settings_animations_off_summary">صفحه‌ها سریع‌تر عوض می‌شوند، اما در حین کار پویانمایی در کل گوشی خاموش است، حتی در برنامه‌هایی که خودتان استفاده می‌کنید؛ تنظیمات شما پس از پایان کار برمی‌گردد</string>
     <string name="settings_pace">سرعت انجام کار</string>
     <string name="settings_pace_fast">سریع (پیش‌فرض)</string>
     <string name="settings_pace_fast_detail">بدون مکث بین مراحل؛ متن یک‌جا وارد می‌شود</string>
@@ -292,7 +294,6 @@
         <item quantity="one">%1$d دقیقه</item>
         <item quantity="other">%1$d دقیقه</item>
     </plurals>
-
     <string name="settings_sandbox_budget">محدودیت زمان محیط پردازش برای هر کار</string>
     <string name="settings_sandbox_budget_sub">مجموع زمان اجرای فرمان‌های محیط در یک کار (نصب وابستگی‌ها، ساخت و مانند آن). پیش‌فرض ۳۰ دقیقه است؛ تغییر از کار بعدی اعمال می‌شود.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -311,7 +312,6 @@
         <item quantity="one">%1$d گیگابایت</item>
         <item quantity="other">%1$d گیگابایت</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -331,4 +331,6 @@
     <string name="settings_search_empty">تنظیمات مطابقی یافت نشد</string>
     <string name="settings_splash_skip">رد کردن تبلیغ شروع</string>
     <string name="settings_splash_skip_sub">وقتی برنامه‌ای که باز می‌کنید تبلیغ شروع نشان می‌دهد، «رد کردن» را می‌زند</string>
+    <string name="mcp_oauth_page_ok">ورود انجام شد. می‌توانید به میکا برگردید.</string>
+    <string name="mcp_oauth_page_failed">ورود ناموفق بود. به میکا برگردید و دوباره تلاش کنید.</string>
 </resources>

@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">接聽所有來電</string>
     <string name="calls_all_note">包含名單外號碼及隱藏號碼的來電</string>
     <string name="calls_allowlist">允許自動接聽的來電號碼</string>
-    <string name="calls_privacy_note">僅在 AI 處理通話期間將音訊傳送至所選語音服務，不儲存錄音。通話逐字稿會加密儲存在這支手機上，隨時可親自接手。</string>
+    <string name="calls_privacy_note">僅在 AI 處理通話期間將音訊傳送至所選語音服務，預設不儲存錄音，可在電話設定中開啟。通話逐字稿會加密儲存在這支手機上，隨時可親自接手。</string>
     <string name="calls_history_empty">目前沒有 AI 通話紀錄</string>
     <string name="calls_collapse">收合</string>
     <string name="calls_transcript">顯示通話逐字稿</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">已停止 AI，通話交給系統撥號器</string>
     <string name="calls_result_answer_canceled">已取消本次 AI 接聽</string>
     <string name="calls_label_value">%1$s：%2$s</string>
+    <string name="calls_prepare_done">電話伴侶已設定；機型的通話音訊能力仍需單獨驗證</string>
+    <string name="calls_turned_off_dialer_works">AI 電話已關閉，系統撥號器照常運作</string>
 </resources>

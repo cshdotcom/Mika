@@ -121,6 +121,10 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
         canCue = canCue,
         languageTag = languageTag,
     )
+    // 通话录音(#820):设置里开了才录;挂断后在旁边合成加密,不拖住挂断
+    val recorder = if (settings.state.value.recordAudio) {
+        CallRecorder(recordings, w.id, session.inputSampleRate, session.outputSampleRate).also { r -> scope.launch { r.record() } }
+    } else null
     try {
         withTimeoutOrNull(remaining ?: Long.MAX_VALUE) {
             coroutineScope {
@@ -151,7 +155,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
                         }
                         val bytes = stats.getLong("downBytes")
                         if (!w.aiActive) {
-                            if (callAudioHasStarted(greeting, bytes, stats.getLong("upBytes"))) {
+                            if (callAudioHasStarted(greeting, bytes, stats.getLong("upBytes"), w.mediaCounters.heardOther())) {
                                 if (!notifications.show(w.id, notification, ringing = false)) {
                                     throw CallProblem("电话通知不可用，已交还系统")
                                 }
@@ -184,6 +188,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
                         },
                         sendDtmf = { digits -> onMain { sendCallDtmf(target, digits, owner = w) } },
                         desk = desk::execute,
+                        recorder = recorder,
                         onFinalTranscript = { role, text ->
                             if (work === w && w.stopReason.value == null && target.phase == CallPhase.ACTIVE &&
                                 liveCalls().singleOrNull() === target && liveTranscriptCallId == target.id &&
@@ -221,6 +226,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
             }
         }
     } finally {
+        recorder?.finish()
         // 通话结束:撤掉待回的问题和通知,迟到的回复不再转进来
         desk.close()
     }

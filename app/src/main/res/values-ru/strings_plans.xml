@@ -136,4 +136,6 @@
     <string name="plans_preauth_call_invalid">Введите номер телефона: от 7 до 15 цифр, можно начать с +</string>
     <string name="plans_completed_n">Выполнено %1$d</string>
     <string name="plans_none_completed">Завершённых разовых заданий пока нет</string>
+    <string name="plans_exit_after_title">Выходить из Mika после запланированных задач</string>
+    <string name="plans_exit_after_sub">Когда запланированная задача завершена и других задач нет, Mika закрывается и останавливает фоновые службы, включая подключение к компьютеру и WeChat. Следующая запланированная задача выполнится вовремя; откройте Mika, чтобы всё вернуть.</string>
 </resources>

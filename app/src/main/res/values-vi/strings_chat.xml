@@ -270,7 +270,7 @@
     <string name="chat_example_schedule_title">Đặt nhắc nhở hằng ngày</string>
     <string name="chat_example_pdf">Tóm tắt PDF bạn gửi thành một bản tóm tắt ngắn.</string>
     <string name="chat_example_schedule">Mỗi sáng lúc 8 giờ, nhắc tôi kiểm tra thời tiết.</string>
-    <string name="chat_empty_value">Chỉ một câu thôi, và tôi sẽ chạy các ứng dụng của bạn, duyệt web và hoàn thành việc đó.</string>
+    <string name="chat_empty_value">Chỉ cần một câu, Mika lo trọn việc cho bạn</string>
     <string name="saved_task_save">Lưu thành tác vụ</string>
     <string name="task_field_add">Thêm trường điền</string>
     <string name="task_field_name">Tên trường</string>

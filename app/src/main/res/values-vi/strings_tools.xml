@@ -91,4 +91,5 @@
     <string name="tool_sms_send">Gửi tin nhắn</string>
     <string name="tool_take_user_app">Tiếp quản ứng dụng trên màn hình của bạn</string>
     <string name="tool_present_to_user">Trả ứng dụng về màn hình của bạn</string>
+    <string name="tool_copy_media">Sao chép ảnh và tệp</string>
 </resources>

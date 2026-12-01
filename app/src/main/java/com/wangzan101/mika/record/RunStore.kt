@@ -159,6 +159,9 @@ class RunStore internal constructor(
     /** 删掉所有运行记录里的读屏画面,事件和小结留着(关掉「保留运行截图」时用)。 */
     fun clearScreens() {
         runDirs().forEach { File(it, "screens").deleteRecursively() }
+        externalDir()?.let { external ->
+            dirsIn(File(external, "runs")).forEach { File(it, "screens").deleteRecursively() }
+        }
     }
 
     private fun runDirs(): List<File> = dirsIn(root)

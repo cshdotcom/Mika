@@ -88,6 +88,8 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         promptTransform = { promptHook.transform(it) },
         // 助手断开、被挪走只在这一步用的是手机时才查
         gate = { w ->
+            // 记下任务要动屏幕了:之后 Mika 屏上冒出来的 App 才算任务打开的(见 AndroidScreen.openedByUser)
+            phone?.screen?.agentActAt = android.os.SystemClock.uptimeMillis()
             if (phoneScreen.acquired && dispatcher?.surface != WEB) phone?.screen?.let { phoneRuntime.awaitUserPick(it, taskGate, w) }
             // 等关卡期间发生过锁屏周期:按旧屏幕准备好的动作作废,执行入口换成说明结果喂回模型
             if (taskGate.pass({ phoneScreen.acquired && dispatcher?.surface != WEB }, w))

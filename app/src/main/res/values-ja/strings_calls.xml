@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">すべての着信に応答</string>
     <string name="calls_all_note">リストにない番号や非通知の着信も含みます</string>
     <string name="calls_allowlist">自動応答を許可する番号</string>
-    <string name="calls_privacy_note">通話音声は AI が対応している間だけ選択した音声サービスに送信されます。録音は保存されません。文字起こしは端末に暗号化して保存されます。いつでも自分で話すことができます。</string>
+    <string name="calls_privacy_note">通話音声は AI が対応している間だけ選択した音声サービスに送信されます。録音は既定では保存されず、通話設定でオンにできます。文字起こしは端末に暗号化して保存されます。いつでも自分で話すことができます。</string>
     <string name="calls_history_empty">AI 通話の履歴はまだありません</string>
     <string name="calls_collapse">折りたたむ</string>
     <string name="calls_transcript">文字起こしを表示</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">AI を停止し、標準の電話アプリへ引き継ぎました</string>
     <string name="calls_result_answer_canceled">AI 応答をキャンセルしました</string>
     <string name="calls_label_value">%1$s：%2$s</string>
+    <string name="calls_prepare_done">通話コンパニオンを設定しました。この機種の通話音声への対応は別途確認が必要です</string>
+    <string name="calls_turned_off_dialer_works">AI 電話をオフにしました。標準の電話アプリは通常どおり使えます</string>
 </resources>

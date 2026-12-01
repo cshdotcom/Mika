@@ -160,6 +160,17 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             }
         }
         FooterNote(tr(R.string.plans_footer))
+        // 定时任务跑完后退出 Mika(#962):默认关,闹钟照排
+        var exitAfter by remember { mutableStateOf(com.wangzan101.mika.settings.FeatureFlags.get(context).exitAfterScheduled()) }
+        GroupLabel("")
+        GroupCard {
+            ListRow(null, tr(R.string.plans_exit_after_title), tr(R.string.plans_exit_after_sub), first = true) {
+                MikaSwitch(exitAfter, { on ->
+                    com.wangzan101.mika.settings.FeatureFlags.get(context).setExitAfterScheduled(on)
+                    exitAfter = on
+                })
+            }
+        }
         // 精确闹钟没开时顶上已有提示卡,这里只列电池和解锁
         if (deviceAccess != null) ScreenOffSetupCard(deviceAccess, showAlarm = false)
     }

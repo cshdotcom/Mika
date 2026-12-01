@@ -48,6 +48,7 @@ object SettingsFocusKey {
     const val CAPSULE_HIDE_AT_EDGE = "capsule_hide_at_edge"
     const val CAPSULE_HIDE_FULLSCREEN = "capsule_hide_fullscreen"
     const val CAPSULE_QUICK_SETTINGS = "capsule_quick_settings"
+    const val CAPSULE_HOLD_TO_TALK = "capsule_hold_to_talk"
 
     // 通知
     const val SCHEDULED_QUIET = "scheduled_quiet"
@@ -105,6 +106,7 @@ object SettingsFocusKey {
         CAPSULE_HIDE_AT_EDGE,
         CAPSULE_HIDE_FULLSCREEN,
         CAPSULE_QUICK_SETTINGS,
+        CAPSULE_HOLD_TO_TALK,
         SCHEDULED_QUIET,
         LIVE_TASK_UPDATES,
         RECENTS_EXCLUSION,

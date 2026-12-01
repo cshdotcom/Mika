@@ -134,4 +134,6 @@
     <string name="plans_preauth_call_invalid">Enter a phone number: 7–15 digits, optionally starting with +</string>
     <string name="plans_completed_n">Done %1$d</string>
     <string name="plans_none_completed">No completed one-off tasks yet</string>
+    <string name="plans_exit_after_title">Quit Mika after scheduled tasks finish</string>
+    <string name="plans_exit_after_sub">When a scheduled task finishes and nothing else is running, Mika quits and stops its background services, including the computer connection and WeChat. The next scheduled task still runs on time; open Mika to bring everything back.</string>
 </resources>

@@ -13,6 +13,7 @@
 - 删除、卸载、清数据、发短信都先问用户，审批档位是 Irreversible。其它写操作的档位是 Change。
 - 写操作的结果都带回读字段：`before` / `after` / `expected`、`changed`、`verified`，以及 `state_change_unconfirmed`，模型据此判断到底改成了没有。
 - 验证码不打码，模型读 `kind=sms` 时把 `from` 设成几分钟前即可。
+- `from`、`to` 只写日期时按手机时区算：`from` 从当天 0 点起，`to` 到当天结束（`parseTimeEnd`）。`from`、`to` 写同一天，读到的就是这一整天。带时间的值和时间戳照原样（没写时区的仍按手机时区）。
 
 ## 通知与系统声音
 

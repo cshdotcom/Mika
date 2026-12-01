@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
+    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_confirmed_goals">확인된 목표 %1$d/%2$d</string>
     <string name="chat_last_confirmed_goals">마지막 확인 %1$d/%2$d</string>
     <string name="chat_greeting_morning">좋은 아침이에요</string>
@@ -270,7 +272,7 @@
     <string name="chat_example_schedule_title">매일 알림 설정</string>
     <string name="chat_example_pdf">보내드린 PDF를 짧은 요약으로 정리해 줘</string>
     <string name="chat_example_schedule">매일 아침 8시에 오늘 날씨 확인하라고 알림해 줘</string>
-    <string name="chat_empty_value">한마디면 휴대폰 조작은 제가 할게요</string>
+    <string name="chat_empty_value">한마디면 Mika가 해결해 드려요</string>
     <string name="saved_task_save">작업으로 저장</string>
     <string name="task_field_add">입력 항목 추가</string>
     <string name="task_field_name">항목 이름</string>
@@ -290,7 +292,6 @@
     <string name="plus_reuse_hint">문구 · 목록 · 흐름</string>
     <string name="plus_reuse_phrases">자주 쓰는 문구</string>
     <string name="drawer_calls">AI 전화</string>
-    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">가장 가까운 카페로 길 안내해 줘</string>
     <string name="chat_idea_camera">카메라 열고 사진 찍어 줘</string>
     <string name="chat_idea_sms">엄마한테 \'집에 도착했어\' 문자 보내 줘</string>
@@ -300,7 +301,6 @@
     <string name="chat_idea_email">최근 메일 내용 알려 줘</string>
     <string name="chat_idea_screenshot">가장 최근 스크린샷 찾아 줘</string>
     <string name="chat_idea_meeting">내일 오후 3시에 회의 일정 추가해 줘</string>
-    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">오픈 소스 Mika 프로젝트 응원하기</string>
     <string name="chat_example_follow_blurb">개발자를 팔로우하고 대화에 참여하기</string>
     <string name="chat_example_group_summary_blurb">오늘 읽지 않은 메시지를 한 줄로</string>

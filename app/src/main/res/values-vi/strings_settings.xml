@@ -49,7 +49,7 @@
     <string name="settings_keep_on">Giữ màn hình bật</string>
     <string name="settings_mute">Tắt tiếng ứng dụng đang dùng</string>
     <string name="settings_animations_off">Tắt hiệu ứng hệ thống khi làm việc</string>
-    <string name="settings_animations_off_summary">Chuyển màn hình không phải chờ hiệu ứng; cài đặt của bạn được khôi phục khi xong việc</string>
+    <string name="settings_animations_off_summary">Chuyển màn hình nhanh hơn, nhưng khi đang làm việc thì toàn bộ điện thoại tắt hiệu ứng, kể cả ứng dụng bạn đang dùng; cài đặt được khôi phục khi xong việc</string>
     <string name="settings_pace">Nhịp độ thao tác</string>
     <string name="settings_pace_fast">Nhanh (mặc định)</string>
     <string name="settings_pace_fast_detail">Không tạm dừng giữa các bước; văn bản được điền cùng lúc</string>
@@ -309,4 +309,6 @@
     <string name="background_recording_sub">Grants the main-screen channel on Android below 12</string>
     <string name="background_recording_sub_a11">Needed for phone app control on this Android version</string>
     <string name="background_title">Background capabilities</string>
+    <string name="mcp_oauth_page_ok">Đã đăng nhập xong. Bạn có thể quay lại Mika.</string>
+    <string name="mcp_oauth_page_failed">Đăng nhập thất bại. Hãy quay lại Mika và thử lại.</string>
 </resources>

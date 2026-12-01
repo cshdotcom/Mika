@@ -69,6 +69,7 @@ internal fun CallHistorySection(
     focusRecordId: String? = null,
     onReuseTask: ((String, CallTaskBrief) -> Unit)? = null,
     onSaveDraft: (suspend (String, String) -> CallActionResult)? = null,
+    recordings: CallRecordingAccess? = null,
 ) {
     var filter by rememberSaveable { mutableStateOf(HistoryFilter.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -191,6 +192,7 @@ internal fun CallHistorySection(
                         },
                         onDelete = { pendingDelete = record.id },
                         onSaveDraft = onSaveDraft?.let { save -> { text -> save(record.id, text) } },
+                        recordings = recordings,
                         onRetrySummary = { change(summaryUpdated, summaryFailure) { onRetrySummary(record.id) } },
                         onReuse = if (record.number != null && record.task != null && onReuseTask != null) {
                             { onReuseTask(record.number, record.task) }
@@ -273,6 +275,7 @@ private fun CallHistoryItem(
     onExpand: () -> Unit, onMark: () -> Unit, onDelete: () -> Unit, onRetrySummary: () -> Unit,
     onReuse: (() -> Unit)?,
     onSaveDraft: (suspend (String) -> CallActionResult)?,
+    recordings: CallRecordingAccess? = null,
 ) {
     var showTask by rememberSaveable(record.id) { mutableStateOf(false) }
     var showTranscript by rememberSaveable(record.id) { mutableStateOf(false) }
@@ -520,6 +523,7 @@ private fun CallHistoryItem(
                         }
                     }
                 }
+                if (expanded) recordings?.let { CallRecordingPlayer(record.id, it) }
                 record.audioReport?.let { report ->
                     val label = stringResource(R.string.diagnostics_copy)
                     val copied = stringResource(R.string.diagnostics_copied)

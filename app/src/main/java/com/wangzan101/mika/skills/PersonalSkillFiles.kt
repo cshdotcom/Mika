@@ -94,7 +94,10 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
         }
     }
 
-    /** 撤销一次删除或覆盖：只接受本地改动日志中的旧版本，不从外部路径读。 */
+    /**
+     * 撤销一次删除或覆盖：只接受本地改动日志中的旧版本，不从外部路径读。
+     * 只列 [restore] 能恢复的行（归档目录还在）；恢复后记的「restored」行没有归档，不列，所以再恢复一次回到恢复前的那份。
+     */
     @Synchronized override fun revisions(name: String): List<SkillRevision> {
         if (!PersonalSkills.NAME.matches(name)) return emptyList()
         return journal.takeIf { it.exists() }?.useLines { lines -> lines.mapNotNull { line ->
@@ -103,7 +106,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
             SkillRevision((row["revision"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null,
                 (row["operation"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
                 (row["at"] as? JsonPrimitive)?.longOrNull ?: 0L)
-        }.toList() }?.asReversed() ?: emptyList()
+        }.filter { ID.matches(it.id) && File(archiveDir, it.id).isDirectory }.toList() }?.asReversed() ?: emptyList()
     }
 
     @Synchronized override fun restore(revision: String): Boolean {

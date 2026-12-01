@@ -91,4 +91,5 @@
     <string name="tool_sms_send">Send text message</string>
     <string name="tool_take_user_app">Take over the app on your screen</string>
     <string name="tool_present_to_user">Put the app back on your screen</string>
+    <string name="tool_copy_media">Copy photos and files</string>
 </resources>

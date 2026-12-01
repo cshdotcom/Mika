@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
+    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_confirmed_goals">確認済みの目標 %1$d/%2$d</string>
     <string name="chat_last_confirmed_goals">前回の確認 %1$d/%2$d</string>
     <string name="chat_greeting_morning">おはようございます</string>
@@ -270,7 +272,7 @@
     <string name="chat_example_schedule_title">毎日のリマインダーを設定</string>
     <string name="chat_example_pdf">送った PDF を短い要約にまとめて</string>
     <string name="chat_example_schedule">毎朝 8 時に今日の天気を確認するようリマインドして</string>
-    <string name="chat_empty_value">ひとこと言えば、スマホの操作は任せて</string>
+    <string name="chat_empty_value">ひとこと言えば、Mika が片づけます</string>
     <string name="saved_task_save">タスクとして保存</string>
     <string name="task_field_add">入力項目を追加</string>
     <string name="task_field_name">項目名</string>
@@ -290,7 +292,6 @@
     <string name="plus_reuse_hint">フレーズ · リスト · フロー</string>
     <string name="plus_reuse_phrases">よく使うフレーズ</string>
     <string name="drawer_calls">AI 電話</string>
-    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">一番近いカフェまでナビして</string>
     <string name="chat_idea_camera">カメラを開いて写真を撮って</string>
     <string name="chat_idea_sms">母に「家に着いたよ」とSMSして</string>
@@ -300,7 +301,6 @@
     <string name="chat_idea_email">最新のメールの内容を教えて</string>
     <string name="chat_idea_screenshot">最近のスクリーンショットを探して</string>
     <string name="chat_idea_meeting">明日15時に会議の予定を入れて</string>
-    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">オープンソースの Mika を応援</string>
     <string name="chat_example_follow_blurb">作者をフォローしてチャットに参加</string>
     <string name="chat_example_group_summary_blurb">今日の未読をひとことでまとめる</string>

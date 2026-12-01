@@ -65,7 +65,7 @@ jobs:
           mkdir -p dist
           # 拆分开启时(app/build.gradle.kts 的 splits.abi)产物是 app-universal-release.apk 与
           # app-arm64-v8a-release.apk,没有 app-release.apk——发全架构包,任何设备都能装
-          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.64-android9.apk"
+          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.65-android9.apk"
           cp tools/pc/mika-activate.sh tools/pc/mika-activate.ps1 dist/
           (cd dist && sha256sum * > SHA256SUMS.txt)
       - name: Upload APK artifact
@@ -81,7 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.64-android9.apk
+          APK: dist/Mika-v0.1.65-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -93,7 +93,7 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.64-android9(正式版)
+          # Mika 安卓九版 v0.1.65-android9(正式版)
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.52 源码制作的 Android 9（API 28）适配版。
 
@@ -119,6 +119,14 @@ jobs:
 
           CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
 
+          ## 0.1.65 正式版(官方 46 提交跟进 + 测试稳定性)
+          - 合并官方 main 在 v0.1.52 之后的 46 个提交:AI 电话本机加密录音(通话记录里播放/删除)、定时任务跑完可自动退出、
+            远程任务锁屏自解锁、手机操作引导页改简约列表样式(我们的无障碍四步路径图与「安卓 12 以下配对步换义」保留)、
+            胶囊扇形启动器(与 VNC 避让小圆点并存)、默认助理入口/Anthropic 列模型/MCP 子代理修复、繁中通话收尾判定、
+            Gemini /v1beta 双拼修复等
+          - 修 0.1.63 末唯一一次 CI 偶发失败(CapsulePreviewTest 未捕获异常)的根因:被取消的下载协程在测试收尾后
+            走 catch 分支调 android.util.Log(JVM 单测未 mock 必抛),异常经 stderr 归到下一个测试头上——
+            gradle 开 returnDefaultValues + WebDownloadsTest 收尾等「取消退出路径」跑完,双保险
           ## 0.1.64 正式版(官方 v0.1.52 线合并 + 群控脚本批量升级)
           - **首个正式版**:关于页不再带 Beta 标记(构建 BETA=false);基于官方 v0.1.52 发布点源码
           - **合并官方主线 85 个提交**(上次合并到 v0.1.52 发布点之间的缺口):助手面板(长按电源/上滑叫出,说一句或打字发 Mika)、系统内录音频(录正在播放的声音)、后台读剪贴板、按 SIM 发短信、默认数字助理角色、启动广告自动跳过、手机座位(多对话共用手机先到先得)——32 处冲突逐个取舍,VNC 全线保留、两边功能都在;安卓九兼容门禁全绿:api_audit 零输出 / NewApi 0 / 单测 4294 全绿
@@ -206,7 +214,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.64-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.65-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
@@ -222,7 +230,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.64-android9.apk
+          APK: dist/Mika-v0.1.65-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -239,8 +247,16 @@ jobs:
           发行附件除 APK 外,还带电脑侧群控脚本 mika-activate.sh(Linux/macOS)与
           mika-activate.ps1(Windows):所有在线设备同时操作、单台出错只记日志不拦别人,
           --watch 守护模式,参数表见 tools/pc/README.md(--interval 循环周期/--vnc-port 等);
-          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名,升级不再卸载重装;0.1.64 起为正式版(关于页不再带 Beta 标记)。
+          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名,升级不再卸载重装;0.1.64 起为正式版(关于页不再带 Beta 标记);0.1.65 合并官方 46 提交并修 CI 偶发。
 
+          ## 0.1.65 正式版(官方 46 提交跟进 + 测试稳定性)
+          - 合并官方 main 在 v0.1.52 之后的 46 个提交:AI 电话本机加密录音(通话记录里播放/删除)、定时任务跑完可自动退出、
+            远程任务锁屏自解锁、手机操作引导页改简约列表样式(我们的无障碍四步路径图与「安卓 12 以下配对步换义」保留)、
+            胶囊扇形启动器(与 VNC 避让小圆点并存)、默认助理入口/Anthropic 列模型/MCP 子代理修复、繁中通话收尾判定、
+            Gemini /v1beta 双拼修复等
+          - 修 0.1.63 末唯一一次 CI 偶发失败(CapsulePreviewTest 未捕获异常)的根因:被取消的下载协程在测试收尾后
+            走 catch 分支调 android.util.Log(JVM 单测未 mock 必抛),异常经 stderr 归到下一个测试头上——
+            gradle 开 returnDefaultValues + WebDownloadsTest 收尾等「取消退出路径」跑完,双保险
           ## 0.1.64 正式版(官方 v0.1.52 线合并 + 群控脚本批量升级)
           - **合并官方主线 85 个提交**(补到 v0.1.52 发布点):助手面板、系统内录音频、后台读剪贴板、按 SIM 发短信、启动广告自动跳过、手机座位——32 处冲突逐个取舍,VNC 全线保留;安卓九兼容门禁全绿(api_audit 零输出 / NewApi 0 / 单测 4294 全绿)
           - **电脑群控脚本批量升级**:所有在线设备同时操作,单台出错只记日志不拦别人;参数表补全(--interval 循环周期 / --vnc-port / --no-vnc / --no-helper / --no-a11y / --package / --settle / --adb / --log)
@@ -286,7 +302,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.64-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.65-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url

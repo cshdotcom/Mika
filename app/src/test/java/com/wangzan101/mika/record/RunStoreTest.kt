@@ -237,4 +237,26 @@ class RunStoreTest {
         assertNull(s.screen(h.runId, 1))
         assertEquals(1, s.list().size)
     }
+
+    @Test fun clearScreensAlsoDropsExternalMirror() {
+        val ext = tmp.newFolder("ext")
+        val s = store(external = ext)
+        val h = s.open("看天气")
+        h.media(1, byteArrayOf(1, 2))
+        h.event(RunEvent.TaskEnded(clock, "succeeded", "ok"))
+        h.close()
+        s.mirrorToExternal(h.runId)
+        val internal = tmp.root.resolve("files/runs/${h.runId}")
+        val external = ext.resolve("runs/${h.runId}")
+        assertTrue(internal.resolve("screens/0001.jpg").isFile)
+        assertTrue(external.resolve("screens/0001.jpg").isFile)
+
+        s.clearScreens()
+
+        assertFalse(internal.resolve("screens").exists())
+        assertFalse(external.resolve("screens").exists())
+        assertTrue(internal.resolve("run.json").isFile)
+        assertTrue(external.resolve("run.json").isFile)
+        assertEquals(1, s.list().size)
+    }
 }

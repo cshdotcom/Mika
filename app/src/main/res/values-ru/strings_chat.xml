@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
+    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_confirmed_goals">Подтверждено целей: %1$d/%2$d</string>
     <string name="chat_last_confirmed_goals">Последнее подтверждение: %1$d/%2$d</string>
     <string name="chat_greeting_morning">Доброе утро</string>
@@ -309,7 +311,7 @@
     <string name="chat_example_schedule_title">Установите ежедневное напоминание</string>
     <string name="chat_example_pdf">Суммируй PDF, который я пришлю, в короткую выжимку.</string>
     <string name="chat_example_schedule">Каждое утро в 8 напоминай мне проверить погоду.</string>
-    <string name="chat_empty_value">Скажи одну фразу — я всё сделаю на телефоне</string>
+    <string name="chat_empty_value">Скажи одну фразу — Mika всё сделает</string>
     <string name="saved_task_save">Сохранить как задачу</string>
     <string name="task_field_add">Добавить поле</string>
     <string name="task_field_name">Название поля</string>
@@ -329,7 +331,6 @@
     <string name="plus_reuse_hint">Фразы · списки · сценарии</string>
     <string name="plus_reuse_phrases">Сохранённые фразы</string>
     <string name="drawer_calls">ИИ-звонки</string>
-    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">Проложи маршрут до ближайшей кофейни</string>
     <string name="chat_idea_camera">Открой камеру и сделай фото</string>
     <string name="chat_idea_sms">Напиши маме: я дома</string>
@@ -339,7 +340,6 @@
     <string name="chat_idea_email">Что в моих последних письмах?</string>
     <string name="chat_idea_screenshot">Найди мой последний скриншот</string>
     <string name="chat_idea_meeting">Добавь встречу завтра в 15:00</string>
-    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">Поддержи открытый проект Mika</string>
     <string name="chat_example_follow_blurb">Подпишись на автора и заходи в чат</string>
     <string name="chat_example_group_summary_blurb">Непрочитанное за сегодня в одной строке</string>

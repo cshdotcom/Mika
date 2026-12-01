@@ -49,4 +49,5 @@
     <string name="capsule_hide">关闭悬浮胶囊</string>
     <string name="capsule_hidden_hint">悬浮胶囊已关闭，可在「%1$s › %2$s」里重新打开</string>
     <string name="capsule_dot_desc">Mika 正在操作手机，点按恢复悬浮窗</string>
+    <string name="capsule_hidden_hint_tile">悬浮胶囊已关闭，可在「%1$s › %2$s」里重新打开，也可以点快捷设置里的「%3$s」磁贴</string>
 </resources>

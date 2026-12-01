@@ -110,7 +110,7 @@ class ToolRiskTest {
                 "audio_generate", "audio_save", "audio_transcribe", "speak",
                 "image_generate", "image_edit", "image_save",
                 "video_frames", "video_info", "video_save", "video_generate", "wechat_send_owner",
-                "phone_data_read", "phone_data_write", "sms_send")
+                "phone_data_read", "phone_data_write", "sms_send", "copy_media_to_workspace")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
         // root 命令、通话工具都只在给了端口时登记:各给一个,所有工具都在
         val d = toolDispatcher(FakeScreen(), audio = NoAudioPort, audioSaveEnabled = true, audioSpeakTool = true, transcribe = NoTranscribePort,
@@ -130,7 +130,7 @@ class ToolRiskTest {
             override suspend fun read(kind: String, args: JsonObject): JsonObject = error("read call reached phone data")
             override suspend fun write(kind: String, args: JsonObject): JsonObject = error("read call reached phone data")
             override suspend fun sendSms(to: String, text: String, sim: String?): JsonObject = error("read call reached phone data")
-        }, wechatOwner = com.wangzan101.mika.core.cap.wechat.WechatOwnerPort {
+        }, mediaImporter = com.wangzan101.mika.core.cap.phonedata.MediaImporter { _, _ -> error("read call reached media import") }, wechatOwner = com.wangzan101.mika.core.cap.wechat.WechatOwnerPort {
             com.wangzan101.mika.core.cap.wechat.WechatOwnerResult(com.wangzan101.mika.core.cap.wechat.WechatOwnerResult.Status.Unavailable)
         })
         for (name in names) {

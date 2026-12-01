@@ -91,4 +91,5 @@
     <string name="tool_sms_send">Enviar SMS</string>
     <string name="tool_take_user_app">Assumir o app da sua tela</string>
     <string name="tool_present_to_user">Devolver o app à sua tela</string>
+    <string name="tool_copy_media">Copiar fotos e arquivos</string>
 </resources>

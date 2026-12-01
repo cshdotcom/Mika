@@ -42,7 +42,7 @@ internal class CommsData(private val context: Context, private val shell: ShellB
 
     private fun range(args: JsonObject, col: String, sel: MutableList<String>, vals: MutableList<String>) {
         parseTime(args.s("from"))?.let { sel += "$col >= ?"; vals += it.toString() }
-        parseTime(args.s("to"))?.let { sel += "$col <= ?"; vals += it.toString() }
+        parseTimeEnd(args.s("to"))?.let { sel += "$col <= ?"; vals += it.toString() }
     }
 
     // ---- 短信 ----

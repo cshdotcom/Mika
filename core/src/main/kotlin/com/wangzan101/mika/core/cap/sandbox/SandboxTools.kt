@@ -25,6 +25,7 @@ import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.PathMatcher
 import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import java.util.regex.PatternSyntaxException
@@ -610,10 +611,17 @@ internal class SandboxTools(
         return ToolExecution(JsonObject(r.content + ("matches" to JsonPrimitive(found)))) to null
     }
 
+    // 路径段开头的「**/」也匹配零层目录(Java 的 glob 要求至少一层):「**/x.csv」能匹配 x.csv
+    private fun globMatcher(g: String): PathMatcher {
+        val fs = FileSystems.getDefault()
+        // 「**/」本来就写在 {} 里时不能再套一层 {},照原样用
+        return try { fs.getPathMatcher("glob:" + g.replace(Regex("(?<![^/])\\*\\*/"), "{**/,}")) } catch (e: PatternSyntaxException) { fs.getPathMatcher("glob:$g") }
+    }
+
     internal fun listFiles(a: Args, ws: String): ToolExecution {
         val t = resolve(ws, a.str("path", max = 4096) ?: SandboxPaths.WORKSPACE, write = false) ?: return outside()
         val base = t.path
-        val glob = a.str("glob", max = 300)?.let { g -> FileSystems.getDefault().getPathMatcher("glob:$g") to ('/' in g) }
+        val glob = a.str("glob", max = 300)?.let { g -> globMatcher(g) to ('/' in g) }
         val recursive = a.bool("recursive", false)
         val max = a.int("maxEntries", 1, MAX_LIST) ?: DEFAULT_LIST
         val rootPath = t.host.toPath()
@@ -651,7 +659,7 @@ internal class SandboxTools(
         val regex = try { Regex(raw) } catch (e: PatternSyntaxException) { throw ArgError("pattern", "not a valid regular expression: ${e.description}") }
         val t = resolve(ws, a.str("path", max = 4096) ?: SandboxPaths.WORKSPACE, write = false) ?: return outside()
         val base = t.path
-        val glob = a.str("glob", max = 300)?.let { g -> FileSystems.getDefault().getPathMatcher("glob:$g") to ('/' in g) }
+        val glob = a.str("glob", max = 300)?.let { g -> globMatcher(g) to ('/' in g) }
         val rootPath = t.host.toPath()
         if (!Files.exists(rootPath, LinkOption.NOFOLLOW_LINKS)) {
             // 工作区本身还没建(读不建目录):就是空的,不算找不到

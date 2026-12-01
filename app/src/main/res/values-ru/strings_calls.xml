@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">Включать все входящие номера</string>
     <string name="calls_all_note">В том числе номера вне списка и скрытые номера</string>
     <string name="calls_allowlist">Номера, разрешённые для автоответа</string>
-    <string name="calls_privacy_note">Звук разговора отправляется в выбранный голосовой сервис, только пока звонок ведёт ИИ. Аудиозаписи не сохраняются. Расшифровки хранятся на этом телефоне в зашифрованном виде. Перехватить разговор можно в любой момент.</string>
+    <string name="calls_privacy_note">Звук разговора отправляется в выбранный голосовой сервис, только пока звонок ведёт ИИ. Аудиозаписи не сохраняются, пока вы не включите запись в настройках звонков. Расшифровки хранятся на этом телефоне в зашифрованном виде. Перехватить разговор можно в любой момент.</string>
     <string name="calls_history_empty">В истории пока нет звонков с ИИ</string>
     <string name="calls_collapse">Свернуть</string>
     <string name="calls_transcript">Показать расшифровку</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">Передано в системную звонилку</string>
     <string name="calls_result_answer_canceled">Ответ ИИ отменён</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">Режим компаньона вызовов настроен; поддержку звука вызовов на этой модели ещё нужно проверить отдельно</string>
+    <string name="calls_turned_off_dialer_works">Звонки с ИИ отключены; системная звонилка работает как обычно</string>
 </resources>

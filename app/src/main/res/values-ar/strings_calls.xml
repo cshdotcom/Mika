@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">تضمين جميع الأرقام الواردة</string>
     <string name="calls_all_note">يشمل الأرقام غير المدرجة والمتصلين مجهولي الرقم</string>
     <string name="calls_allowlist">الأرقام الواردة المسموح بالرد عليها تلقائيًا</string>
-    <string name="calls_privacy_note">لا يُرسل صوت المكالمة إلى خدمة الصوت المحددة إلا أثناء تولّي الذكاء الاصطناعي لها. لا تُحفظ تسجيلات صوتية. يُحفظ النص مشفّرًا على هذا الهاتف، ويمكن تولّي المكالمة يدويًا في أي وقت.</string>
+    <string name="calls_privacy_note">لا يُرسل صوت المكالمة إلى خدمة الصوت المحددة إلا أثناء تولّي الذكاء الاصطناعي لها. لا تُحفظ تسجيلات صوتية ما لم تفعّل التسجيل في إعدادات المكالمات. يُحفظ النص مشفّرًا على هذا الهاتف، ويمكن تولّي المكالمة يدويًا في أي وقت.</string>
     <string name="calls_history_empty">لا توجد مكالمات بالذكاء الاصطناعي في السجل بعد</string>
     <string name="calls_collapse">طيّ</string>
     <string name="calls_transcript">إظهار نص المكالمة</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">تم تسليم المكالمة إلى تطبيق الهاتف</string>
     <string name="calls_result_answer_canceled">تم إلغاء الرد بالذكاء الاصطناعي</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">تم إعداد وضع مرافق المكالمات؛ لا يزال دعم صوت المكالمات على هذا الطراز يحتاج إلى تحقق منفصل</string>
+    <string name="calls_turned_off_dialer_works">تم إيقاف مكالمات الذكاء الاصطناعي؛ يعمل تطبيق الهاتف كالمعتاد</string>
 </resources>

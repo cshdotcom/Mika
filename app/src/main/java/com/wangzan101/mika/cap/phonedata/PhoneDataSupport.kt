@@ -107,6 +107,12 @@ internal fun parseTime(raw: String?): Long? {
         ?: runCatching { LocalDate.parse(v).atStartOfDay(zone).toInstant().toEpochMilli() }.getOrNull()
 }
 
+/** 时间范围的终点:只给日期时取当天最后一毫秒(调用处按「不晚于」比较),其余同 [parseTime]。 */
+internal fun parseTimeEnd(raw: String?): Long? {
+    val day = raw?.trim()?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return parseTime(raw)
+    return day.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1
+}
+
 private val LOCAL = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 internal fun iso(ms: Long): String = java.time.Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).format(LOCAL)
 

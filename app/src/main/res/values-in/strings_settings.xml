@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="settings_personal_start">Buka asisten pribadi saat aplikasi dimulai</string>
     <string name="language_title">Bahasa</string>
     <string name="language_prompt_title">Bahasa</string>
@@ -49,7 +51,7 @@
     <string name="settings_keep_on">Biarkan layar menyala</string>
     <string name="settings_mute">Bisukan aplikasi yang dipakai</string>
     <string name="settings_animations_off">Matikan animasi sistem saat bekerja</string>
-    <string name="settings_animations_off_summary">Layar berpindah tanpa menunggu animasi sistem; pengaturan Anda dipulihkan saat tugas selesai</string>
+    <string name="settings_animations_off_summary">Layar berpindah lebih cepat, tetapi animasi mati di seluruh ponsel selama tugas berjalan, termasuk di aplikasi yang Anda pakai; pengaturan dipulihkan saat tugas selesai</string>
     <string name="settings_pace">Kecepatan pengoperasian</string>
     <string name="settings_pace_fast">Cepat (default)</string>
     <string name="settings_pace_fast_detail">Tanpa jeda antarlangkah; teks langsung diisi sekaligus</string>
@@ -275,7 +277,6 @@
     <plurals name="settings_trigger_run_minutes_n">
         <item quantity="other">%1$d menit</item>
     </plurals>
-
     <string name="settings_sandbox_budget">Batas waktu lingkungan komputasi per tugas</string>
     <string name="settings_sandbox_budget_sub">Total waktu menjalankan perintah lingkungan dalam satu tugas (memasang dependensi, build, dan sejenisnya). Default 30 menit; perubahan berlaku mulai tugas berikutnya.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -291,7 +292,6 @@
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="other">%1$d GB</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -311,4 +311,6 @@
     <string name="settings_search_empty">Tidak ada pengaturan yang cocok</string>
     <string name="settings_splash_skip">Lewati iklan pembuka</string>
     <string name="settings_splash_skip_sub">Ketuk \"Lewati\" saat aplikasi yang Anda buka menampilkan iklan pembuka</string>
+    <string name="mcp_oauth_page_ok">Berhasil masuk. Anda bisa kembali ke Mika.</string>
+    <string name="mcp_oauth_page_failed">Gagal masuk. Kembali ke Mika dan coba lagi.</string>
 </resources>

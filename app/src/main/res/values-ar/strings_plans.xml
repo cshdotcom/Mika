@@ -138,4 +138,6 @@
     <string name="plans_preauth_call_invalid">أدخل رقم هاتف: من 7 إلى 15 رقمًا، ويمكن أن يبدأ بـ +</string>
     <string name="plans_completed_n">منجز %1$d</string>
     <string name="plans_none_completed">لا توجد مهام فردية منجزة حتى الآن</string>
+    <string name="plans_exit_after_title">الخروج من Mika بعد انتهاء المهام المجدولة</string>
+    <string name="plans_exit_after_sub">عند انتهاء مهمة مجدولة وعدم وجود مهمة أخرى قيد التشغيل، يخرج Mika ويوقف خدماته في الخلفية، بما فيها الاتصال بالكمبيوتر وWeChat. تعمل المهمة المجدولة التالية في موعدها؛ افتح Mika لاستعادة كل شيء.</string>
 </resources>

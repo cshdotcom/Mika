@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="language_title">Language</string>
     <string name="language_prompt_title">Language</string>
     <string name="language_prompt_hint">Choose the language Mika uses for thinking, step narration, and replies.</string>
@@ -64,7 +65,7 @@
     <string name="settings_keep_on">Keep screen on</string>
     <string name="settings_mute">Mute the app being used</string>
     <string name="settings_animations_off">Turn off animations while working</string>
-    <string name="settings_animations_off_summary">Pages switch without waiting for system animations; your settings are restored when tasks end</string>
+    <string name="settings_animations_off_summary">Faster page switching, but animations stop on the whole phone while tasks run, including the apps you are using; restored when tasks end</string>
     <string name="settings_pace">Operating pace</string>
     <string name="settings_pace_fast">Fast (default)</string>
     <string name="settings_pace_fast_detail">No pauses between steps; text is filled in at once</string>
@@ -309,7 +310,6 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-
     <string name="settings_sandbox_budget">Sandbox time limit per task</string>
     <string name="settings_sandbox_budget_sub">Total time sandbox commands may run in one task (installing dependencies, builds and the like). Default is 30 minutes; a change applies to the next task.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -332,4 +332,6 @@
     <string name="settings_search_empty">No matching settings</string>
     <string name="settings_splash_skip">Skip splash ads</string>
     <string name="settings_splash_skip_sub">Tap \"Skip\" when an app you open shows a launch ad</string>
+    <string name="mcp_oauth_page_ok">Sign-in complete. You can return to Mika.</string>
+    <string name="mcp_oauth_page_failed">Sign-in failed. Return to Mika and try again.</string>
 </resources>

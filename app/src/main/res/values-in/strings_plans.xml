@@ -133,4 +133,6 @@
     <string name="plans_preauth_call_invalid">Masukkan nomor telepon: 7–15 digit, boleh diawali +</string>
     <string name="plans_completed_n">Selesai %1$d</string>
     <string name="plans_none_completed">Belum ada tugas sekali yang selesai</string>
+    <string name="plans_exit_after_title">Keluar dari Mika setelah tugas terjadwal selesai</string>
+    <string name="plans_exit_after_sub">Saat tugas terjadwal selesai dan tidak ada tugas lain yang berjalan, Mika keluar dan menghentikan layanan latar belakang, termasuk koneksi komputer dan WeChat. Tugas terjadwal berikutnya tetap berjalan tepat waktu; buka Mika untuk memulihkan semuanya.</string>
 </resources>

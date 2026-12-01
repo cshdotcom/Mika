@@ -45,8 +45,10 @@ class GeminiModel(
     private val onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)? = null,
 ) : StreamingChatModel {
     override val name: String get() = model
-    private val endpoint = baseUrl.trimEnd('/') + "/v1beta/models/$model:generateContent"
-    private val streamEndpoint = baseUrl.trimEnd('/') + "/v1beta/models/$model:streamGenerateContent?alt=sse"
+    // 地址末尾带了 /v1beta 的去掉,免得拼成 /v1beta/v1beta/models/…
+    private val base = baseUrl.trim().trimEnd('/').removeSuffix("/v1beta")
+    private val endpoint = "$base/v1beta/models/$model:generateContent"
+    private val streamEndpoint = "$base/v1beta/models/$model:streamGenerateContent?alt=sse"
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun resolveKey(): String = keySupplier?.invoke()?.takeIf { it.isNotBlank() } ?: apiKey

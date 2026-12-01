@@ -19,6 +19,8 @@ data class CallConfig(
     val credentialsConfigured: Boolean = false,
     /** Explicit consent: a post-call transcript will be sent to the currently selected main model. */
     val summaryEnabled: Boolean = false,
+    /** 本地双向通话录音(#820):默认关,只存在本机。 */
+    val recordAudio: Boolean = false,
     val greeting: String = CallPolicy.DEFAULT_GREETING,
     val systemPrompt: String = "",
     val speaker: String = "zh_female_vv_jupiter_bigtts",

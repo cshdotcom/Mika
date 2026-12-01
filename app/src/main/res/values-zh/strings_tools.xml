@@ -91,4 +91,5 @@
     <string name="tool_sms_send">发送短信</string>
     <string name="tool_take_user_app">接手你屏幕上的 App</string>
     <string name="tool_present_to_user">把 App 放回你的屏幕</string>
+    <string name="tool_copy_media">复制相册文件</string>
 </resources>

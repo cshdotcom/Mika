@@ -133,4 +133,6 @@
     <string name="plans_preauth_call_invalid">請填電話號碼：7–15 位數字，可以 + 開頭</string>
     <string name="plans_completed_n">完成 %1$d</string>
     <string name="plans_none_completed">目前沒有已完成的單次任務</string>
+    <string name="plans_exit_after_title">排程任務跑完後退出 Mika</string>
+    <string name="plans_exit_after_sub">排程任務跑完、沒有別的任務在跑時，Mika 自動退出並停止背景服務（包括電腦連線和微信）。下一個排程任務照常準時執行；打開 Mika 就全部恢復。</string>
 </resources>
