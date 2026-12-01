@@ -65,7 +65,7 @@ jobs:
           mkdir -p dist
           # 拆分开启时(app/build.gradle.kts 的 splits.abi)产物是 app-universal-release.apk 与
           # app-arm64-v8a-release.apk,没有 app-release.apk——发全架构包,任何设备都能装
-          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.65-android9.apk"
+          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.66-android9.apk"
           cp tools/pc/mika-activate.sh tools/pc/mika-activate.ps1 dist/
           (cd dist && sha256sum * > SHA256SUMS.txt)
       - name: Upload APK artifact
@@ -81,7 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.65-android9.apk
+          APK: dist/Mika-v0.1.66-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -93,9 +93,20 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.65-android9(正式版)
+          # Mika 安卓九版 v0.1.66-android9(正式版)
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.52 源码制作的 Android 9（API 28）适配版。
+
+          ## 0.1.66 修复
+          - **修复应用内更新「下完卡住→又从头重下→循环往复、进不了安装」的根子**:每个来源下完整包后校验
+            拒绝(版本不比已装新、签名不同、包内版本与发布不符)时,旧代码把已下完的文件删掉换下一个来源整包重下——
+            内因性拒绝换个来源下同一份包也不会通过,全部来源耗尽后重试/自动更新再触发就是死循环;现在这类拒绝直接
+            终止并带具体原因(不再一律「下载或安装未完成」),自动更新记住被拒的发布不再反复下,校验期间按钮明确显示
+            「正在校验下载的安装包」不再像卡死
+          - **安卓 12 以下手机操作的选项/开关/按钮补全**:设置›手机操作页全版本可用(助手/Shizuku 状态与授权、
+            Shell 传输选择、手机数据、修复入口;仅无线调试档按 12+ 裁);新增「操控模式」开关(自动/只用助手/只用主屏,
+            12 以下自动=助手优先、拿不到退主屏);恢复与修复页 12 以下可达;电脑 USB 命令/root 起的助手在安卓 9-11
+            上交接修复(改用 API 1 就有的 3 参 provider call,此前直接失败)
 
           ## 适配内容
           - \`minSdk 29 → 28\`：安卓 9.0（Pie）可安装运行；API 29+ 行为不变
@@ -214,7 +225,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.65-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.66-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
@@ -230,7 +241,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.65-android9.apk
+          APK: dist/Mika-v0.1.66-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -247,8 +258,13 @@ jobs:
           发行附件除 APK 外,还带电脑侧群控脚本 mika-activate.sh(Linux/macOS)与
           mika-activate.ps1(Windows):所有在线设备同时操作、单台出错只记日志不拦别人,
           --watch 守护模式,参数表见 tools/pc/README.md(--interval 循环周期/--vnc-port 等);
-          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名,升级不再卸载重装;0.1.64 起为正式版(关于页不再带 Beta 标记);0.1.65 合并官方 46 提交并修 CI 偶发。
+          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名,升级不再卸载重装;0.1.64 起为正式版(关于页不再带 Beta 标记);0.1.66 修更新器死循环与 12 以下操控选项。
 
+          ## 0.1.66 修复
+          - **应用内更新「下完卡住→整包重下→循环往复」根治**:校验拒绝分内因性(版本/签名,换源重下无意义)与字节级
+            (损坏,照常换源)——内因性拒绝直接终止并带具体原因;自动更新记住被拒发布不再反复下;校验期间显示「正在校验」
+          - **安卓 12 以下操控选项补全**:设置›手机操作全版本可用+「操控模式」开关(自动/助手/主屏);恢复与修复页 12 以下可达;
+            USB 命令/root 起的助手交接修复(3 参 provider call)
           ## 0.1.65 正式版(官方 46 提交跟进 + 测试稳定性)
           - 合并官方 main 在 v0.1.52 之后的 46 个提交:AI 电话本机加密录音(通话记录里播放/删除)、定时任务跑完可自动退出、
             远程任务锁屏自解锁、手机操作引导页改简约列表样式(我们的无障碍四步路径图与「安卓 12 以下配对步换义」保留)、
@@ -302,7 +318,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.65-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.66-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
