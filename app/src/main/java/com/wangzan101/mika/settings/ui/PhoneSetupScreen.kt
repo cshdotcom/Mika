@@ -287,6 +287,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     }
     BackHandler(onBack = close)
     PhoneSetupContent(
+        wirelessCapable = wirelessCapable,
         view = view,
         onStepAction = { step ->
             when (step) {
@@ -360,6 +361,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
 @Composable
 fun PhoneSetupContent(
     view: SetupView,
+    wirelessCapable: Boolean = true,
     onStepAction: (SetupStep) -> Unit,
     onFailureFix: (BuiltinShellFix) -> Unit,
     onAllowNotifications: () -> Unit,
