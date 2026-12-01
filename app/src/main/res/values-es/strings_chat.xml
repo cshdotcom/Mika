@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
+    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_confirmed_goals">Objetivos confirmados: %1$d/%2$d</string>
     <string name="chat_last_confirmed_goals">Última confirmación: %1$d/%2$d</string>
     <string name="chat_greeting_morning">Buenos días</string>
@@ -296,7 +298,7 @@
     <string name="chat_example_schedule_title">Pon un recordatorio diario</string>
     <string name="chat_example_pdf">Resume el PDF que te envío en un resumen corto.</string>
     <string name="chat_example_schedule">Cada mañana a las 8, recuérdame consultar el tiempo.</string>
-    <string name="chat_empty_value">Dímelo una vez y lo hago en tu teléfono</string>
+    <string name="chat_empty_value">Dilo una vez y Mika lo resuelve</string>
     <string name="saved_task_save">Guardar como tarea</string>
     <string name="task_field_add">Añadir campo</string>
     <string name="task_field_name">Nombre del campo</string>
@@ -316,7 +318,6 @@
     <string name="plus_reuse_hint">Frases · listas · flujos</string>
     <string name="plus_reuse_phrases">Frases guardadas</string>
     <string name="drawer_calls">Llamadas IA</string>
-    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">Llévame a la cafetería más cercana</string>
     <string name="chat_idea_camera">Abre la cámara y haz una foto</string>
     <string name="chat_idea_sms">Escribe a mamá: ya estoy en casa</string>
@@ -326,7 +327,6 @@
     <string name="chat_idea_email">¿Qué dicen mis últimos correos?</string>
     <string name="chat_idea_screenshot">Busca mi captura de pantalla más reciente</string>
     <string name="chat_idea_meeting">Añade una reunión mañana a las 3 p. m.</string>
-    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">Apoya el proyecto de código abierto Mika</string>
     <string name="chat_example_follow_blurb">Sigue al autor y únete al chat</string>
     <string name="chat_example_group_summary_blurb">Ponte al día con los mensajes de hoy</string>

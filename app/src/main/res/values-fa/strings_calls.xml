@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">شامل همه شماره‌های ورودی</string>
     <string name="calls_all_note">شامل شماره‌های خارج از فهرست و تماس‌گیرندگان ناشناس</string>
     <string name="calls_allowlist">شماره‌های ورودی مجاز</string>
-    <string name="calls_privacy_note">صدای تماس فقط هنگام مدیریت هوش مصنوعی به سرویس صوتی انتخاب‌شده ارسال می‌شود. هیچ ضبط صدایی ذخیره نمی‌شود. متن‌های گفتگو به‌صورت رمزنگاری‌شده روی این گوشی نگهداری می‌شوند؛ هر زمان می‌توانید از صحبت شخصی استفاده کنید.</string>
+    <string name="calls_privacy_note">صدای تماس فقط هنگام مدیریت هوش مصنوعی به سرویس صوتی انتخاب‌شده ارسال می‌شود. ضبط صدا ذخیره نمی‌شود مگر اینکه ضبط را در تنظیمات تماس روشن کنید. متن‌های گفتگو به‌صورت رمزنگاری‌شده روی این گوشی نگهداری می‌شوند؛ هر زمان می‌توانید از صحبت شخصی استفاده کنید.</string>
     <string name="calls_history_empty">هنوز سابقه تماس هوش مصنوعی وجود ندارد</string>
     <string name="calls_collapse">جمع کردن</string>
     <string name="calls_transcript">نمایش متن گفتگو</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">تماس به شماره‌گیر سیستم واگذار شد</string>
     <string name="calls_result_answer_canceled">پاسخ‌گویی هوش مصنوعی لغو شد</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">حالت همراه تماس تنظیم شد؛ پشتیبانی این مدل گوشی از صدای تماس هنوز باید جداگانه بررسی شود</string>
+    <string name="calls_turned_off_dialer_works">تماس‌های هوش مصنوعی خاموش شد؛ شماره‌گیر سیستم مثل همیشه کار می‌کند</string>
 </resources>

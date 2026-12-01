@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="settings_personal_start">시작할 때 개인 비서 열기</string>
     <string name="language_title">언어</string>
     <string name="language_prompt_title">언어 설정</string>
@@ -49,7 +51,7 @@
     <string name="settings_keep_on">화면 켜 두기</string>
     <string name="settings_mute">사용 중인 앱 음소거</string>
     <string name="settings_animations_off">작업 중 시스템 애니메이션 끄기</string>
-    <string name="settings_animations_off_summary">화면 전환 시 애니메이션을 기다리지 않아 더 빠릅니다. 작업이 끝나면 원래 설정으로 되돌립니다</string>
+    <string name="settings_animations_off_summary">화면 전환이 빨라지지만, 작업 중에는 사용 중인 앱을 포함해 휴대폰 전체의 애니메이션이 꺼집니다. 작업이 끝나면 원래 설정으로 되돌립니다</string>
     <string name="settings_pace">조작 속도</string>
     <string name="settings_pace_fast">빠르게 (기본값)</string>
     <string name="settings_pace_fast_detail">단계 사이에 쉬지 않고 텍스트를 한 번에 입력해요</string>
@@ -275,7 +277,6 @@
     <plurals name="settings_trigger_run_minutes_n">
         <item quantity="other">%1$d분</item>
     </plurals>
-
     <string name="settings_sandbox_budget">작업별 샌드박스 시간 한도</string>
     <string name="settings_sandbox_budget_sub">한 작업에서 샌드박스 명령이 총 실행되는 시간(의존성 설치, 빌드 등). 기본값은 30분이며 변경은 다음 작업부터 적용돼요.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -291,7 +292,6 @@
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="other">%1$d GB</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -311,4 +311,6 @@
     <string name="settings_search_empty">일치하는 설정이 없습니다</string>
     <string name="settings_splash_skip">시작 광고 자동 건너뛰기</string>
     <string name="settings_splash_skip_sub">앱을 열 때 나오는 시작 광고에서 \'건너뛰기\'를 자동으로 누릅니다</string>
+    <string name="mcp_oauth_page_ok">로그인했습니다. Mika로 돌아가도 됩니다.</string>
+    <string name="mcp_oauth_page_failed">로그인에 실패했습니다. Mika로 돌아가 다시 시도하세요.</string>
 </resources>

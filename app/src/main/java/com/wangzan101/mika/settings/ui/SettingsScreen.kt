@@ -89,6 +89,7 @@ import com.wangzan101.mika.about.ui.AboutCopy
 import com.wangzan101.mika.about.ui.TrailingValue
 import com.wangzan101.mika.backup.ui.BackupScreen
 import com.wangzan101.mika.calls.ui.CallSettingsScreen
+import com.wangzan101.mika.capsule.ui.CapsuleEntriesScreen
 import com.wangzan101.mika.capsule.ui.CapsuleScreen
 import com.wangzan101.mika.capsule.ui.CapsuleSettingsCopy
 import com.wangzan101.mika.chat.ui.AutoArchiveDialog
@@ -443,7 +444,9 @@ fun SettingsScreen(
             onIdleOpacity = { flags.setCapsuleIdleOpacity(it); capsuleIdleOpacity = it },
             cardScale = capsuleCardScale,
             onCardScale = { flags.setCapsuleCardScale(it); capsuleCardScale = it },
+            onOpenEntries = { page = SettingsPage.CapsuleEntries },
         )
+        SettingsPage.CapsuleEntries -> CapsuleEntriesScreen(onBack = back)
         SettingsPage.Plugins -> PluginsScreen(pluginRegistry, onBack = back)
         SettingsPage.EnvVars -> EnvVarSettingsScreen(remember { com.wangzan101.mika.settings.EnvVarStore.get(context) }, onBack = back)
         SettingsPage.Sandbox -> SandboxScreen(onBack = back)

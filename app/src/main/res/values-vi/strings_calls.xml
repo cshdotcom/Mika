@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">Bao gồm mọi số gọi đến</string>
     <string name="calls_all_note">Bao gồm số ngoài danh sách và người gọi không xác định</string>
     <string name="calls_allowlist">Số gọi đến được phép</string>
-    <string name="calls_privacy_note">Âm thanh cuộc gọi chỉ được gửi tới dịch vụ giọng nói đã chọn trong lúc AI xử lý. Không lưu bản ghi âm nào. Bản chép lời vẫn được mã hóa trên điện thoại này; dùng Tiếp quản bất cứ lúc nào.</string>
+    <string name="calls_privacy_note">Âm thanh cuộc gọi chỉ được gửi tới dịch vụ giọng nói đã chọn trong lúc AI xử lý. Không lưu bản ghi âm trừ khi bạn bật ghi âm trong cài đặt cuộc gọi. Bản chép lời vẫn được mã hóa trên điện thoại này; dùng Tiếp quản bất cứ lúc nào.</string>
     <string name="calls_history_empty">Chưa có bản ghi cuộc gọi AI nào</string>
     <string name="calls_collapse">Thu gọn</string>
     <string name="calls_transcript">Hiện bản chép lời</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">Đã chuyển sang trình quay số</string>
     <string name="calls_result_answer_canceled">Đã hủy AI trả lời</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">Đã thiết lập chế độ đồng hành cuộc gọi; khả năng âm thanh cuộc gọi trên mẫu máy này vẫn cần kiểm tra riêng</string>
+    <string name="calls_turned_off_dialer_works">Đã tắt cuộc gọi AI; trình quay số hệ thống vẫn hoạt động bình thường</string>
 </resources>

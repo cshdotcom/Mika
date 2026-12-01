@@ -21,7 +21,7 @@ internal class CalendarData(private val context: Context) {
 
     fun search(args: JsonObject): JsonObject {
         val from = parseTime(args.s("from")) ?: System.currentTimeMillis()
-        val to = parseTime(args.s("to")) ?: (from + 30L * DAY)
+        val to = parseTimeEnd(args.s("to")) ?: (from + 30L * DAY)
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
             ContentUris.appendId(it, from); ContentUris.appendId(it, to)
         }.build()

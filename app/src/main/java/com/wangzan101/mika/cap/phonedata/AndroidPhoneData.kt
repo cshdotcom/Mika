@@ -97,6 +97,12 @@ class AndroidPhoneData(
 
     override suspend fun sendSms(to: String, text: String, sim: String?): JsonObject = run("sms_send") { comms.send(to, text, sim) }
 
+    /** 相册里一项的 uri 和显示名,与读媒体同一项权限;找不到抛异常。 */
+    suspend fun mediaSource(id: String): Pair<android.net.Uri, String> = withContext(Dispatchers.IO) {
+        shell.ensure(Access.Media)
+        device.mediaSource(id) ?: throw IllegalArgumentException("No media item $id; use an id from phone_data_read kind=media.")
+    }
+
     /** 设置页「一键全部授权」:返回没授上的权限。 */
     suspend fun grantAll(): List<String> = withContext(Dispatchers.IO) { shell.ensureAll() }
 

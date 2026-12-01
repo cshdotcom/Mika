@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
+    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_confirmed_goals">Onaylanan hedefler: %1$d/%2$d</string>
     <string name="chat_last_confirmed_goals">Son onaylanan: %1$d/%2$d</string>
     <string name="chat_greeting_morning">Günaydın</string>
@@ -283,7 +285,7 @@
     <string name="chat_example_schedule_title">Günlük bir hatırlatıcı kur</string>
     <string name="chat_example_pdf">Gönderdiğiniz PDF\'i kısa bir özete dönüştürün.</string>
     <string name="chat_example_schedule">Her sabah 8\'de hava durumunu kontrol etmemi hatırlat.</string>
-    <string name="chat_empty_value">Bir cümle söyle, telefonda gerisini ben hallederim</string>
+    <string name="chat_empty_value">Bir cümle söyle, Mika halletsin</string>
     <string name="saved_task_save">Görev olarak kaydet</string>
     <string name="task_field_add">Doldurulacak alan ekle</string>
     <string name="task_field_name">Alan adı</string>
@@ -303,7 +305,6 @@
     <string name="plus_reuse_hint">İfadeler · listeler · akışlar</string>
     <string name="plus_reuse_phrases">Kayıtlı ifadeler</string>
     <string name="drawer_calls">AI aramaları</string>
-    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">En yakın kafeye yol tarifi ver</string>
     <string name="chat_idea_camera">Kamerayı aç ve bir fotoğraf çek</string>
     <string name="chat_idea_sms">Anneme mesaj at: eve vardım</string>
@@ -313,7 +314,6 @@
     <string name="chat_idea_email">Son e-postalarım ne diyor?</string>
     <string name="chat_idea_screenshot">En son ekran görüntümü bul</string>
     <string name="chat_idea_meeting">Yarın saat 15.00\'e bir toplantı ekle</string>
-    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">Açık kaynak Mika projesini destekle</string>
     <string name="chat_example_follow_blurb">Geliştiriciyi takip et, sohbete katıl</string>
     <string name="chat_example_group_summary_blurb">Bugünün okunmamışlarını tek satırda özetle</string>

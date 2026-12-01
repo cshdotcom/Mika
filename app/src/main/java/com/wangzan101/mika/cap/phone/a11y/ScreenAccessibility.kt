@@ -79,7 +79,11 @@ open class ScreenAccessibility : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (instance.value !== this) return
         // 只数主屏上的用户交互,不留文字等内容;回锁义务据此判断用户有没有接着用手机
-        if (event.eventType in MAIN_INTERACTIONS && displayOf(event) == Display.DEFAULT_DISPLAY) mainInteractions.incrementAndGet()
+        if (event.eventType in MAIN_INTERACTIONS && displayOf(event) == Display.DEFAULT_DISPLAY) {
+            mainInteractions.incrementAndGet()
+            // 用户在主屏上点了别的东西(通知、桌面、别的 App);Mika 自己的浮层(小窗、胶囊)不算
+            if (event.eventType in MAIN_TAPS && event.packageName?.toString() != packageName) lastMainTapAt = android.os.SystemClock.uptimeMillis()
+        }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) windowChanges.tryEmit(Unit)
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             windowGeneration.incrementAndGet()
@@ -282,6 +286,14 @@ open class ScreenAccessibility : AccessibilityService() {
 
         /** 主屏交互的当前计数;只用来判断「自上次以来用户动没动过主屏」,值本身没有含义。 */
         fun mainInteractionCount(): Long = mainInteractions.get()
+
+        private val MAIN_TAPS = setOf(
+            AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED, AccessibilityEvent.TYPE_TOUCH_INTERACTION_START,
+        )
+
+        /** 用户最近一次在主屏上点别的 App(不含 Mika 自己的浮层)的时刻(uptime 毫秒);没点过为 0。 */
+        @Volatile var lastMainTapAt = 0L
+            private set
         private val notifications = MutableSharedFlow<ScreenEvent>(
             extraBufferCapacity = EVENT_BUFFER,
             onBufferOverflow = BufferOverflow.DROP_OLDEST,

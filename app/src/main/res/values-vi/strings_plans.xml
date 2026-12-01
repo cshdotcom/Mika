@@ -133,4 +133,6 @@
     <string name="plans_preauth_call_invalid">Nhập số điện thoại: 7–15 chữ số, có thể bắt đầu bằng +</string>
     <string name="plans_completed_n">Xong %1$d</string>
     <string name="plans_none_completed">Chưa có nhiệm vụ một lần nào hoàn thành</string>
+    <string name="plans_exit_after_title">Thoát Mika sau khi tác vụ hẹn giờ xong</string>
+    <string name="plans_exit_after_sub">Khi một tác vụ hẹn giờ xong và không còn tác vụ nào khác đang chạy, Mika sẽ thoát và dừng các dịch vụ nền, kể cả kết nối máy tính và WeChat. Tác vụ hẹn giờ tiếp theo vẫn chạy đúng giờ; mở Mika để khôi phục tất cả.</string>
 </resources>

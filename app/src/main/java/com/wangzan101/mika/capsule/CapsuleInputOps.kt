@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.cap.phone.a11y.MainScreenCapture
 import com.wangzan101.mika.cap.phone.a11y.OverlayWindow
+import com.wangzan101.mika.cap.phone.a11y.awaitOverlaysGone
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.core.screen.user.CapturedScreen
@@ -41,9 +42,10 @@ internal fun CapsuleController.closeInput() {
     cardWindow?.setFocusable(false)
 }
 
-/** 返回键:先收起输入框,再关放大的画面,最后收起卡片。 */
+/** 返回键:先收起输入框,再关放大的画面,最后收起卡片。在填常用任务的空([FillCard])时直接收起卡片,和点外面一样。 */
 internal fun CapsuleController.back() {
     when {
+        savedFill != null && expanded -> collapse()
         inputUi.open -> closeInput()
         zoomed -> zoom(false)
         expanded -> collapse()
@@ -106,7 +108,11 @@ internal fun CapsuleController.submit(c: CardView, kind: CardInputKind, text: St
         }
         CardInputKind.Answer -> run?.let { TaskService.answer(context, text, it.key) }
         CardInputKind.Continue -> run?.let { startIn(it.conversationId, text) }
-        CardInputKind.Start -> startIn(conversationId ?: ConversationStore.shared(context).newConversation(), text)
+        CardInputKind.Start -> {
+            startIn(conversationId ?: ConversationStore.shared(context).newConversation(), text)
+            // 扇形入口指定的那张用完了:卡片接着 [follow] 看回答
+            pinned = null
+        }
     }
 }
 
@@ -125,22 +131,23 @@ internal fun CapsuleController.deliver(c: CardView, kind: CardInputKind, shot: C
     }
 
 /**
- * 双击或读屏的截屏操作:展开单击会打开的那张卡片,把此刻的屏幕挂到现有输入框的预览上。
+ * 读屏的「发送屏幕」操作:展开 [expand] 会打开的那张卡片,把此刻的屏幕挂到现有输入框的预览上。
  * 这里只截屏和填 [PendingScreen],不保存进对话、不提交;用户检查预览后按现有发送键,才由 [send] 调 [deliver]。
- * 那张卡片没有输入框(要你接管、同意)时没有地方预览,就和单击一样只展开。
+ * 那张卡片没有输入框(要你接管、同意)时没有地方预览,就和 [expand] 一样只展开。
+ * 扇形的「问这一屏」给了 [into]:就是那张聊天卡片(有任务在进行时是新对话,见 [launchTarget]),不再按 [CapsuleCards.of] 挑。
  */
-internal fun CapsuleController.previewScreen() {
+internal fun CapsuleController.previewScreen(into: CardView.Chat? = null) {
     val v = view ?: return
     if (capturing) return
     scope.launch {
-        if (v.kind == CapsuleKind.Idle || v.kind == CapsuleKind.Notice) idle = loadIdle()
-        val target = CapsuleCards.of(model.cardRuns(), follow, idle)
+        if (into == null && (v.kind == CapsuleKind.Idle || v.kind == CapsuleKind.Notice)) idle = loadIdle()
+        val target = into ?: CapsuleCards.of(model.cardRuns(), follow, idle)
         val kind = target?.let(CapsuleCards::input)?.kind
         if (target == null || kind == null) {
             expand()
             return@launch
         }
-        CapsuleCards.conversationOf(target)?.let { follow = it }
+        if (into != null) pinned = into else CapsuleCards.conversationOf(target)?.let { follow = it }
         open()
         refresh()
         val shot = captureScreen() ?: return@launch
@@ -173,8 +180,9 @@ internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
             closeInput()
             withTimeoutOrNull(IME_GONE_MS) { while (imeTop != null) delay(IME_POLL_MS) }
         }
-        // 空着的那个窗口(展开时一颗那个、收起时卡片那个)不画东西,不用等它
-        suspend fun <T> OverlayWindow.hidden(block: suspend () -> T): T = if (height > 0) hiddenWhile(block) else block()
+        // 空着的那个窗口(展开时一颗那个、收起时卡片那个)不画东西,不用等它;已经藏着的(扇形刚收起、胶囊为扇形入口让开)不用再藏,
+        // 刚藏起来的在截之前等它真的下去(见 awaitOverlaysGone)
+        suspend fun <T> OverlayWindow.hidden(block: suspend () -> T): T = if (visible && height > 0) hiddenWhile(block) else block()
         val store = (context.applicationContext as MikaApp).appAccess
         val sources = MainScreenCapture.sourcePackages(service) ?: return null
         if (context.packageName in sources || !store.current().available) return null
@@ -182,6 +190,8 @@ internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
             if (!store.current().canShare(pkg) && !com.wangzan101.mika.cap.phone.a11y.requestScreenShare(service, store, pkg, appLabel(pkg))) return null
         }
         val capture = w.hidden { c.hidden {
+            // 问这一屏不用等读盘时,扇形窗口刚藏起来可能还在屏幕上:等它下去,扇形不进截图
+            awaitOverlaysGone(listOf(arcWindow, w, c))
             if (MainScreenCapture.sourcePackages(service) != sources || sources.any { !store.current().canShare(it) }) null
             else MainScreenCapture.shoot(service)
         } } ?: return null

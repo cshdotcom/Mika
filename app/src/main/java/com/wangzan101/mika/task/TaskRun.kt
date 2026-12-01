@@ -700,14 +700,6 @@ class TaskRun(
     }
 
     suspend fun execute(priorTurns: List<Turn>): TaskState {
-        // 每次启动（UI、定时、渠道都一样）重读所属对话（前台派出的子对话跟着前台对话）；此后整次运行只用这一份不可变路由。
-        val (choice, effort) = withContext(Dispatchers.IO) {
-            runCatching {
-                val conversations = ConversationStore.shared(service)
-                conversations.runMainChoice(conversationId) to conversations.runReasoningEffort(conversationId)
-            }.getOrDefault(null to null)
-        }
-        val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
         noticeTainted = NoticeTurn.tainted(priorTurns)
         phone = null
         val a = RunAssembly(
@@ -724,12 +716,21 @@ class TaskRun(
         )
         sideScope = a.side
         try {
-            // 用户在「干活时」关掉了常亮就不拿唤醒锁;开跑就按此刻的状态(准备中)拿上:
-            // 开模型、读知识、选路线、判断意图这些第一步之前的准备和推理期间屏幕也不熄
+            // 用户在「干活时」关掉了常亮就不拿唤醒锁;开跑就按此刻的状态(准备中)拿上,而且是 execute 的第一件事:
+            // 读对话设置、开模型、读知识、选路线、判断意图这些第一步之前的准备和推理期间屏幕也不熄。
+            // 准备工作一律放在这之后,别再挪到锁前面
             awake = if (FeatureFlags.get(service).keepScreenOn()) KeepAwake(service.wakeLock.lease(), a.side).also { it.onState(runState._state.value) } else null
             // 前一个任务替这个拿着的那份,自己的拿上了就放开
             wakeHandoff?.release()
             wakeHandoff = null
+            // 每次启动（UI、定时、渠道都一样）重读所属对话（前台派出的子对话跟着前台对话）；此后整次运行只用这一份不可变路由。
+            val (choice, effort) = withContext(Dispatchers.IO) {
+                runCatching {
+                    val conversations = ConversationStore.shared(service)
+                    conversations.runMainChoice(conversationId) to conversations.runReasoningEffort(conversationId)
+                }.getOrDefault(null to null)
+            }
+            val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
             val m = assembleModels(snapshot) ?: return TaskState.Failed(tr(R.string.fail_no_main_model), FailKind.Environment)
             val ph = assemblePhone(a)
             val taskGate = assembleGate(ph)

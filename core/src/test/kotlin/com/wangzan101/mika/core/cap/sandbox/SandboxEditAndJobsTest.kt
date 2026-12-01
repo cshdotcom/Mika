@@ -93,6 +93,42 @@ class SandboxEditAndJobsTest {
         assertEquals(listOf("/workspace/d/e/x.csv"), deep["entries"]!!.jsonArray.map { it.jsonObject.s("path") })
     }
 
+    @Test fun listFilesGlobDoubleStarMatchesZeroDirectories() = runTest {
+        File(ws, "d/e").mkdirs()
+        File(ws, "d/e/x.csv").writeText("1,2")
+        File(ws, "top.csv").writeText("3,4")
+        File(ws, "a/x").mkdirs()
+        File(ws, "a/b.txt").writeText("b")
+        File(ws, "a/x/b.txt").writeText("b")
+        suspend fun list(glob: String, recursive: Boolean = true) =
+            tools.run { w, _ -> listFiles(args(ListFiles.def) { put("recursive", recursive); put("glob", glob) }, w) }
+                .content["entries"]!!.jsonArray.map { it.jsonObject.s("path") }
+        // 不带「/」的照旧按文件名比;带目录前缀的不会匹配到上一层
+        assertEquals(listOf("/workspace/d/e/x.csv", "/workspace/top.csv"), list("*.csv"))
+        assertEquals(listOf("/workspace/top.csv"), list("*.csv", recursive = false))
+        assertEquals(listOf("/workspace/d/e/x.csv"), list("d/**/*.csv"))
+        // 「**/」写在 {} 里的照旧
+        assertEquals(listOf("/workspace/a/b.txt", "/workspace/d/e/x.csv"), list("{d/**/*.csv,a/*.txt}"))
+        assertEquals(listOf("/workspace/d/e/x.csv", "/workspace/top.csv"), list("**/*.csv"))
+        assertEquals(listOf("/workspace/a/b.txt", "/workspace/a/x/b.txt"), list("a/**/b.txt"))
+        assertEquals(listOf("/workspace/a/b.txt", "/workspace/a/x/b.txt"), list("**/a/**/b.txt"))
+        assertEquals(listOf("/workspace/d/e/x.csv", "/workspace/top.csv"), list("**/**/*.{csv,md}"))
+        // 走多深仍由 recursive 决定
+        assertEquals(listOf("/workspace/top.csv"), list("**/*.csv", recursive = false))
+    }
+
+    @Test fun searchFilesGlobDoubleStarMatchesZeroDirectories() = runTest {
+        File(ws, "d/e").mkdirs()
+        File(ws, "d/e/x.csv").writeText("hit")
+        File(ws, "top.csv").writeText("hit")
+        File(ws, "top.txt").writeText("hit")
+        suspend fun search(glob: String) =
+            tools.run { w, _ -> searchFiles(args(SearchFiles.def) { put("pattern", "hit"); put("glob", glob) }, w) }
+                .content["matches"]!!.jsonArray.map { it.jsonObject.s("file") }.sorted()
+        assertEquals(listOf("/workspace/d/e/x.csv", "/workspace/top.csv"), search("*.csv"))
+        assertEquals(listOf("/workspace/d/e/x.csv", "/workspace/top.csv"), search("**/*.csv"))
+    }
+
     @Test fun backgroundJobLifecycle() = runTest {
         val procs = mutableListOf<FakeProcess>()
         val port = object : SandboxPort by sb {

@@ -133,4 +133,6 @@
     <string name="plans_preauth_call_invalid">電話番号を入力してください（7～15 桁の数字、先頭に + 可）</string>
     <string name="plans_completed_n">完了 %1$d</string>
     <string name="plans_none_completed">完了した単回タスクはまだありません</string>
+    <string name="plans_exit_after_title">スケジュールタスク完了後に Mika を終了</string>
+    <string name="plans_exit_after_sub">スケジュールタスクが終わり、ほかに実行中のタスクがなければ、Mika は終了してバックグラウンドサービス（パソコン接続や WeChat を含む）を停止します。次のスケジュールタスクは予定どおり実行されます。Mika を開くとすべて元に戻ります。</string>
 </resources>

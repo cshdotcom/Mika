@@ -28,8 +28,8 @@ android {
         // 浏览器、沙箱、对话等其余能力在 28 上可用;API 29+ 行为不变。
         minSdk = 28
         targetSdk = 35
-        versionCode = 5314
-        versionName = "0.1.64-e3"
+        versionCode = 5315
+        versionName = "0.1.65-e3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false

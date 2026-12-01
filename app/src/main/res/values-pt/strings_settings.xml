@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="settings_personal_start">Abrir o assistente pessoal ao iniciar</string>
     <string name="language_title">Idioma</string>
     <string name="language_prompt_title">Idioma</string>
@@ -53,7 +55,7 @@
     <string name="settings_keep_on">Manter a tela ligada</string>
     <string name="settings_mute">Silenciar o app em uso</string>
     <string name="settings_animations_off">Desativar animações durante o trabalho</string>
-    <string name="settings_animations_off_summary">As telas mudam sem esperar as animações do sistema; suas configurações voltam ao terminar</string>
+    <string name="settings_animations_off_summary">As telas mudam mais rápido, mas as animações param no celular inteiro durante as tarefas, inclusive nos apps que você usa; suas configurações voltam ao terminar</string>
     <string name="settings_pace">Ritmo de operação</string>
     <string name="settings_pace_fast">Rápido (recomendado)</string>
     <string name="settings_pace_fast_detail">Sem pausas entre os passos; o texto é preenchido de uma vez</string>
@@ -287,7 +289,6 @@
         <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
-
     <string name="settings_sandbox_budget">Limite de tempo do ambiente de computação por tarefa</string>
     <string name="settings_sandbox_budget_sub">Tempo total que os comandos do ambiente podem rodar em uma tarefa (instalar dependências, compilar e afins). O padrão é 30 minutos; a alteração vale a partir da próxima tarefa.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -309,7 +310,6 @@
         <item quantity="many">%1$d GB</item>
         <item quantity="other">%1$d GB</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -329,4 +329,6 @@
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
     <string name="settings_splash_skip">Pular anúncios de abertura</string>
     <string name="settings_splash_skip_sub">Toca em \"Pular\" quando um app que você abre mostra um anúncio de abertura</string>
+    <string name="mcp_oauth_page_ok">Login concluído. Você já pode voltar ao Mika.</string>
+    <string name="mcp_oauth_page_failed">Falha no login. Volte ao Mika e tente novamente.</string>
 </resources>

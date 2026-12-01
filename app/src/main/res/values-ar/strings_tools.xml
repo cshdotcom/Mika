@@ -91,4 +91,5 @@
     <string name="tool_sms_send">إرسال رسالة نصية</string>
     <string name="tool_take_user_app">تولي التطبيق المفتوح على شاشتك</string>
     <string name="tool_present_to_user">إعادة التطبيق إلى شاشتك</string>
+    <string name="tool_copy_media">نسخ الصور والملفات</string>
 </resources>

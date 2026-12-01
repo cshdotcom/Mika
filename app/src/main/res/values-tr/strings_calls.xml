@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">Tüm gelen numaraları dahil et</string>
     <string name="calls_all_note">Liste dışındaki numaraları ve bilinmeyen arayanları içerir</string>
     <string name="calls_allowlist">İzin verilen gelen numaralar</string>
-    <string name="calls_privacy_note">Arama sesi yalnızca yapay zeka yürütmesi sırasında seçilen ses hizmetine gönderilir. Hiçbir ses kaydı saklanmaz. Deşifreler bu telefonda şifrelenir; istediğiniz an Bizzat konuş\'u kullanın.</string>
+    <string name="calls_privacy_note">Arama sesi yalnızca yapay zeka yürütmesi sırasında seçilen ses hizmetine gönderilir. Arama ayarlarında kaydı açmadığınız sürece ses kaydı saklanmaz. Deşifreler bu telefonda şifrelenir; istediğiniz an Bizzat konuş\'u kullanın.</string>
     <string name="calls_history_empty">Henüz yapay zeka arama kaydı yok</string>
     <string name="calls_collapse">Daralt</string>
     <string name="calls_transcript">Deşifreyi göster</string>
@@ -152,4 +152,6 @@
     <string name="calls_result_handed_off_to_dialer">Sistem çeviriciye devredildi</string>
     <string name="calls_result_answer_canceled">Yapay zeka yanıtlama iptal edildi</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_prepare_done">Arama yardımcısı modu ayarlandı; bu modelde arama sesi desteğinin yine de ayrıca doğrulanması gerekiyor</string>
+    <string name="calls_turned_off_dialer_works">Yapay zeka aramaları kapatıldı; sistem çeviricisi her zamanki gibi çalışıyor</string>
 </resources>

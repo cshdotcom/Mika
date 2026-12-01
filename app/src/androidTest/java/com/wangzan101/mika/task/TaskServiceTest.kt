@@ -117,7 +117,7 @@ class TaskServiceTest {
     private fun finishAndAwait(@Suppress("UNUSED_PARAMETER") appOpened: Boolean = true) {
         model.answer("done")
         val end = pollUntil(15_000) { DeviceTaskState.state.value.takeIf { !it.running() } }
-        assertTrue("$end", end is TaskState.Succeeded && end.answer == "done" && !end.doubtful)
+        assertTrue("${end ?: "still ${DeviceTaskState.state.value}"}", end is TaskState.Succeeded && end.answer == "done" && !end.doubtful)
         // 状态先一步变成结束,恢复声音等收尾做完后 busy 才变回 false
         pollUntil(10_000) { DeviceTaskState.busy.value.takeIf { !it } }
     }

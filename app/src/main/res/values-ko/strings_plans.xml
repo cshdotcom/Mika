@@ -133,4 +133,6 @@
     <string name="plans_preauth_call_invalid">전화번호를 입력하세요: 숫자 7–15자리, + 로 시작 가능</string>
     <string name="plans_completed_n">완료 %1$d</string>
     <string name="plans_none_completed">완료된 일회성 작업이 없습니다</string>
+    <string name="plans_exit_after_title">예약 작업이 끝나면 Mika 종료</string>
+    <string name="plans_exit_after_sub">예약 작업이 끝나고 다른 작업이 실행 중이 아니면 Mika가 종료되고 백그라운드 서비스(컴퓨터 연결, WeChat 포함)를 중지합니다. 다음 예약 작업은 제시간에 실행됩니다. Mika를 열면 모두 복원됩니다.</string>
 </resources>

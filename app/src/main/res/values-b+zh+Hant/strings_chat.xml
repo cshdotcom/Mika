@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
+    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_confirmed_goals">已確認目標 %1$d/%2$d</string>
     <string name="chat_last_confirmed_goals">上次確認 %1$d/%2$d</string>
     <string name="chat_greeting_morning">早上好</string>
@@ -270,7 +272,7 @@
     <string name="chat_example_schedule_title">設定每日提醒</string>
     <string name="chat_example_pdf">把傳來的 PDF 整理成一段摘要</string>
     <string name="chat_example_schedule">每天早上 8 點提醒我查今天的天氣</string>
-    <string name="chat_empty_value">說一句話，我幫你操作手機</string>
+    <string name="chat_empty_value">說一句話，Mika 幫你把事辦成</string>
     <string name="saved_task_save">存為常用任務</string>
     <string name="task_field_add">新增填寫項目</string>
     <string name="task_field_name">填寫項目名稱</string>
@@ -290,7 +292,6 @@
     <string name="plus_reuse_hint">說法 · 清單 · 流程</string>
     <string name="plus_reuse_phrases">常用說法</string>
     <string name="drawer_calls">AI 電話</string>
-    <!-- 空对话滚动条里的灵感示例;点了填进输入框 -->
     <string name="chat_idea_maps">導航去最近的咖啡店</string>
     <string name="chat_idea_camera">打開相機拍張照片</string>
     <string name="chat_idea_sms">傳簡訊給媽媽：我到家了</string>
@@ -300,7 +301,6 @@
     <string name="chat_idea_email">看看最新的郵件說了什麼</string>
     <string name="chat_idea_screenshot">找出相簿裡最近的截圖</string>
     <string name="chat_idea_meeting">明天下午三點加個會議行程</string>
-    <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">支持一下 Mika 開源專案</string>
     <string name="chat_example_follow_blurb">去小紅書關注，再進群交流</string>
     <string name="chat_example_group_summary_blurb">一句話看完內測群今天聊了啥</string>

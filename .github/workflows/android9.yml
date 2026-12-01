@@ -1,0 +1,325 @@
+name: Android 9 APK
+
+# 安卓九版:推送 android9 分支跑单测+打包(tag v* 额外建 Release 传 APK)。
+on:
+  push:
+    branches: [android9]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android9-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build Android 9 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Unit tests (debug variant)
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+      - name: Release APK (正式签名)
+        run: ./gradlew :app:assembleRelease --stacktrace
+      # NewApi 是安卓九闪退的直接来源(0.1.53 的 hasUserSetImportance):报告照出,但任何 NewApi 都让构建失败。
+      - name: NewApi lint (report)
+        continue-on-error: true
+        run: ./gradlew :app:lintDebug
+      - name: NewApi gate (blocking)
+        run: |
+          set -euo pipefail
+          if grep -q '\[NewApi\]' app/build/reports/lint-results-debug.txt; then
+            echo '发现未门禁的高版本 API 调用,安卓九上会直接闪退:'
+            grep '\[NewApi\]' app/build/reports/lint-results-debug.txt || true
+            exit 1
+          fi
+          echo 'NewApi 清零,通过。'
+      - name: 安卓九高危符号审计(tools/api_audit.sh)
+        run: bash tools/api_audit.sh
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Prepare APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          # 拆分开启时(app/build.gradle.kts 的 splits.abi)产物是 app-universal-release.apk 与
+          # app-arm64-v8a-release.apk,没有 app-release.apk——发全架构包,任何设备都能装
+          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.65-android9.apk"
+          cp tools/pc/mika-activate.sh tools/pc/mika-activate.ps1 dist/
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mika-android9-apk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Create release and upload APK
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          APK: dist/Mika-v0.1.65-android9.apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF#refs/tags/}"
+          if curl -sf -H "Authorization: token $GH_TOKEN" "https://api.github.com/repos/$REPO/releases/tags/$tag" >/dev/null 2>&1; then
+            echo "release for $tag already exists; skip duplicate release"
+            exit 0
+          fi
+          sum=$(sha256sum "$APK" | awk '{print $1}')
+          notes=$(mktemp)
+          cat > "$notes" <<EOF
+          # Mika 安卓九版 v0.1.65-android9(正式版)
+
+          基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.52 源码制作的 Android 9（API 28）适配版。
+
+          ## 适配内容
+          - \`minSdk 29 → 28\`：安卓 9.0（Pie）可安装运行；API 29+ 行为不变
+          - 内置浏览器（谷歌 WebView 内核）完整可用：网页、标签、CDP 自动化、下载全部正常；安卓九上下载改由应用自管到应用专属目录 \`Android/data/com.wangzan101.mika/files/Download\`（零存储权限，列表/打开/分享照常）
+          - 修复沙箱准备服务在 API<29 的 \`startForeground\` 三参调用崩溃
+          - **新增安全 DNS（DoH）与 ECH 前置域名（可自定义）**：设置 › 高级 › 安全 DNS；DoH 服务器可选预设（AliDNS / DNSPod / Cloudflare / Google / Quad9）或填任意自定义地址，同时覆盖 App 自身请求（OkHttp）与内置浏览器（本机 DoH 转发代理）；「ECH 前置域名」可自定义域名列表，DNS 查询换成 Cloudflare 公共 ECH 入口（cloudflare-ech.com）再以真实主机名连接——与 fluxdo 同款方案。TLS 层 ECH 需要安卓 17+ WebView
+
+          ## 安卓九上的不同
+          - 手机 App 操控：无线调试配对（安卓 11+ 才有）不可用；助手通道走 Shizuku（电脑经 USB 调试激活一次）、电脑 USB 一条命令或 root；都没有时自动落到主屏通道（录屏镜像读画面 + 无障碍手势操作）
+
+          ## 正常可用
+          - AI 对话与各家模型 API Key
+          - 内置浏览器（含下载）
+          - 安全 DNS（DoH）与 ECH 前置域名
+          - Linux 沙箱（arm64）
+          - 定时任务、记忆、MCP 网络通道、通知监听、语音输入
+          - **VNC 远程桌面（0.1.54 新增）**
+
+          ## 校验
+          APK SHA-256：\`${sum}\`
+
+          CI（GitHub Actions）编译与单元测试全部通过后发布；真机行为以实际为准，详见仓库 \`README.android9.md\`。
+
+          ## 0.1.65 正式版(官方 46 提交跟进 + 测试稳定性)
+          - 合并官方 main 在 v0.1.52 之后的 46 个提交:AI 电话本机加密录音(通话记录里播放/删除)、定时任务跑完可自动退出、
+            远程任务锁屏自解锁、手机操作引导页改简约列表样式(我们的无障碍四步路径图与「安卓 12 以下配对步换义」保留)、
+            胶囊扇形启动器(与 VNC 避让小圆点并存)、默认助理入口/Anthropic 列模型/MCP 子代理修复、繁中通话收尾判定、
+            Gemini /v1beta 双拼修复等
+          - 修 0.1.63 末唯一一次 CI 偶发失败(CapsulePreviewTest 未捕获异常)的根因:被取消的下载协程在测试收尾后
+            走 catch 分支调 android.util.Log(JVM 单测未 mock 必抛),异常经 stderr 归到下一个测试头上——
+            gradle 开 returnDefaultValues + WebDownloadsTest 收尾等「取消退出路径」跑完,双保险
+          ## 0.1.64 正式版(官方 v0.1.52 线合并 + 群控脚本批量升级)
+          - **首个正式版**:关于页不再带 Beta 标记(构建 BETA=false);基于官方 v0.1.52 发布点源码
+          - **合并官方主线 85 个提交**(上次合并到 v0.1.52 发布点之间的缺口):助手面板(长按电源/上滑叫出,说一句或打字发 Mika)、系统内录音频(录正在播放的声音)、后台读剪贴板、按 SIM 发短信、默认数字助理角色、启动广告自动跳过、手机座位(多对话共用手机先到先得)——32 处冲突逐个取舍,VNC 全线保留、两边功能都在;安卓九兼容门禁全绿:api_audit 零输出 / NewApi 0 / 单测 4294 全绿
+          - **电脑群控脚本批量升级**:所有在线设备同时操作(每台一个并行进程),单台出错只记一行日志、不拦其他设备;参数表补全(--interval 循环周期 / --vnc-port 端口 / --no-vnc / --no-helper / --no-a11y / --package / --settle / --adb / --log,两个脚本同名同义)
+          ## 0.1.63 正式签名 + 官方主线合并
+          - **固定正式签名**:从此每个版本的 APK 都由同一把钥匙签出,**升级安装不再要求卸载重装**(此前 CI 的 debug 签名每台机器每次都不同)。已装老版本的手机第一次换正式签名包需卸载重装一次,之后永久稳定
+          - **合并官方主线 125 个提交**:官方 0.1.52 线的全部新功能并进来(安全修复:密钥不再可能随异常消息泄漏、损坏备份不再互相覆盖;性能:读屏正则常量化;大量死代码/文案清理)——44 处冲突逐个手动取舍,VNC 全线保留,两边功能都在
+          - **电脑侧群控脚本**(tools/pc/):`mika-activate.sh`(Linux/macOS)与 `mika-activate.ps1`(Windows),识别设备→查进程/权限→缺哪步补哪步(权限 pm grant、无障碍 settings put、助手 usb-start.sh、VNC 点亮),`--watch` 守护模式 30 秒一巡——**开机群控全自动:电脑激活后手机自动开 App、自动配齐权限,录屏走助手免授权通道,不弹任何系统框**
+          - VNC 链路全部回归:62 项仿真断言 + 协议测试 + 单测全绿
+          ## 0.1.62 修复
+          - **「快连上了、最后连接被意外关闭」的根子修掉了**:RealVNC/TigerVNC 一族客户端连上后立刻发「扩展剪贴板宣告」,长度字段带标志位、读出来是负数——旧代码当成非法长度直接断会话;现在按低 28 位排干后忽略,连接不再被踢
+          - **助手抖动不再踢客户端**:助手换实例(无线重连/Shizuku 重启/电脑再起一遍)时只重挂镜像、不再整个拆掉重建服务器——同一条连接继续服务;画面来源真变了(等待→助手/助手→录屏)才重排
+          - **看门狗补助手实例身份检查**:同源换了新助手 5 秒内自动重挂(纯内存比对,不误报)
+          - **VNC 页新增「免录屏授权的助手」组**:启动通道(自动/无线调试/Shizuku)选择、助手状态、以及一条可复制的电脑 adb 命令(免授权免配对起助手)——三条路都不弹录屏授权
+          - 恶意消息链仿真(S7):16bpp/24bpp 格式、空编码表、扩展剪贴板、QEMU 扩展键,会话全程存活;换助手仿真(S8):同一条客户端连接不中断
+          ## 0.1.61 修复
+          - **VNC 转屏通知的真协议值**:改画布伪编码此前只认自家 0x100,而真实客户端(RFC 6143 / LibVNCServer)声明的是 -223,识别不到、转屏通知形同虚设;现在两个值都认、按客户端声明的值回复
+          - **VNC 看门狗重设计**:不再把「一段时间没新帧」当断流(镜像对静态画面本来就不出新帧,会把正常静止误判成断流反复重挂);改为「有客户端却连第一帧都没有」才重试(一秒一触);AI 主屏任务占用共享镜像期间不抢,任务结束的 detach 事件立刻把镜像还给 VNC——事件驱动,治愈延迟从最差 10 秒降到即时
+          - **桌面 JVM 全链路集成仿真(vnc_sim2)上岗**:真 VncCapture + 真 VncServer 在假安卓运行时(Handler/ImageReader/DisplayManager/假助手)上跑 48 项断言——建屏恰一次(令牌单次)、转屏 resize 不重建、任务结束事件抢回、助手死活重排、静态屏不误判、像素字节序、输入递送;本轮全部改动先过仿真再进源码
+          ## 0.1.60 修复
+          - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
+          - **VNC 新增「无线调试助手」画面来源（同自动任务，零录屏授权）**：内置助手以 shell 身份建镜像主屏的虚拟屏（与 adb shell screenrecord 同一机制）；设置 › VNC › 画面来源三档：自动（默认，助手优先）/无线调试助手/录屏授权；助手在线时打开 VNC 不再弹系统录屏授权框
+          - **VNC 服务跟随助手上线/下线自动重排**；端口只在真正有画面来源后开始监听；等待原因按所选来源如实显示；看门狗只在有客户端看时轻触（1 秒重试到出第一帧），不再空转重建、不与 AI 任务抢镜像
+          - **AI 系统提示词回滚**：按用户指示恢复上一版合并掉的三处重复规则（上下文块说明/意图判定/买·下单中英文条目），宁可多花 token 保稳定
+          - 12 语言补齐来源/等待/失败原因字符串；新增 VncSourceTest（来源解析）与 VncStringsTest（12 语言完备性）单测；VNC 模拟链路（RFB 3.3/3.8 握手/DES 认证/Raw/Zlib/增量/DesktopSize/输入/端口自检）全部通过
+          ## 0.1.59 修复
+          - **移除安全 DNS(DoH/ECH 前置域名)**:OkHttp/Conscrypt 无 TLS 层 ECH 能力,仅换 DNS 查询名挡不住 SNI 封锁,等效方案需要 fluxdo 那样的 Rust 代理栈;按用户指示整体删除,连接与内置浏览器回系统解析
+          - **VNC「连不上」的真正根因(模拟链路测试抓到)**:RFB 版本号解析错位一位,所有 3.7/3.8 客户端(现代 VNC 客户端全部)都被按 3.3 老协议应答、字节流错位、握手必败;已修。另修:密码输错时认证失败结果先 flush 再断线;按客户端 SetPixelFormat 发像素(16/24/32bpp、大小端,对齐 droidVNC-NG/LibVNCServer);容忍 QEMU 扩展键盘消息
+          - **桌面 JVM 全链路模拟测试**:真 RFB 服务器 + 假采集/假输入 + RFC 6143 测试客户端走真 TCP,握手/DES 认证/Raw/Zlib/增量/16bpp/DesktopSize/输入全部通过;系统提示词合并三处重复规则省 token
+
+          ## 0.1.59 修复
+          - **移除安全 DNS(DoH/ECH 前置域名)**:OkHttp/Conscrypt 无 TLS 层 ECH 能力,仅换 DNS 查询名挡不住 SNI 封锁,等效方案需要 fluxdo 那样的 Rust 代理栈;按用户指示整体删除,连接与内置浏览器回系统解析
+          - **VNC「连不上」的真正根因(模拟链路测试抓到)**:RFB 版本号解析错位一位,所有 3.7/3.8 客户端(现代 VNC 客户端全部)都被按 3.3 老协议应答、字节流错位、握手必败;已修。另修:密码输错时认证失败结果先 flush 再断线;按客户端 SetPixelFormat 发像素(16/24/32bpp、大小端,对齐 droidVNC-NG/LibVNCServer);容忍 QEMU 扩展键盘消息
+          - **桌面 JVM 全链路模拟测试**:真 RFB 服务器 + 假采集/假输入 + RFC 6143 测试客户端走真 TCP,握手/DES 认证/Raw/Zlib/增量/16bpp/DesktopSize/输入全部通过;系统提示词合并三处重复规则省 token
+
+          ## 0.1.58-a9 新增与修复
+          - **修复 VNC「能识别到连接、就是连不上」的根因**：镜像帧按显存行对齐后的宽度上报（1080 像素的行被补到 1088），第一帧尺寸与握手时宣告的画布不一致，客户端没声明 DesktopSize 就被服务器直接断开。现在每行只取真实像素、尺寸恒等于宣告值；不认改画布通知的客户端改为自动缩放照发，不再断线
+          - **VNC 协议修正**：像素格式分量位移改为大端正确的 R24/G16/B8（原来写成 R16/G8/B0，客户端取色错位、画面偏色）；握手 10 秒限时，连上不说话的不再永久占着「有客户端」；自检探针不再被当成客户端（不再因此收起悬浮窗）；压缩等级 6 降到 3，出帧更快
+          - **VNC 监听地址修正**：Wi-Fi 排最前，蜂窝 10.x 不再抢在 Wi-Fi 前面；设置页列出全部可连地址（首选在值里、其余在副行），点一下即复制
+          - **VNC 镜像看门狗**：投影在手而镜像一帧没出（建不出来、静默死掉）时每 5 秒自动重建，不再挂着「监听中」却一片黑
+          - **AI 打不开应用、看不到屏幕、工具全报错的根因修复**：安卓 10 起 App 没有 mediaProjection 类型的前台服务在跑时 createVirtualDisplay 被系统直接拒绝。新增持投影的前台服务（ProjectionHolderService）：用户同意录屏那一刻就拉起、授权期内常驻，AI 任务用主屏通道时拿用零等待；起不来时如实提示，不再带着假象往下走
+          - **无 Shizuku 的后台保活**：录屏 + 无障碍授权过之后，持投影的前台服务一直把进程留在后台、投影不丢（安卓 10+；安卓 9 没有这个硬要求、不挂通知），关屏、切后台、任务反复用都不用再授
+          - **AI「说打开了却只截到自己」**：主屏通道启动 App 后核实目标 App 的窗口真的上了屏才报成功（最多等 2.5 秒），没上屏照实报错，模型不再被假成功骗着打转
+          - **悬浮窗「突然不见了」**：避让登记改挂任务的资源表，任务怎么收场（取消、出错、正常结束）都保证恢复；AI 在主屏操控时不再整个消失，收成右上角一颗小圆点、点它随时强制展开；助手通道（有副屏）不收；VNC 连接时仍整场退避
+          - **录屏授权的自动恢复（如实更正）**：主屏通道与 VNC 共用一份授权。授权票据只能跟着进程活——手机重启、进程被杀后系统一律要重新同意，任何安卓版本皆然（早前说明里的「重启后自动还原」从未真正成立，本版去掉）。现在进程重新起来后一打开 Mika，系统录屏框自动弹回来，点一下「开始」远程桌面和主屏通道同时恢复，不用再进设置页找；系统收走投影时状态如实回到「未授权」
+          - **激活方案补全**：VNC 可由电脑 adb 或 Shizuku 的 shell 一条命令远程点亮、关停、改端口（设置页给出命令、点一下复制），不论手机上的开关是开是关；App 重新打开或进程被拉回时 VNC 开着会自动拉起；开机自启照旧
+          - **安全 DNS 补齐 fluxdo 的两项**：IPv6 优先开关、DoH 服务器一键测速（延迟标在预设按钮上，照着最快的选）
+          - **点小圆点真的把悬浮窗放出来**：渲染每轮都重新对齐三个窗口、说话面板和小圆点的显隐——此前点小圆点只是收掉圆点，三个窗口仍停在「不可见」，要等下一次避让变化才回来（「点了小圆点悬浮窗还是不见了」的根子）；AI 主屏操控期间小圆点常挂右上角、点了保持展开
+          - **VNC 激活方式补全**：快捷设置磁贴（设置 › 高级 › VNC 里挂上，之后下拉通知栏一点开关远程桌面，不用打开 App）＋ 桌面长按图标的「远程桌面」快捷方式（直达 VNC 设置页、顺手把 VNC 拉起来）
+          - **无障碍开启指导可视化**：「设置手机操作」引导的无障碍一步加四行编号图示（系统设置 → 无障碍 → 已下载的应用 → 打开 Mika 的开关），附各家系统入口名字差异一句与可选的「无障碍快捷方式/按钮」（把系统的无障碍快捷方式指向 Mika，长按两个音量键随时开关）
+
+          ## 0.1.57-a9 新增与修复
+          - **修复 AI 读不到屏幕内容（核心）**：主屏通道此前把镜像屏号当任务屏号，无障碍树/元素永远为空、手势发不出去——AI 只看得到画面截图、读不到任何控件。现在主屏通道的任务屏就是主屏本身：无障碍树、元素、ref、手势、事件、输入整条原生机制真正生效；安卓 9/10 上助手虚拟屏读不了树时按原样走 OCR+画面识别的降级路径
+          - **修复 VNC 启动后无法连接**：accept 偶发失败不再退出循环（缓一口气接着接，之前服务挂着「监听中」却谁也连不上）；每次启动后自检真实监听——自己连一回 127.0.0.1 端口把握手横幅读回来，证明真的能接受新连接；设置页连接地址直接显示真实的 IP:端口
+          - **VNC 开关一键授权**：打开 VNC 开关时还没给过录屏授权就直接拉起系统授权框，不再停在「等待授权」让人找不到入口
+          - **悬浮窗不再被录进录屏画面**：AI 主屏任务、VNC 客户端连着时，胶囊/卡片/说话面板和口袋守护整块从画面里退场——AI 再也不会被自己的悬浮窗挡住视线陷入死循环，结束时自动回来
+          - **安卓 12 以下手机操控解禁（不再显示「设备不支持」）**：助手通道全开——装 Shizuku 用电脑经 USB 调试激活一次、在 Shizuku 里给 Mika 授权，或直接跑电脑 USB 一条命令启动（引导页给命令与复制按钮），root 同样可用；配对向导换成「激活助手」步骤，配对码步骤不再出现
+          - **主屏通道（无障碍+录屏）加入安卓九版**：助手起不来时自动落到主屏通道——录屏镜像读画面、无障碍手势操作；设置 › 高级 › 后台能力 一处授权，AI 与 VNC 共用，不再弹第二次；任务在主屏上进行，悬浮窗自动避让
+          - **助手优先、主屏兜底**：安卓 12 以下同时可用时优先完整管线（自己的虚拟屏、不打扰主屏），拿不到助手才落主屏通道，不白等超时
+          - **AI 提示词升级**：模型明确知道任务屏的两条通道（私有虚拟屏/用户主屏）、悬浮窗避让行为与多种激活方式（无线调试/Shizuku/USB 命令/root），工具提示词全面通道中性化
+          ## 0.1.54-a9 与 0.1.55-a9 新增与修复
+          - **内置 VNC 远程桌面（合并进一个 App，不再要两个软件）**：设置 › 高级 › VNC 远程桌面；同意录屏的那一刻 VNC 立刻拉起，与 AI 共用同一份录屏授权（不弹第二次）；远程画面进电脑上的 VNC 客户端（TightVNC/TigerVNC/AVNC 等），鼠标点按、拖动、滚轮、右键=返回、文字输入走无障碍服务
+          - VNC 配置界面：端口（默认 5900）、访问密码（可留空）、只看不操作、画面尺寸（360/720/1080 或原始）、开机自启；常驻通知显示连接地址、可一键关
+          - **开机自启 + 后台驻留**：前台服务常驻（START_STICKY 被杀重建）；开机后服务自动起来守着；录屏授权跟不了重启（系统票据只能跟着进程活，各版本皆然），0.1.58 起打开 Mika 系统录屏框自动弹回、点一下即恢复
+          - 画面优化：Zlib 压缩矩形 + 32px 瓦片差量刷新，720p 档位局域网 5-10 帧可用；旋转时经 DesktopSize 通知客户端改画布，不掉线重连
+          - 修复手机操作手势在安卓九上必然崩溃：GestureDescription.Builder.setDisplayId 是 API 30 方法，已加 Build.VERSION 分支（旧系统手势落主屏）
+          - **修复 0.1.53 启动即闪退（真机日志定位）**：PairingNotifier.ensureChannel 的 NotificationChannel.hasUserSetImportance() 是安卓 10 起的方法，安卓九启动路径（MainActivity → 状态读取）必踩 NoSuchMethodError——这就是"一直闪退根本用不了"的根因；已加门禁（安卓九按用户没改过重要性处理）
+          - 修复无障碍事件订阅在安卓九/十上崩溃：事件复制由 AccessibilityEvent(event)（API 30 拷贝构造）换成 obtain(event)（API 16 起可用）；截屏回调（API 30 类）隔离进单独方法，旧系统不再触发类加载错误
+          - 修复配对 TLS 在安卓 11 上崩溃：exportKeyingMaterial（API 31）加门禁，旧系统按导出失败处理
+          - 全面校对：对 lint 报告 45 处 NewApi 逐一处理（门禁/回退/不可达注释），CI 新增 NewApi 强制门禁与高危符号审计（tools/api_audit.sh）两道关卡，防同类闪退再漏；flaky 超时测试放宽至 120 秒
+
+          ## 0.1.53-a9 修复（安卓九真机实测反馈）
+          - 修复安卓九启动即闪退：启动时清理 MediaStore 待定条目的五处调用直接触碰 API 29 类，安卓九上无此 API 即崩
+          - 修复所有对话框（弹窗）打开即闪退：android.graphics.Insets 是 API 29 类，换成了应用内四元组
+          - 修复附件选图缩略图（loadThumbnail）、语音输入电平查询、通话方向/紧急号查询等 36 处未加门禁的 API>=29 调用，全部加 Build.VERSION 分支回退
+          - 安卓九上图片/音频/文件导出与沙箱分享改落应用专属目录（Android/data/.../files/ 下的 Download/Mika、Music/Mika、Pictures/Mika），零权限，地址经 FileProvider 只读交出；API 29+ 行为不变
+          EOF
+          payload=$(jq -n --arg t "$tag" --rawfile body "$notes" '{tag_name: $t, name: ("Mika v" + $t + " · Android 9 Edition"), body: $body, draft: false, prerelease: true}')
+          release_id=$(curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/releases" -d "$payload" | jq -r .id)
+          upload_url=$(curl -sf -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/$REPO/releases/$release_id" | jq -r .upload_url | cut -d'{' -f1)
+          curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @"$APK" \
+            "${upload_url}?name=Mika-v0.1.65-android9.apk" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
+            "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/mika-activate.ps1 \
+            "${upload_url}?name=mika-activate.ps1" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/SHA256SUMS.txt \
+            "${upload_url}?name=SHA256SUMS.txt" | jq -r .browser_download_url
+          echo "Release ready: https://github.com/$REPO/releases/tag/$tag"
+      - name: 构建全绿后自动打 tag 并发行(不再多等一轮)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/android9'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          APK: dist/Mika-v0.1.65-android9.apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          tag="v$ver"
+          if curl -sf -H "Authorization: token $GH_TOKEN" "https://api.github.com/repos/$REPO/releases/tags/$tag" >/dev/null 2>&1; then
+            echo "release for $tag already exists; skip auto release"
+            exit 0
+          fi
+          notes=$(mktemp)
+          cat > "$notes" <<EOF
+          # Mika 安卓九版 v$ver(自动发行)
+
+          发行附件除 APK 外,还带电脑侧群控脚本 mika-activate.sh(Linux/macOS)与
+          mika-activate.ps1(Windows):所有在线设备同时操作、单台出错只记日志不拦别人,
+          --watch 守护模式,参数表见 tools/pc/README.md(--interval 循环周期/--vnc-port 等);
+          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名,升级不再卸载重装;0.1.64 起为正式版(关于页不再带 Beta 标记);0.1.65 合并官方 46 提交并修 CI 偶发。
+
+          ## 0.1.65 正式版(官方 46 提交跟进 + 测试稳定性)
+          - 合并官方 main 在 v0.1.52 之后的 46 个提交:AI 电话本机加密录音(通话记录里播放/删除)、定时任务跑完可自动退出、
+            远程任务锁屏自解锁、手机操作引导页改简约列表样式(我们的无障碍四步路径图与「安卓 12 以下配对步换义」保留)、
+            胶囊扇形启动器(与 VNC 避让小圆点并存)、默认助理入口/Anthropic 列模型/MCP 子代理修复、繁中通话收尾判定、
+            Gemini /v1beta 双拼修复等
+          - 修 0.1.63 末唯一一次 CI 偶发失败(CapsulePreviewTest 未捕获异常)的根因:被取消的下载协程在测试收尾后
+            走 catch 分支调 android.util.Log(JVM 单测未 mock 必抛),异常经 stderr 归到下一个测试头上——
+            gradle 开 returnDefaultValues + WebDownloadsTest 收尾等「取消退出路径」跑完,双保险
+          ## 0.1.64 正式版(官方 v0.1.52 线合并 + 群控脚本批量升级)
+          - **合并官方主线 85 个提交**(补到 v0.1.52 发布点):助手面板、系统内录音频、后台读剪贴板、按 SIM 发短信、启动广告自动跳过、手机座位——32 处冲突逐个取舍,VNC 全线保留;安卓九兼容门禁全绿(api_audit 零输出 / NewApi 0 / 单测 4294 全绿)
+          - **电脑群控脚本批量升级**:所有在线设备同时操作,单台出错只记日志不拦别人;参数表补全(--interval 循环周期 / --vnc-port / --no-vnc / --no-helper / --no-a11y / --package / --settle / --adb / --log)
+          ## 0.1.60 修复
+          - **VNC「录屏授权死活给不了、一直还差一步、连上被拒绝」的根因**：安卓 14 起每个 MediaProjection 令牌只允许建一次虚拟屏（官方文档明文），此前转屏/看门狗重建必烧令牌；授权链一断服务停在「等待录屏授权」、端口从不绑定——「拒绝连接」即此。镜像屏改为单例（一个令牌只建一次，此后转屏/共用只 resize/换 Surface），getMediaProjection 与建屏的异常真实原因落到界面警示行/等待通知/状态行，不再让人对着「还差一步」猜
+          - **VNC 新增「无线调试助手」画面来源（同自动任务，零录屏授权）**：内置助手以 shell 身份建镜像主屏的虚拟屏（与 adb shell screenrecord 同一机制）；设置 › VNC › 画面来源三档：自动（默认，助手优先）/无线调试助手/录屏授权；助手在线时打开 VNC 不再弹系统录屏授权框
+          - **VNC 服务跟随助手上线/下线自动重排**；端口只在真正有画面来源后开始监听；等待原因按所选来源如实显示；看门狗只在有客户端看时轻触（1 秒重试到出第一帧），不再空转重建、不与 AI 任务抢镜像
+          - **AI 系统提示词回滚**：按用户指示恢复上一版合并掉的三处重复规则（上下文块说明/意图判定/买·下单中英文条目），宁可多花 token 保稳定
+          - 12 语言补齐来源/等待/失败原因字符串；新增 VncSourceTest（来源解析）与 VncStringsTest（12 语言完备性）单测；VNC 模拟链路（RFB 3.3/3.8 握手/DES 认证/Raw/Zlib/增量/DesktopSize/输入/端口自检）全部通过
+          ## 0.1.59 修复
+          - **移除安全 DNS(DoH/ECH 前置域名)**:OkHttp/Conscrypt 无 TLS 层 ECH 能力,仅换 DNS 查询名挡不住 SNI 封锁,等效方案需要 fluxdo 那样的 Rust 代理栈;按用户指示整体删除,连接与内置浏览器回系统解析
+          - **VNC「连不上」的真正根因(模拟链路测试抓到)**:RFB 版本号解析错位一位,所有 3.7/3.8 客户端(现代 VNC 客户端全部)都被按 3.3 老协议应答、字节流错位、握手必败;已修。另修:密码输错时认证失败结果先 flush 再断线;按客户端 SetPixelFormat 发像素(16/24/32bpp、大小端,对齐 droidVNC-NG/LibVNCServer);容忍 QEMU 扩展键盘消息
+          - **桌面 JVM 全链路模拟测试**:真 RFB 服务器 + 假采集/假输入 + RFC 6143 测试客户端走真 TCP,握手/DES 认证/Raw/Zlib/增量/16bpp/DesktopSize/输入全部通过;系统提示词合并三处重复规则省 token
+
+          ## 0.1.58 修复
+          - **修复 VNC「能识别到连接、就是连不上」的根因**：镜像帧按显存行对齐后的宽度上报（1080 像素的行被补到 1088），第一帧尺寸与握手时宣告的画布不一致，客户端没声明 DesktopSize 就被服务器直接断开。现在每行只取真实像素、尺寸恒等于宣告值；不认改画布通知的客户端改为自动缩放照发，不再断线
+          - **VNC 协议修正**：像素格式分量位移改为大端正确的 R24/G16/B8（原来写成 R16/G8/B0，客户端取色错位、画面偏色）；握手 10 秒限时，连上不说话的不再永久占着「有客户端」；自检探针不再被当成客户端（不再因此收起悬浮窗）；压缩等级 6 降到 3，出帧更快
+          - **VNC 监听地址修正**：Wi-Fi 排最前，蜂窝 10.x 不再抢在 Wi-Fi 前面；设置页列出全部可连地址（首选在值里、其余在副行），点一下即复制
+          - **VNC 镜像看门狗**：投影在手而镜像一帧没出（建不出来、静默死掉）时每 5 秒自动重建，不再挂着「监听中」却一片黑
+          - **AI 打不开应用、看不到屏幕、工具全报错的根因修复**：安卓 10 起 App 没有 mediaProjection 类型的前台服务在跑时 createVirtualDisplay 被系统直接拒绝。新增持投影的前台服务（ProjectionHolderService）：用户同意录屏那一刻就拉起、授权期内常驻，AI 任务用主屏通道时拿用零等待；起不来时如实提示，不再带着假象往下走
+          - **无 Shizuku 的后台保活**：录屏 + 无障碍授权过之后，持投影的前台服务一直把进程留在后台、投影不丢（安卓 10+；安卓 9 没有这个硬要求、不挂通知），关屏、切后台、任务反复用都不用再授
+          - **AI「说打开了却只截到自己」**：主屏通道启动 App 后核实目标 App 的窗口真的上了屏才报成功（最多等 2.5 秒），没上屏照实报错，模型不再被假成功骗着打转
+          - **悬浮窗「突然不见了」**：避让登记改挂任务的资源表，任务怎么收场（取消、出错、正常结束）都保证恢复；AI 在主屏操控时不再整个消失，收成右上角一颗小圆点、点它随时强制展开；助手通道（有副屏）不收；VNC 连接时仍整场退避
+          - **录屏授权的自动恢复（如实更正）**：主屏通道与 VNC 共用一份授权。授权票据只能跟着进程活——手机重启、进程被杀后系统一律要重新同意，任何安卓版本皆然（早前说明里的「重启后自动还原」从未真正成立，本版去掉）。现在进程重新起来后一打开 Mika，系统录屏框自动弹回来，点一下「开始」远程桌面和主屏通道同时恢复，不用再进设置页找；系统收走投影时状态如实回到「未授权」
+          - **激活方案补全**：VNC 可由电脑 adb 或 Shizuku 的 shell 一条命令远程点亮、关停、改端口（设置页给出命令、点一下复制），不论手机上的开关是开是关；App 重新打开或进程被拉回时 VNC 开着会自动拉起；开机自启照旧
+          - **安全 DNS 补齐 fluxdo 的两项**：IPv6 优先开关、DoH 服务器一键测速（延迟标在预设按钮上，照着最快的选）
+          - **点小圆点真的把悬浮窗放出来**：渲染每轮都重新对齐三个窗口、说话面板和小圆点的显隐——此前点小圆点只是收掉圆点，三个窗口仍停在「不可见」，要等下一次避让变化才回来（「点了小圆点悬浮窗还是不见了」的根子）；AI 主屏操控期间小圆点常挂右上角、点了保持展开
+          - **VNC 激活方式补全**：快捷设置磁贴（设置 › 高级 › VNC 里挂上，之后下拉通知栏一点开关远程桌面，不用打开 App）＋ 桌面长按图标的「远程桌面」快捷方式（直达 VNC 设置页、顺手把 VNC 拉起来）
+          - **无障碍开启指导可视化**：「设置手机操作」引导的无障碍一步加四行编号图示（系统设置 → 无障碍 → 已下载的应用 → 打开 Mika 的开关），附各家系统入口名字差异一句与可选的「无障碍快捷方式/按钮」（把系统的无障碍快捷方式指向 Mika，长按两个音量键随时开关）
+
+          ## 0.1.57 修复
+          - **修复安全 DNS（DoH/ECH）一开就全站 net::ERR_EMPTY_RESPONSE**：本机代理读请求头的行缓冲只有 64 字节，Chromium 的 User-Agent/Cookie 等常见头一行就超长，整条连接一个字节都不回直接关闭；行缓冲扩到 64KB、超长行改为截断续读不再断链；代理 accept 偶发失败改为退避重试不再整体退出
+          - VNC 真实监听自检、录屏期间悬浮窗退场、安卓 12 以下 Shizuku（有线调试激活）/电脑 USB 一条命令/root 全通道操控、主屏通道 AI 屏读与手势根因修复（详见 v0.1.56 发行说明）
+          - CI 改为分支构建全绿后自动打 tag 并发行，不再多等一轮
+          EOF
+          payload=$(jq -n --arg t "$tag" --arg sha "$GITHUB_SHA" --rawfile body "$notes" '{tag_name: $t, target_commitish: $sha, name: ("Mika v" + $t), body: $body, draft: false, prerelease: true}')
+          release_id=$(curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/releases" -d "$payload" | jq -r .id)
+          upload_url=$(curl -sf -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/$REPO/releases/$release_id" | jq -r .upload_url | cut -d'{' -f1)
+          curl -sf -X POST \
+            -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @"$APK" \
+            "${upload_url}?name=Mika-v0.1.65-android9.apk" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
+            "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/mika-activate.ps1 \
+            "${upload_url}?name=mika-activate.ps1" | jq -r .browser_download_url
+          curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Content-Type: text/plain" --data-binary @dist/SHA256SUMS.txt \
+            "${upload_url}?name=SHA256SUMS.txt" | jq -r .browser_download_url
+          echo "Auto release ready: https://github.com/$REPO/releases/tag/$tag"
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android9-test-results
+          path: |
+            app/build/test-results/testDebugUnitTest
+            app/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+          if-no-files-found: ignore

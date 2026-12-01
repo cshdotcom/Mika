@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="language_title">语言</string>
     <string name="language_prompt_title">语言偏好</string>
     <string name="language_prompt_hint">选择 Mika 进行思考、执行步骤旁白与回复的语言。</string>
@@ -49,7 +51,7 @@
     <string name="settings_keep_on">屏幕保持常亮</string>
     <string name="settings_mute">被操作的 App 静音</string>
     <string name="settings_animations_off">干活时关掉系统动画</string>
-    <string name="settings_animations_off_summary">切换页面不用等动画播完，快一些；任务结束后还原你原来的设置</string>
+    <string name="settings_animations_off_summary">切换页面快一些，但任务进行时整台手机都没有动画，包括你正在用的 App；任务结束后还原你原来的设置</string>
     <string name="settings_pace">操作节奏</string>
     <string name="settings_pace_fast">快（默认）</string>
     <string name="settings_pace_fast_detail">步与步之间不停，文字一次填好</string>
@@ -275,7 +277,6 @@
     <plurals name="settings_trigger_run_minutes_n">
         <item quantity="other">%1$d 分钟</item>
     </plurals>
-
     <string name="settings_sandbox_budget">每个任务的沙箱时间上限</string>
     <string name="settings_sandbox_budget_sub">一个任务里沙箱命令累计最多能跑多久（装依赖、编译这类活）。默认 30 分钟；改了之后下一个任务起生效。</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -291,7 +292,6 @@
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="other">%1$d GB</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -311,4 +311,6 @@
     <string name="settings_search_empty">没有匹配的设置项</string>
     <string name="settings_splash_skip">自动跳过开屏广告</string>
     <string name="settings_splash_skip_sub">你打开 App 时出现开屏广告，自动点「跳过」</string>
+    <string name="mcp_oauth_page_ok">登录成功，可以回到 Mika 了。</string>
+    <string name="mcp_oauth_page_failed">登录失败，请回到 Mika 重试。</string>
 </resources>

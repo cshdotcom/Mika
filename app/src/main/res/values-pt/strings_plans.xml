@@ -135,4 +135,6 @@
     <string name="plans_preauth_call_invalid">Informe um número de telefone: de 7 a 15 dígitos, pode começar com +</string>
     <string name="plans_completed_n">Concluído %1$d</string>
     <string name="plans_none_completed">Nenhuma tarefa pontual concluída ainda</string>
+    <string name="plans_exit_after_title">Sair do Mika após as tarefas agendadas</string>
+    <string name="plans_exit_after_sub">Quando uma tarefa agendada termina e nada mais está em execução, o Mika sai e para os serviços em segundo plano, incluindo a conexão com o computador e o WeChat. A próxima tarefa agendada roda no horário; abra o Mika para restaurar tudo.</string>
 </resources>

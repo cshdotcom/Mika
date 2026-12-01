@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="settings_personal_start">起動時にパーソナルアシスタントを開く</string>
     <string name="language_title">言語</string>
     <string name="language_prompt_title">言語設定</string>
@@ -49,7 +51,7 @@
     <string name="settings_keep_on">画面をオンのままにする</string>
     <string name="settings_mute">使用中のアプリをミュート</string>
     <string name="settings_animations_off">作業中はシステムのアニメーションをオフにする</string>
-    <string name="settings_animations_off_summary">画面切り替えでアニメーションを待たずに済みます。タスク終了後に元の設定へ戻します</string>
+    <string name="settings_animations_off_summary">画面切り替えが速くなりますが、タスク中はスマホ全体（使用中のアプリも含む）でアニメーションが止まります。タスク終了後に元の設定へ戻します</string>
     <string name="settings_pace">操作のペース</string>
     <string name="settings_pace_fast">速い(デフォルト)</string>
     <string name="settings_pace_fast_detail">ステップの間に間を置かず、テキストは一度に入力します</string>
@@ -275,7 +277,6 @@
     <plurals name="settings_trigger_run_minutes_n">
         <item quantity="other">%1$d 分</item>
     </plurals>
-
     <string name="settings_sandbox_budget">タスクごとのサンドボックス時間上限</string>
     <string name="settings_sandbox_budget_sub">1 つのタスクでサンドボックスコマンドを合計して実行できる時間（依存パッケージのインストールやビルドなど）。デフォルトは 30 分。変更は次のタスクから適用されます。</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -291,7 +292,6 @@
     <plurals name="settings_workspace_size_limit_gb_n">
         <item quantity="other">%1$d GB</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -311,4 +311,6 @@
     <string name="settings_search_empty">一致する設定はありません</string>
     <string name="settings_splash_skip">起動広告を自動スキップ</string>
     <string name="settings_splash_skip_sub">アプリを開いたときの起動広告で「スキップ」を自動でタップします</string>
+    <string name="mcp_oauth_page_ok">サインインが完了しました。Mika に戻れます。</string>
+    <string name="mcp_oauth_page_failed">サインインに失敗しました。Mika に戻ってもう一度お試しください。</string>
 </resources>

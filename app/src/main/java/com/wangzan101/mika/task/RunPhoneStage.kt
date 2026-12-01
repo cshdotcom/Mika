@@ -316,9 +316,10 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     val states = ph.states
     val app = service.application as MikaApp
     // 微信只使用当前绑定会话的独立授权；仍保留 Channel 来源及原有确认/接管规则。
-    // 界面任务跟着本机开关走(判定每次重查);定时任务远程/本机两个开关任一即可。
+    // 界面任务跟着本机开关走、电脑任务跟着远程开关走(判定每次重查);定时任务远程/本机两个开关任一即可。
     val unlockAuthorized = taskUnlockAuthorization(provenance.origin, channelPeer,
-        localUnlockEnabled = { app.deviceAccess.settings.localEnabled }) { peer ->
+        localUnlockEnabled = { app.deviceAccess.settings.localEnabled },
+        remoteUnlockEnabled = { app.deviceAccess.settings.enabled }) { peer ->
         app.wechat.store.canUnlock(peer)
     }
     // 本机任务(界面/定时)在本机开关开着时走本机分流;远程来源永远走远程分流

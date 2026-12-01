@@ -91,4 +91,5 @@
     <string name="tool_sms_send">SMS を送信</string>
     <string name="tool_take_user_app">画面のアプリを引き継ぐ</string>
     <string name="tool_present_to_user">アプリを画面に戻す</string>
+    <string name="tool_copy_media">写真とファイルをコピー</string>
 </resources>

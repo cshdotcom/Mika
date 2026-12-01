@@ -134,4 +134,6 @@
     <string name="plans_preauth_call_invalid">یک شماره تلفن وارد کنید: ۷ تا ۱۵ رقم، می‌تواند با + شروع شود</string>
     <string name="plans_completed_n">انجام شده %1$d</string>
     <string name="plans_none_completed">هیچ کار یکباره انجام نشده است</string>
+    <string name="plans_exit_after_title">خروج از Mika پس از پایان کارهای زمان‌بندی‌شده</string>
+    <string name="plans_exit_after_sub">وقتی یک کار زمان‌بندی‌شده تمام شود و کار دیگری در حال اجرا نباشد، Mika خارج می‌شود و سرویس‌های پس‌زمینه، از جمله اتصال رایانه و WeChat، را متوقف می‌کند. کار زمان‌بندی‌شدهٔ بعدی سر وقت اجرا می‌شود؛ برای بازگرداندن همه‌چیز Mika را باز کنید.</string>
 </resources>

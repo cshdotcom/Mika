@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
     <string name="settings_personal_start">فتح المساعد الشخصي عند التشغيل</string>
     <string name="language_title">اللغة</string>
     <string name="language_prompt_title">اللغة</string>
@@ -59,7 +61,7 @@
     <string name="settings_keep_on">إبقاء الشاشة قيد التشغيل</string>
     <string name="settings_mute">كتم التطبيق المستخدم</string>
     <string name="settings_animations_off">إيقاف الرسوم المتحركة أثناء العمل</string>
-    <string name="settings_animations_off_summary">تتبدّل الشاشات دون انتظار الرسوم المتحركة للنظام، وتُستعاد إعداداتك عند انتهاء المهام</string>
+    <string name="settings_animations_off_summary">تتبدّل الشاشات أسرع، لكن الرسوم المتحركة تتوقف في الهاتف كله أثناء المهام، حتى في التطبيقات التي تستخدمها؛ وتُستعاد إعداداتك عند انتهاء المهام</string>
     <string name="settings_pace">سرعة التشغيل</string>
     <string name="settings_pace_fast">سريع (افتراضي)</string>
     <string name="settings_pace_fast_detail">دون توقف بين الخطوات؛ يُملأ النص دفعة واحدة</string>
@@ -305,7 +307,6 @@
         <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d دقيقة</item>
     </plurals>
-
     <string name="settings_sandbox_budget">الحد الزمني لبيئة الحوسبة لكل مهمة</string>
     <string name="settings_sandbox_budget_sub">إجمالي الوقت الذي قد تعمل فيه أوامر البيئة خلال مهمة واحدة (تثبيت الاعتماديات، البناء وما شابه). الافتراضي 30 دقيقة؛ ويسري التغيير من المهمة التالية.</string>
     <plurals name="settings_sandbox_budget_minutes_n">
@@ -336,7 +337,6 @@
         <item quantity="many">%1$d GB</item>
         <item quantity="other">%1$d GB</item>
     </plurals>
-
     <string name="background_title">Background capabilities</string>
     <string name="background_control">Permissions for strong background runs</string>
     <string name="background_recording">Screen recording for app control</string>
@@ -356,4 +356,6 @@
     <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
     <string name="settings_splash_skip">تخطي إعلانات البدء</string>
     <string name="settings_splash_skip_sub">النقر على \"تخطي\" عندما يعرض تطبيق تفتحه إعلان بدء</string>
+    <string name="mcp_oauth_page_ok">اكتمل تسجيل الدخول. يمكنك العودة إلى Mika.</string>
+    <string name="mcp_oauth_page_failed">فشل تسجيل الدخول. عُد إلى Mika وحاول مرة أخرى.</string>
 </resources>
