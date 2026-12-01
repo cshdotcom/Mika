@@ -79,7 +79,7 @@ class VerifiedDownloadTest {
         server.enqueue(MockResponse().setBody("two")) // 不会被取:与来源无关的拒绝不换源
         val d = VerifiedDownload(http, this)
         val rejection = object : IOException("not newer than installed"), IntrinsicRejection {}
-        val rejected = DownloadFile(File(dir, "a"), listOf(url("/a1"), url("/a2"))) { throw rejection }
+        val rejected = DownloadFile(File(dir, "a"), listOf(url("/a1"), url("/a2")), { throw rejection })
         d.start("pack", listOf(rejected))
         advanceUntilIdle()
         val p = d.progress("pack").value
