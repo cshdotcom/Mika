@@ -5,6 +5,7 @@ import android.content.Intent
 import android.hardware.display.VirtualDisplay
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Handler
 import android.util.Log
 import android.view.Surface
@@ -184,6 +185,10 @@ object MainScreenProjection {
 
     /** 系统收走投影(用户在系统里停了录屏、别的 App 抢了录屏等)时把状态如实改回「没授权」,界面和任务都据此走。 */
     private fun watch(p: MediaProjection) {
+        // registerCallback 是安卓 14 起才有的方法;更早的系统没有它(反射式调用只会白抛
+        // NoSuchMethodError/NoClassDefFoundError)。这里显式分版本,12-13 收走投影由界面
+        // 的 active 状态与下一次使用时报出来,不再依赖这段回调。
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
         runCatching {
             p.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() {

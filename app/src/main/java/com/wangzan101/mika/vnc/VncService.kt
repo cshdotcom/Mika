@@ -240,6 +240,8 @@ class VncService : Service() {
         stateListening = false
         statePort = config.port
         stateBlocked = reason
+        // Debug 模式开着才记,而且仅 Error+Warn 档才收警告:等不到画面来源的真实原因落进错误日志
+        com.wangzan101.mika.log.ErrorLog.warn(this, "vnc", "waiting for a screen source: $reason")
         notify(baseNotification(R.string.vnc_notif_waiting, R.string.vnc_notif_waiting_reason, reason))
     }
 
@@ -247,6 +249,8 @@ class VncService : Service() {
         stateBusyPort = true
         stateBlocked = null
         statePort = config.port
+        // 端口被占是实打实的失败:进错误日志(Debug 模式开着才记)
+        com.wangzan101.mika.log.ErrorLog.capture(this, "vnc", "port ${config.port} busy; pick another one in settings")
         notify(baseNotification(R.string.vnc_notif_title, R.string.vnc_notif_port_busy, config.port.toString()))
     }
 

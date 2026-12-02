@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">اشکال‌زدایی و گزارش خطا</string>
+    <string name="log_debug_switch">حالت اشکال‌زدایی</string>
+    <string name="log_debug_sub">وقتی روشن است، خطاهای کسب‌وکار، پشته‌های استثنا و خرابی‌های ثبت‌نشده را ضبط می‌کند؛ گزارش‌های معمولی اطلاعات ذخیره نمی‌شوند. با خاموش شدن، گزارش خطای جدیدی ثبت نمی‌شود و قدیمی‌ها می‌مانند.</string>
+    <string name="log_level_error">فقط Error</string>
+    <string name="log_level_error_warn">Error + Warn</string>
+    <string name="log_debug_retention">مدت نگهداری گزارش خطا</string>
+    <string name="log_retention_note">ردیف‌های منقضی خودکار پاک می‌شوند. برای تغییر بزنید: ۱/۳/۷/۳۰ روز یا همیشه؛ سقف %1$d ردیف (حدود ۴ مگابایت)، ابتدا قدیمی‌ترین‌ها حذف می‌شوند.</string>
+    <string name="log_retention_days">%1$d روز</string>
+    <string name="log_retention_forever">همیشه</string>
+    <string name="log_view_entry">گزارش خطا</string>
+    <string name="log_view_sub">خطاها، هشدارها و خرابی‌های ضبط‌شده؛ به‌طور پیش‌فرض فقط دسته خطا</string>
+    <string name="log_debug_note">استثناهایی که چارچوب یا سیستم می‌اندازد و از راه جمع‌آوری گزارش Mika عبور نمی‌کنند اینجا ضبط نمی‌شوند؛ آن‌ها را در Logcat سیستم ببینید.</string>
+    <string name="logs_title">گزارش خطا</string>
+    <string name="logs_filter_errors">فقط خطاها</string>
+    <string name="logs_filter_all">همه گزارش‌ها</string>
+    <string name="logs_crash_filter">فقط خرابی</string>
+    <string name="logs_search_hint">جست‌وجوی متن خطا، کلاس استثنا یا برچسب</string>
+    <string name="logs_empty">هنوز گزارش خطایی نیست</string>
+    <string name="logs_empty_debug_off">حالت اشکال‌زدایی خاموش است؛ گزارش جدید ثبت نمی‌شود و قدیمی‌ها می‌مانند.</string>
+    <string name="logs_back_to_latest">به تازه‌ترین</string>
+    <string name="logs_new_missed">%1$d تازه</string>
+    <string name="logs_actions_title">این ردیف خطا</string>
+    <string name="logs_copy_content">رونوشت پیام</string>
+    <string name="logs_copy_stack">رونوشت پشته کامل</string>
+    <string name="logs_cancel">لغو</string>
+    <string name="logs_export">برون‌بری</string>
+    <string name="logs_export_failed_title">برون‌بری ناموفق</string>
+    <string name="logs_export_failed_body">اشتراک گزارش ممکن نشد: %1$s</string>
+    <string name="logs_clear">پاک کردن</string>
+    <string name="logs_clear_confirm_title">پاک کردن گزارش خطا؟</string>
+    <string name="logs_clear_confirm_body">همه گزارش‌های خطای ذخیره‌شده محلی حذف می‌شوند. برگشت‌پذیر نیست.</string>
+    <string name="logs_clear_confirm">پاک کن</string>
+    <string name="logs_stack_show">نمایش پشته</string>
+    <string name="logs_stack_hide">پنهان‌سازی پشته</string>
+    <string name="logs_limit_note">استثناهایی که چارچوب یا سیستم می‌اندازد و از راه جمع‌آوری گزارش Mika عبور نمی‌کنند اینجا ضبط نمی‌شوند؛ آن‌ها را در Logcat سیستم ببینید.</string>
+    <string name="logs_crash_prompt_title">گزارش خرابی پیدا شد</string>
+    <string name="logs_crash_prompt_body">Mika در آخرین خروج یک خرابی پردازش‌نشده ضبط کرد. دیدن گزارش خطا به یافتن مشکل کمک می‌کند.</string>
+    <string name="logs_crash_view">مشاهده</string>
+    <string name="logs_crash_skip">رد شدن</string>
+</resources>

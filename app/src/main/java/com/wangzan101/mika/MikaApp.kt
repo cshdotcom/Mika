@@ -707,6 +707,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override fun onCreate() {
         super.onCreate()
+        // 错误日志(设置›高级›Debug 模式):崩溃处理器先装上,之后的未捕获崩溃才会被记录;
+        // 保留时长/容量上限的清理也过一遍(旧记录到期剪掉)
+        com.wangzan101.mika.log.ErrorLog.installCrashHandler(this)
+        scope.launch(Dispatchers.IO) { runCatching { com.wangzan101.mika.log.ErrorLog.prune(this@MikaApp) } }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
         runCatching { migrateLegacyVoice() }
         // 上次进程在复制或绑定分享草稿途中退出时留下的临时文件;目录至多保留一份有效草稿。

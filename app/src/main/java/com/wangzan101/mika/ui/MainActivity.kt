@@ -37,9 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -557,6 +559,33 @@ private fun MikaRoot(
     var openPhoneOps by rememberSaveable { mutableStateOf(false) }
     var openPause by rememberSaveable { mutableStateOf(false) }
     var openVnc by rememberSaveable { mutableStateOf(false) }
+    // 上次有没看过/没跳过的崩溃错误日志:启动时弹一次问要看还是跳过(看完/跳过都标记,下次不再提)
+    var crashPrompt by remember { mutableStateOf<com.wangzan101.mika.log.ErrorLogEntry?>(null) }
+    var openLogs by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        runCatching { crashPrompt = withContext(Dispatchers.IO) { com.wangzan101.mika.log.ErrorLog.unseenCrash(context) } }
+    }
+    crashPrompt?.let {
+        com.wangzan101.mika.ui.components.MikaDialog(
+            onDismissRequest = { com.wangzan101.mika.log.ErrorLog.markCrashesSeen(context); crashPrompt = null },
+            title = { Text(stringResource(R.string.logs_crash_prompt_title)) },
+            text = { Text(stringResource(R.string.logs_crash_prompt_body)) },
+            confirmButton = {
+                com.wangzan101.mika.ui.components.MikaButton(stringResource(R.string.logs_crash_view), {
+                    com.wangzan101.mika.log.ErrorLog.markCrashesSeen(context)
+                    crashPrompt = null
+                    openLogs = true
+                    nav.push(Route.Settings)
+                })
+            },
+            dismissButton = {
+                com.wangzan101.mika.ui.components.MikaButton(stringResource(R.string.logs_crash_skip), {
+                    com.wangzan101.mika.log.ErrorLog.markCrashesSeen(context)
+                    crashPrompt = null
+                }, kind = com.wangzan101.mika.ui.components.ButtonKind.Text)
+            },
+        )
+    }
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
             Fix.AddModel -> nav.push(Route.Models)
@@ -898,6 +927,7 @@ private fun MikaRoot(
                 openPhoneOps = openPhoneOps, onPhoneOpsOpened = { openPhoneOps = false },
                 openPause = openPause, onPauseOpened = { openPause = false },
                 openVnc = openVnc, onVncOpened = { openVnc = false },
+                openLogs = openLogs, onLogsOpened = { openLogs = false },
                 onOpenModelRoute = { route ->
                     nav.push(when (route) {
                         SettingsModelRoute.Usage -> Route.Usage

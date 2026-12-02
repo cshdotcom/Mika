@@ -26,6 +26,7 @@ import com.wangzan101.mika.core.device.adb.PortCache
 import com.wangzan101.mika.core.device.shell.BuiltinShellEngine
 import com.wangzan101.mika.core.device.shell.BuiltinShellFailure
 import com.wangzan101.mika.core.device.shell.BuiltinShellPlatform
+import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.device.shell.HelperHandoff
 import com.wangzan101.mika.core.device.shell.PermissionCommands
 import com.wangzan101.mika.core.device.shell.RecoveryCapability
@@ -199,6 +200,15 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         }
         e.start()
         shizuku.start(refreshNow = false)
+        // 助手连接的失败(配对超时、交接超时、Shizuku 拒绝等)进错误日志(Debug 模式开着才记):
+        // 「连上了,但没能准备好」这一类,真实原因从此在 设置›高级›错误日志 里有据可查
+        scope.launch {
+            engine.status.collect { s ->
+                if (s is BuiltinShellStatus.Failed) {
+                    runCatching { com.wangzan101.mika.log.ErrorLog.warn(app, "phone", "helper failed: ${s.reason}") }
+                }
+            }
+        }
     }
 
     private class AndroidPlatform(

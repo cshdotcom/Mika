@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">Gỡ lỗi &amp; nhật ký lỗi</string>
+    <string name="log_debug_switch">Chế độ gỡ lỗi</string>
+    <string name="log_debug_sub">Khi bật, ghi lại lỗi nghiệp vụ, ngăn xếp ngoại lệ và sự cố chưa được xử lý; nhật ký thông tin thường không lưu. Khi tắt, không thêm bản ghi lỗi mới — bản cũ vẫn còn.</string>
+    <string name="log_level_error">Chỉ Error</string>
+    <string name="log_level_error_warn">Error + Warn</string>
+    <string name="log_debug_retention">Thời gian giữ nhật ký lỗi</string>
+    <string name="log_retention_note">Bản ghi hết hạn được dọn tự động. Chạm để đổi: 1/3/7/30 ngày hoặc vĩnh viễn; tối đa %1$d bản ghi (khoảng 4 MB), xóa cũ nhất trước.</string>
+    <string name="log_retention_days">%1$d ngày</string>
+    <string name="log_retention_forever">Vĩnh viễn</string>
+    <string name="log_view_entry">Nhật ký lỗi</string>
+    <string name="log_view_sub">Lỗi, cảnh báo và sự cố đã ghi; mặc định chỉ hiện loại lỗi</string>
+    <string name="log_debug_note">Ngoại lệ do khung hệ thống ném ra mà không đi qua điểm thu thập của Mika sẽ không bắt được ở đây; hãy xem Logcat của hệ thống.</string>
+    <string name="logs_title">Nhật ký lỗi</string>
+    <string name="logs_filter_errors">Chỉ lỗi</string>
+    <string name="logs_filter_all">Toàn bộ nhật ký</string>
+    <string name="logs_crash_filter">Chỉ sự cố</string>
+    <string name="logs_search_hint">Tìm nội dung, lớp ngoại lệ hoặc thẻ</string>
+    <string name="logs_empty">Chưa có bản ghi lỗi nào</string>
+    <string name="logs_empty_debug_off">Chế độ gỡ lỗi đang tắt nên không ghi lỗi mới; bản cũ vẫn còn.</string>
+    <string name="logs_back_to_latest">Về mới nhất</string>
+    <string name="logs_new_missed">%1$d mới</string>
+    <string name="logs_actions_title">Bản ghi lỗi này</string>
+    <string name="logs_copy_content">Sao chép nội dung</string>
+    <string name="logs_copy_stack">Sao chép toàn bộ ngăn xếp</string>
+    <string name="logs_cancel">Hủy</string>
+    <string name="logs_export">Xuất</string>
+    <string name="logs_export_failed_title">Xuất thất bại</string>
+    <string name="logs_export_failed_body">Không thể chia sẻ nhật ký: %1$s</string>
+    <string name="logs_clear">Xóa sạch</string>
+    <string name="logs_clear_confirm_title">Xóa sạch nhật ký lỗi?</string>
+    <string name="logs_clear_confirm_body">Toàn bộ bản ghi lỗi lưu trong máy sẽ bị xóa. Không thể hoàn tác.</string>
+    <string name="logs_clear_confirm">Xóa sạch</string>
+    <string name="logs_stack_show">Mở ngăn xếp</string>
+    <string name="logs_stack_hide">Ẩn ngăn xếp</string>
+    <string name="logs_limit_note">Ngoại lệ do khung hệ thống ném ra mà không đi qua điểm thu thập của Mika sẽ không bắt được ở đây; hãy xem Logcat của hệ thống.</string>
+    <string name="logs_crash_prompt_title">Phát hiện nhật ký sự cố</string>
+    <string name="logs_crash_prompt_body">Mika đã ghi một sự cố chưa được xử lý khi lần thoát trước. Xem nhật ký lỗi giúp tìm ra vấn đề.</string>
+    <string name="logs_crash_view">Xem</string>
+    <string name="logs_crash_skip">Bỏ qua</string>
+</resources>
