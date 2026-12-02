@@ -14,7 +14,7 @@ class ErrorLogStoreTest {
     val dir = TemporaryFolder()
 
     /** 生产布局同构:存储文件在 logs/ 目录下、名字与 [ErrorLogStore.FILE_NAME] 一致。 */
-    private fun store(): ErrorLogStore = ErrorLogStore(File(dir.root, "logs", ErrorLogStore.FILE_NAME))
+    private fun store(): ErrorLogStore = ErrorLogStore(File(File(dir.root, "logs"), ErrorLogStore.FILE_NAME))
 
     @Test
     fun appendsAndReadsBackInOrder() {
