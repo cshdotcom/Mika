@@ -65,7 +65,7 @@ jobs:
           mkdir -p dist
           # 拆分开启时(app/build.gradle.kts 的 splits.abi)产物是 app-universal-release.apk 与
           # app-arm64-v8a-release.apk,没有 app-release.apk——发全架构包,任何设备都能装
-          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.66-android9.apk"
+          cp app/build/outputs/apk/release/app-universal-release.apk "dist/Mika-v0.1.67-android9.apk"
           cp tools/pc/mika-activate.sh tools/pc/mika-activate.ps1 dist/
           (cd dist && sha256sum * > SHA256SUMS.txt)
       - name: Upload APK artifact
@@ -81,7 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.66-android9.apk
+          APK: dist/Mika-v0.1.67-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -93,9 +93,15 @@ jobs:
           sum=$(sha256sum "$APK" | awk '{print $1}')
           notes=$(mktemp)
           cat > "$notes" <<EOF
-          # Mika 安卓九版 v0.1.66-android9(正式版)
+          # Mika 安卓九版 v0.1.67-android9(正式版)
 
           基于 [wangzan101/Mika](https://github.com/wangzan101/Mika) v0.1.52 源码制作的 Android 9（API 28）适配版。
+
+          ## 0.1.67 修复
+          - **Debug 模式与错误日志（新增）**：设置›高级›调试与错误日志：Debug 开关（开时捕获业务报错、异常堆栈、未捕获崩溃；普通信息日志不强制记录；关后不再新增、旧日志保留）、错误级别仅 Error/或 Error+Warn 二选一、保留时长 1/3/7/30 天或永久（容量上限 2000 条约 4MB）。日志页：默认只展示错误类、一键切换全部、搜索（报错文字/异常类名/Tag）、仅崩溃一档、新错误实时滚动（上滑暂停、计数提示、回到最新）、单条长按复制内容/完整堆栈、导出走系统分享、清空二次确认；崩溃在下次启动弹窗提示【查看/跳过】；页脚说明底层/系统异常需系统 Logcat。任务失败、VNC 会话意外中断、助手连接失败、未捕获崩溃均已接线采集
+          - **VNC「连上、桌面出来后突然被关」加固**：旧代码对不认识的客户端消息一律断线；现按 RFB 消息注册表安全解析三类常见扩展——ClientFence(248,回同格式应答)、EnableContinuousUpdates(150,回 EndOfContinuousUpdates 赶回轮询模式,否则画面冻在第一帧)、SetDesktopSize(251,解析后忽略)
+          - **主屏通道 API 34 守卫**：MediaProjection.registerCallback 是安卓 14 方法,≤13 不再尝试(原先靠吞链接错误)
+          - **仓库内完整改动档案 CHANGES.md**：与官方源码的全部改动细节与代码位置按版本倒序记录，后续每次修改都追加，防上下文丢失导致源码错乱
 
           ## 0.1.66 修复
           - **修复应用内更新「下完卡住→又从头重下→循环往复、进不了安装」的根子**:每个来源下完整包后校验
@@ -225,7 +231,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.66-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.67-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url
@@ -241,7 +247,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          APK: dist/Mika-v0.1.66-android9.apk
+          APK: dist/Mika-v0.1.67-android9.apk
         shell: bash
         run: |
           set -euo pipefail
@@ -258,7 +264,13 @@ jobs:
           发行附件除 APK 外,还带电脑侧群控脚本 mika-activate.sh(Linux/macOS)与
           mika-activate.ps1(Windows):所有在线设备同时操作、单台出错只记日志不拦别人,
           --watch 守护模式,参数表见 tools/pc/README.md(--interval 循环周期/--vnc-port 等);
-          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名,升级不再卸载重装;0.1.64 起为正式版(关于页不再带 Beta 标记);0.1.66 修更新器死循环与 12 以下操控选项。
+          校验和见 SHA256SUMS.txt。0.1.63 起为固定正式签名,升级不再卸载重装;0.1.64 起为正式版(关于页不再带 Beta 标记);0.1.66 修更新器死循环与 12 以下操控选项;0.1.67 加错误日志系统与 VNC 协议加固。
+
+          ## 0.1.67 修复
+          - **Debug 模式与错误日志（新增）**：设置›高级›调试与错误日志，开关/级别/保留时长三件套；日志页默认只展示错误类、可切全部、搜索、仅崩溃、实时滚动（上滑暂停+计数+回到最新）、长按复制、导出分享、清空二次确认、启动崩溃提示；任务失败、VNC 意外中断、助手连接失败、崩溃均已采集
+          - **VNC 协议加固**：ClientFence(248)安全应答、EnableContinuousUpdates(150)回 EndOfContinuousUpdates、SetDesktopSize(251)解析忽略——「连上、桌面出来后突然被关」的三类新根子
+          - **主屏通道**：MediaProjection.registerCallback 按 API 34 守卫
+          - **CHANGES.md**：仓库内完整改动档案（与官方差异、代码位置、每版追加）
 
           ## 0.1.66 修复
           - **应用内更新「下完卡住→整包重下→循环往复」根治**:校验拒绝分内因性(版本/签名,换源重下无意义)与字节级
@@ -318,7 +330,7 @@ jobs:
             -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK" \
-            "${upload_url}?name=Mika-v0.1.66-android9.apk" | jq -r .browser_download_url
+            "${upload_url}?name=Mika-v0.1.67-android9.apk" | jq -r .browser_download_url
           curl -sf -X POST -H "Authorization: token $GH_TOKEN" \
             -H "Content-Type: text/x-shellscript" --data-binary @dist/mika-activate.sh \
             "${upload_url}?name=mika-activate.sh" | jq -r .browser_download_url

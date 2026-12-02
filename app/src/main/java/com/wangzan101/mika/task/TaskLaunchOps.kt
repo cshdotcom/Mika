@@ -253,8 +253,11 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             TaskState.Cancelled
         } catch (e: RemoteException) {
             run.shellDied = true
+            // 业务错误采集(Debug 模式开着才记):任务因 shell 进程死亡失败
+            com.wangzan101.mika.log.ErrorLog.capture(service, "task", "shell died while a task was running", e)
             TaskState.Failed(SHELL_DIED, FailKind.Environment)
         } catch (e: UnattendedLockException) {
+            com.wangzan101.mika.log.ErrorLog.capture(service, "task", "task stopped: phone locked and unattended", e)
             TaskState.Failed(e.message.orEmpty(), FailKind.Environment)
         } catch (e: com.wangzan101.mika.core.device.access.AppAccessDenied) {
             val reason = when (e.code) {
@@ -265,6 +268,8 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             }
             TaskState.Failed(reason, FailKind.Environment)
         } catch (e: Exception) {
+            // 任务以未顶期的异常收场:完整的异常堆栈进错误日志(Debug 模式开着才记),页面上看得到定位线索
+            com.wangzan101.mika.log.ErrorLog.capture(service, "task", "task failed", e)
             TaskState.Failed(tr(R.string.task_error, e.message ?: e::class.simpleName), FailKind.Environment)
         }
         // shell 进程没了,虚拟屏和上面的 App 一起没了;任务没法接着做

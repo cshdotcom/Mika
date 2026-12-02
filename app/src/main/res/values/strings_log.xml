@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">Debug &amp; error log</string>
+    <string name="log_debug_switch">Debug mode</string>
+    <string name="log_debug_sub">When on, captures business errors, exception stacks and uncaught crashes; ordinary info logs are not kept. When off, no new error logs are recorded — old ones stay.</string>
+    <string name="log_level_error">Error only</string>
+    <string name="log_level_error_warn">Error + Warn</string>
+    <string name="log_debug_retention">Error log retention</string>
+    <string name="log_retention_note">Expired entries are cleaned automatically. Tap to change: 1, 3, 7, 30 days or forever. At most %1$d entries (about 4 MB) are kept; the oldest are dropped first.</string>
+    <string name="log_retention_days">%1$d days</string>
+    <string name="log_retention_forever">Forever</string>
+    <string name="log_view_entry">Error log</string>
+    <string name="log_view_sub">Captured errors, warnings and crashes; error-class entries only by default</string>
+    <string name="log_debug_note">Exceptions thrown by the underlying framework or the system that never pass through Mika\'s log collection cannot be captured here; check system Logcat for those.</string>
+
+    <string name="logs_title">Error log</string>
+    <string name="logs_filter_errors">Errors only</string>
+    <string name="logs_filter_all">All logs</string>
+    <string name="logs_crash_filter">Crashes only</string>
+    <string name="logs_search_hint">Search message, exception class or tag</string>
+    <string name="logs_empty">No error logs yet</string>
+    <string name="logs_empty_debug_off">Debug mode is off, so no new error logs are recorded; older ones remain.</string>
+    <string name="logs_back_to_latest">Back to latest</string>
+    <string name="logs_new_missed">%1$d new</string>
+    <string name="logs_actions_title">This error entry</string>
+    <string name="logs_copy_content">Copy message</string>
+    <string name="logs_copy_stack">Copy full stack</string>
+    <string name="logs_cancel">Cancel</string>
+    <string name="logs_export">Export</string>
+    <string name="logs_export_failed_title">Export failed</string>
+    <string name="logs_export_failed_body">Could not share the log: %1$s</string>
+    <string name="logs_clear">Clear</string>
+    <string name="logs_clear_confirm_title">Clear the error log?</string>
+    <string name="logs_clear_confirm_body">All locally saved error records will be deleted. This cannot be undone.</string>
+    <string name="logs_clear_confirm">Clear</string>
+    <string name="logs_stack_show">Show stack</string>
+    <string name="logs_stack_hide">Hide stack</string>
+    <string name="logs_limit_note">Exceptions thrown by the underlying framework or the system that never pass through Mika\'s log collection cannot be captured; check system Logcat for those.</string>
+    <string name="logs_crash_prompt_title">Crash log found</string>
+    <string name="logs_crash_prompt_body">Mika captured an unhandled crash last time it exited. Viewing the error log helps locate the problem.</string>
+    <string name="logs_crash_view">View</string>
+    <string name="logs_crash_skip">Skip</string>
+</resources>

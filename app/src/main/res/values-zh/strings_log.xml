@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">调试与错误日志</string>
+    <string name="log_debug_switch">Debug 模式</string>
+    <string name="log_debug_sub">开启后捕获业务报错、异常堆栈、未捕获崩溃；普通信息日志不强制记录；关闭则不再新增错误日志，旧日志保留。</string>
+    <string name="log_level_error">仅 Error</string>
+    <string name="log_level_error_warn">Error + Warn</string>
+    <string name="log_debug_retention">错误日志保留时长</string>
+    <string name="log_retention_note">到期自动清理过期记录。点按切换：1 / 3 / 7 / 30 天或永久；容量上限 %1$d 条（约 4 MB），超出先删最旧的。</string>
+    <string name="log_retention_days">%1$d 天</string>
+    <string name="log_retention_forever">永久保留</string>
+    <string name="log_view_entry">错误日志</string>
+    <string name="log_view_sub">查看捕获的报错、警告与崩溃；默认只显示错误类</string>
+    <string name="log_debug_note">部分底层框架、系统抛出的异常若未经应用日志收集入口，无法捕获；这类日志需要用系统 Logcat 查看。</string>
+
+    <string name="logs_title">错误日志</string>
+    <string name="logs_filter_errors">仅错误</string>
+    <string name="logs_filter_all">全部日志</string>
+    <string name="logs_crash_filter">仅崩溃</string>
+    <string name="logs_search_hint">搜索报错文字、异常类名或 Tag</string>
+    <string name="logs_empty">还没有错误日志</string>
+    <string name="logs_empty_debug_off">Debug 模式已关闭，不再新增错误日志；旧日志仍保留。</string>
+    <string name="logs_back_to_latest">回到最新</string>
+    <string name="logs_new_missed">%1$d 条新错误</string>
+    <string name="logs_actions_title">这条错误记录</string>
+    <string name="logs_copy_content">复制内容</string>
+    <string name="logs_copy_stack">复制完整堆栈</string>
+    <string name="logs_cancel">取消</string>
+    <string name="logs_export">导出</string>
+    <string name="logs_export_failed_title">导出失败</string>
+    <string name="logs_export_failed_body">导出错误日志失败：%1$s</string>
+    <string name="logs_clear">清空</string>
+    <string name="logs_clear_confirm_title">清空错误日志？</string>
+    <string name="logs_clear_confirm_body">确认后将删除本地保存的所有错误记录。此操作不可撤销。</string>
+    <string name="logs_clear_confirm">清空</string>
+    <string name="logs_stack_show">展开堆栈</string>
+    <string name="logs_stack_hide">收起堆栈</string>
+    <string name="logs_limit_note">部分底层框架、系统抛出的异常若未经应用日志收集入口，无法捕获；这类日志需要用系统 Logcat 查看。</string>
+    <string name="logs_crash_prompt_title">检测到崩溃错误日志</string>
+    <string name="logs_crash_prompt_body">上次 Mika 退出时捕获到未处理的崩溃。查看错误日志有助于定位问题。</string>
+    <string name="logs_crash_view">查看</string>
+    <string name="logs_crash_skip">跳过</string>
+</resources>

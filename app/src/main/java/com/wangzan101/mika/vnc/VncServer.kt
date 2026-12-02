@@ -197,6 +197,11 @@ class VncServer(
                 serve()
             } catch (t: Throwable) {
                 Log.i(TAG, "session ended: ${t.javaClass.simpleName}")
+                // 会话以非 IO 异常收场(协议解析、压缩、数组越界这类服务端自己的错):完整堆栈进错误日志
+                // (Debug 模式开着才记),「连着连着被意外关」从此有据可查;IO 异常=客户端断线,不算错。
+                if (t !is java.io.IOException) {
+                    runCatching { com.wangzan101.mika.log.ErrorLog.capture(context, "vnc", "client session ended unexpectedly", t) }
+                }
             } finally {
                 close()
                 sessions.remove(this)
@@ -368,6 +373,40 @@ class VncServer(
                         skipFully(2)
                         val keysym = fromClient.readInt()
                         if (subtype == 1) input.key(keysym)
+                    }
+                    // TigerVNC 家族的 Fence(248):RTT 测量等。客户端声明了才会发,但个别客户端不守约——
+                    // 旧代码把不认识的消息一律断线,「连上、桌面也出来了,突然就被关」多出一类根子。
+                    // 现在解析(3 空位 + flags u8 + 长度 u64 + 载荷≤64),带 Request 位(0x01)的回一条
+                    // 同格式应答(Request 位清零),流不掉队、会话不断。
+                    MSG_CLIENT_FENCE -> {
+                        skipFully(3)
+                        val flags = fromClient.read()
+                        val length = fromClient.readLong()
+                        if (length < 0 || length > 64) throw IOException("bad fence length $length")
+                        val payload = if (length > 0) ByteArray(length.toInt()).also { readFully(it) } else null
+                        if (flags and FLAG_FENCE_REQUEST != 0) {
+                            toClient.writeByte(MSG_CLIENT_FENCE)
+                            repeat(3) { toClient.writeByte(0) }
+                            toClient.writeByte(flags and FLAG_FENCE_REQUEST.inv())
+                            toClient.writeLong(length)
+                            payload?.let { toClient.write(it) }
+                            toClient.flush()
+                        }
+                    }
+                    // TightVNC 家族的连续更新开关(150):服务端不实现连续推送,立即回一条
+                    // EndOfContinuousUpdates(服务端方向也是 150)把客户端赶回轮询模式——
+                    // 不回的话客户端从此不再发更新请求,画面冻在第一帧。
+                    MSG_ENABLE_CONTINUOUS_UPDATES -> {
+                        skipFully(9) // enable u8 + x/y/w/h 各 u16
+                        toClient.writeByte(MSG_END_OF_CONTINUOUS_UPDATES)
+                        toClient.flush()
+                    }
+                    // 客户端请求改桌面尺寸(251):手机屏幕不可能跟着客户端改,解析跳过(布局:
+                    // x/y/w/h 各 u16 + flags u8 = 9 字节,屏幕数 u8,之后每块屏 id u32 + x/y i16 + w/h u16 + flags u32 = 16 字节)
+                    MSG_SET_DESKTOP_SIZE -> {
+                        skipFully(9)
+                        val screens = fromClient.read()
+                        repeat(maxOf(0, screens)) { skipFully(16) }
                     }
                     else -> throw IOException("unknown message $type")
                 }
@@ -664,6 +703,16 @@ class VncServer(
         const val MSG_CLIENT_CUT_TEXT = 6
         const val MSG_QEMU_EXTENDED_KEY = 255
         const val MSG_SERVER_FRAMEBUFFER_UPDATE = 0
+        /** 客户端→服务端的 Fence(TigerVNC 家族);应答时服务端→客户端同号。 */
+        const val MSG_CLIENT_FENCE = 248
+        /** TightVNC 家族:客户端开关连续更新(9 字节定长)。 */
+        const val MSG_ENABLE_CONTINUOUS_UPDATES = 150
+        /** 服务端→客户端的「连续更新已停」:把客户端赶回轮询模式。 */
+        const val MSG_END_OF_CONTINUOUS_UPDATES = 150
+        /** 客户端→服务端请求改桌面尺寸(Pierre Ossman 扩展)。 */
+        const val MSG_SET_DESKTOP_SIZE = 251
+        /** Fence 的 flags:第 0 位是「请回应」,其余(阻塞/同步)只影响语义、不影响解析。 */
+        const val FLAG_FENCE_REQUEST = 0x01
         const val ENC_RAW = 0
         const val ENC_ZLIB = 6
         const val ENC_DESKTOP_SIZE_STANDARD = -223 // RFC 6143 / LibVNCServer NewFBSize

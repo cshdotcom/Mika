@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">Отладка и журнал ошибок</string>
+    <string name="log_debug_switch">Режим отладки</string>
+    <string name="log_debug_sub">Включён — фиксирует ошибки работы, стеки исключений и необработанные сбои; обычные информационные журналы не ведутся. Выключен — новых записей об ошибках нет, старые сохраняются.</string>
+    <string name="log_level_error">Только Error</string>
+    <string name="log_level_error_warn">Error + Warn</string>
+    <string name="log_debug_retention">Срок хранения журнала ошибок</string>
+    <string name="log_retention_note">Просроченные записи чистятся автоматически. Нажмите для смены: 1/3/7/30 дней или бессрочно; лимит %1$d записей (около 4 МБ), старейшие удаляются первыми.</string>
+    <string name="log_retention_days">%1$d дн.</string>
+    <string name="log_retention_forever">Бессрочно</string>
+    <string name="log_view_entry">Журнал ошибок</string>
+    <string name="log_view_sub">Зафиксированные ошибки, предупреждения и сбои; по умолчанию только класс ошибок</string>
+    <string name="log_debug_note">Исключения из фреймворка или системы, не прошедшие через точку сбора журнала Mika, здесь не ловятся — смотрите системный Logcat.</string>
+    <string name="logs_title">Журнал ошибок</string>
+    <string name="logs_filter_errors">Только ошибки</string>
+    <string name="logs_filter_all">Все журналы</string>
+    <string name="logs_crash_filter">Только сбои</string>
+    <string name="logs_search_hint">Поиск по тексту, классу исключения или тегу</string>
+    <string name="logs_empty">Записей об ошибках пока нет</string>
+    <string name="logs_empty_debug_off">Режим отладки выключен — новые ошибки не записываются; старые записи сохраняются.</string>
+    <string name="logs_back_to_latest">К последним</string>
+    <string name="logs_new_missed">%1$d новых</string>
+    <string name="logs_actions_title">Эта запись</string>
+    <string name="logs_copy_content">Скопировать текст</string>
+    <string name="logs_copy_stack">Скопировать весь стек</string>
+    <string name="logs_cancel">Отмена</string>
+    <string name="logs_export">Экспорт</string>
+    <string name="logs_export_failed_title">Не удалось экспортировать</string>
+    <string name="logs_export_failed_body">Не удалось поделиться журналом: %1$s</string>
+    <string name="logs_clear">Очистить</string>
+    <string name="logs_clear_confirm_title">Очистить журнал ошибок?</string>
+    <string name="logs_clear_confirm_body">Все локально сохранённые записи об ошибках будут удалены. Отменить нельзя.</string>
+    <string name="logs_clear_confirm">Очистить</string>
+    <string name="logs_stack_show">Показать стек</string>
+    <string name="logs_stack_hide">Скрыть стек</string>
+    <string name="logs_limit_note">Исключения из фреймворка или системы, не прошедшие через точку сбора журнала Mika, здесь не ловятся — смотрите системный Logcat.</string>
+    <string name="logs_crash_prompt_title">Найден журнал сбоя</string>
+    <string name="logs_crash_prompt_body">При прошлом выходе Mika зафиксировал необработанный сбой. Журнал ошибок поможет найти причину.</string>
+    <string name="logs_crash_view">Показать</string>
+    <string name="logs_crash_skip">Пропустить</string>
+</resources>

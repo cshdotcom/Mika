@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">التصحيح وسجل الأخطاء</string>
+    <string name="log_debug_switch">وضع التصحيح</string>
+    <string name="log_debug_sub">عند تشغيله يلتقط أخطاء العمل وتتبّعات الاستثناءات والانهيارات غير الملتقطة؛ لا تُحفظ سجلات المعلومات العادية. عند إيقافه لا تُضاف سجلات أخطاء جديدة، وتبقى القديمة.</string>
+    <string name="log_level_error">الأخطاء فقط</string>
+    <string name="log_level_error_warn">الأخطاء + التحذيرات</string>
+    <string name="log_debug_retention">مدة الاحتفاظ بسجل الأخطاء</string>
+    <string name="log_retention_note">تُنظّف السجلات منتهية الصلاحية تلقائيًا. انقر للتبديل: 1 أو 3 أو 7 أو 30 يومًا أو للأبد؛ الحد الأقصى %1$d سجلًا (نحو 4 ميغابايت)، وتُحذف الأقدم أولًا.</string>
+    <string name="log_retention_days">%1$d أيام</string>
+    <string name="log_retention_forever">للأبد</string>
+    <string name="log_view_entry">سجل الأخطاء</string>
+    <string name="log_view_sub">الأخطاء والتحذيرات والانهيارات الملتقطة؛ افتراضيًا إدخالات فئة الأخطاء فقط</string>
+    <string name="log_debug_note">الاستثناءات التي يطرحها إطار العمل الأساسي أو النظام ولا تمر بمدخل جمع السجلات في Mika لا يمكن التقاطها هنا؛ راجع Logcat الخاص بالنظام لها.</string>
+    <string name="logs_title">سجل الأخطاء</string>
+    <string name="logs_filter_errors">الأخطاء فقط</string>
+    <string name="logs_filter_all">كل السجلات</string>
+    <string name="logs_crash_filter">الانهيارات فقط</string>
+    <string name="logs_search_hint">ابحث في الرسالة أو فئة الاستثناء أو الوسم</string>
+    <string name="logs_empty">لا سجلات أخطاء بعد</string>
+    <string name="logs_empty_debug_off">وضع التصحيح متوقف، لذا لا تُسجَّل أخطاء جديدة؛ تبقى السجلات القديمة.</string>
+    <string name="logs_back_to_latest">إلى الأحدث</string>
+    <string name="logs_new_missed">%1$d جديد</string>
+    <string name="logs_actions_title">إدخال الخطأ هذا</string>
+    <string name="logs_copy_content">نسخ الرسالة</string>
+    <string name="logs_copy_stack">نسخ التتبّع الكامل</string>
+    <string name="logs_cancel">إلغاء</string>
+    <string name="logs_export">تصدير</string>
+    <string name="logs_export_failed_title">فشل التصدير</string>
+    <string name="logs_export_failed_body">تعذّر مشاركة السجل: %1$s</string>
+    <string name="logs_clear">تفريغ</string>
+    <string name="logs_clear_confirm_title">تفريغ سجل الأخطاء؟</string>
+    <string name="logs_clear_confirm_body">ستُحذف كل سجلات الأخطاء المحفوظة محليًا. لا يمكن التراجع.</string>
+    <string name="logs_clear_confirm">تفريغ</string>
+    <string name="logs_stack_show">إظهار التتبّع</string>
+    <string name="logs_stack_hide">إخفاء التتبّع</string>
+    <string name="logs_limit_note">الاستثناءات التي يطرحها إطار العمل الأساسي أو النظام ولا تمر بمدخل جمع السجلات في Mika لا يمكن التقاطها؛ راجع Logcat الخاص بالنظام لها.</string>
+    <string name="logs_crash_prompt_title">رُصد سجل انهيار</string>
+    <string name="logs_crash_prompt_body">التقط Mika انهيارًا غير معالَج عند آخر خروج. عرض سجل الأخطاء يساعد على تحديد المشكلة.</string>
+    <string name="logs_crash_view">عرض</string>
+    <string name="logs_crash_skip">تخطي</string>
+</resources>

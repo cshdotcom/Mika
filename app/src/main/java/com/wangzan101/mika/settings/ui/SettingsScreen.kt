@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
@@ -62,6 +63,7 @@ import com.wangzan101.mika.task.ParallelCapability
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.FocusTargetHost
+import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
@@ -69,6 +71,7 @@ import com.wangzan101.mika.ui.components.LocalFocusTarget
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.PageScrolls
 import com.wangzan101.mika.ui.components.PillTone
@@ -150,6 +153,9 @@ fun SettingsScreen(
     /** 打开时直接落到 VNC 远程桌面页(桌面「远程桌面」快捷方式、设置内跳转都走这)。 */
     openVnc: Boolean = false,
     onVncOpened: () -> Unit = {},
+    /** 启动崩溃提示里点了「查看」:直接落到错误日志页。 */
+    openLogs: Boolean = false,
+    onLogsOpened: () -> Unit = {},
     onPauseOpened: () -> Unit = {},
     /** 模型下的子页(用量、语音输入、朗读、通话方式、语音服务、图片/视频模型),由 Activity 路由打开。 */
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
@@ -163,6 +169,7 @@ fun SettingsScreen(
         when {
             openPhoneOps -> SettingsPage.PhoneOps
             openPause -> SettingsPage.Pause
+            openLogs -> SettingsPage.Logs
             else -> SettingsPage.Home
         },
     ) }
@@ -194,6 +201,13 @@ fun SettingsScreen(
             onVncOpened()
         }
     }
+    LaunchedEffect(openLogs) {
+        if (openLogs) {
+            focusHost.clear()
+            page = SettingsPage.Logs
+            onLogsOpened()
+        }
+    }
 
     fun fix(f: Fix) = when (f) {
         Fix.AddModel -> onOpenModels()
@@ -205,6 +219,10 @@ fun SettingsScreen(
     val onProblem: (Problem) -> Unit = { p -> StatusCopy.directFix(p)?.let(::fix) ?: run { explaining = p } }
 
     val context = LocalContext.current
+    // Debug 模式与错误日志的开关在本地状态里存一份:改了立即生效(页面里全走 ErrorLog 的接口)
+    var debug by remember { mutableStateOf(com.wangzan101.mika.log.ErrorLog.debug(context)) }
+    var warnIncluded by remember { mutableStateOf(com.wangzan101.mika.log.ErrorLog.warnIncluded(context)) }
+    var retentionDays by remember { mutableStateOf(com.wangzan101.mika.log.ErrorLog.retentionDays(context)) }
     val recommendedTasks = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).recommendedTasks }
     val savedChecklists = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).savedChecklists }
     val workflows = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).workflows }
@@ -383,6 +401,10 @@ fun SettingsScreen(
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
+            debug = debug, onDebug = { com.wangzan101.mika.log.ErrorLog.setDebug(context, it); debug = it },
+            warnIncluded = warnIncluded, onWarnIncluded = { com.wangzan101.mika.log.ErrorLog.setWarnIncluded(context, it); warnIncluded = it },
+            retentionDays = retentionDays, onRetentionDays = { com.wangzan101.mika.log.ErrorLog.setRetentionDays(context, it); retentionDays = it },
+            onOpenErrorLogs = { page = SettingsPage.Logs },
             onBack = back,
             onQuit = { confirmingQuit = true },
             scrollState = pageScrolls.of(SettingsPage.Advanced),
@@ -468,6 +490,7 @@ fun SettingsScreen(
             onDeviceDirectories = { page = SettingsPage.DeviceDirectories },
             scrollState = pageScrolls.of(SettingsPage.Developer),
         )
+        SettingsPage.Logs -> com.wangzan101.mika.log.ui.ErrorLogsScreen(onBack = back)
         SettingsPage.DeviceDirectories -> DeviceDirectoriesScreen(
             remember { com.wangzan101.mika.settings.DeviceDirectoryStore.get(context) },
             remember { com.wangzan101.mika.cap.phone.PhoneServices.of(context).hub },
@@ -761,6 +784,15 @@ internal fun SettingsContent(
 }
 
 /** 高级与其他:网络与连接、维护、开发者三组;各能力仍使用原来的完整子页。 */
+/** 保留时长选项(天):1 / 3 / 7 / 30 / 永久(0);点一下轮到下一档。 */
+private val RETENTION_CHOICES = listOf(1, 3, 7, 30, 0)
+
+private fun nextRetention(current: Int): Int =
+    RETENTION_CHOICES[(RETENTION_CHOICES.indexOf(current) + 1).let { if (it < 0) 0 else it } % RETENTION_CHOICES.size]
+
+@Composable
+private fun retentionText(days: Int): String = if (days <= 0) stringResource(R.string.log_retention_forever) else stringResource(R.string.log_retention_days, days)
+
 @Composable
 fun AdvancedSettingsContent(
     onBack: () -> Unit,
@@ -788,6 +820,13 @@ fun AdvancedSettingsContent(
     onOpenRoot: () -> Unit = {},
     showDeveloper: Boolean = false,
     onOpenDeveloper: () -> Unit = {},
+    debug: Boolean = false,
+    onDebug: (Boolean) -> Unit = {},
+    warnIncluded: Boolean = false,
+    onWarnIncluded: (Boolean) -> Unit = {},
+    retentionDays: Int = 7,
+    onRetentionDays: (Int) -> Unit = {},
+    onOpenErrorLogs: () -> Unit = {},
     onQuit: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
@@ -866,6 +905,38 @@ fun AdvancedSettingsContent(
                 ListRow(MikaIcons.Code, stringResource(R.string.settings_developer), first = true, onClick = onOpenDeveloper) { RowChevron() }
             }
         }
+
+        // Debug 模式与错误日志(正式版也提供,不锁在开发者选项里):详见 0.1.67 的错误日志系统
+        GroupLabel(stringResource(R.string.log_debug_group))
+        GroupCard {
+            ListRow(
+                MikaIcons.Gear, stringResource(R.string.log_debug_switch), note = stringResource(R.string.log_debug_sub),
+                first = true, onClick = { onDebug(!debug) },
+            ) { MikaSwitch(debug, onDebug, Modifier.testTag("log-debug")) }
+            // 错误类日志按哪个级别算:仅 Error / Error+Warn 二选一(警告也记、也进默认视图)
+            val levelOptions = listOf(
+                false to stringResource(R.string.log_level_error),
+                true to stringResource(R.string.log_level_error_warn),
+            )
+            SegmentedControl(
+                levelOptions.map { it.second },
+                levelOptions.indexOfFirst { it.first == warnIncluded },
+                { onWarnIncluded(levelOptions[it].first) },
+                Modifier.padding(12.dp),
+                tags = listOf("log-level-error", "log-level-warn"),
+            )
+            // 保留时长:到期自动清;永久那一档也仍受容量上限约束
+            ListRow(
+                MikaIcons.Clock, stringResource(R.string.log_debug_retention),
+                note = stringResource(R.string.log_retention_note),
+                onClick = { onRetentionDays(nextRetention(retentionDays)) },
+            ) { RowValue(retentionText(retentionDays)) }
+            ListRow(
+                MikaIcons.Doc, stringResource(R.string.log_view_entry), stringResource(R.string.log_view_sub),
+                onClick = onOpenErrorLogs,
+            ) { RowChevron() }
+        }
+        FooterNote(stringResource(R.string.log_debug_note))
 
         // 完全退出:和无障碍服务不同,它只是让 Mika 安静下来;下次打开 App 就回来
         GroupCard {

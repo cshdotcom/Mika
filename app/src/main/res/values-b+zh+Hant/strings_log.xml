@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">偵錯與錯誤日誌</string>
+    <string name="log_debug_switch">Debug 模式</string>
+    <string name="log_debug_sub">開啟後擷取業務錯誤、例外堆疊、未捕捉的當機；一般資訊日誌不強制記錄；關閉後不再新增錯誤日誌，舊日誌保留。</string>
+    <string name="log_level_error">僅 Error</string>
+    <string name="log_level_error_warn">Error + Warn</string>
+    <string name="log_debug_retention">錯誤日誌保留時長</string>
+    <string name="log_retention_note">到期自動清理過期記錄。點按切換：1 / 3 / 7 / 30 天或永久；容量上限 %1$d 條（約 4 MB），超出先刪最舊的。</string>
+    <string name="log_retention_days">%1$d 天</string>
+    <string name="log_retention_forever">永久保留</string>
+    <string name="log_view_entry">錯誤日誌</string>
+    <string name="log_view_sub">檢視擷取的錯誤、警告與當機；預設只顯示錯誤類</string>
+    <string name="log_debug_note">部分底層框架、系統拋出的例外若未經應用程式日誌收集入口，無法捕捉；這類日誌需用系統 Logcat 檢視。</string>
+    <string name="logs_title">錯誤日誌</string>
+    <string name="logs_filter_errors">僅錯誤</string>
+    <string name="logs_filter_all">全部日誌</string>
+    <string name="logs_crash_filter">僅當機</string>
+    <string name="logs_search_hint">搜尋錯誤文字、例外類名或 Tag</string>
+    <string name="logs_empty">還沒有錯誤日誌</string>
+    <string name="logs_empty_debug_off">Debug 模式已關閉，不再新增錯誤日誌；舊日誌仍保留。</string>
+    <string name="logs_back_to_latest">回到最新</string>
+    <string name="logs_new_missed">%1$d 條新錯誤</string>
+    <string name="logs_actions_title">這條錯誤記錄</string>
+    <string name="logs_copy_content">複製內容</string>
+    <string name="logs_copy_stack">複製完整堆疊</string>
+    <string name="logs_cancel">取消</string>
+    <string name="logs_export">匯出</string>
+    <string name="logs_export_failed_title">匯出失敗</string>
+    <string name="logs_export_failed_body">匯出錯誤日誌失敗：%1$s</string>
+    <string name="logs_clear">清空</string>
+    <string name="logs_clear_confirm_title">清空錯誤日誌？</string>
+    <string name="logs_clear_confirm_body">確認後將刪除本機保存的所有錯誤記錄。此操作無法復原。</string>
+    <string name="logs_clear_confirm">清空</string>
+    <string name="logs_stack_show">展開堆疊</string>
+    <string name="logs_stack_hide">收合堆疊</string>
+    <string name="logs_limit_note">部分底層框架、系統拋出的例外若未經應用程式日誌收集入口，無法捕捉；這類日誌需用系統 Logcat 檢視。</string>
+    <string name="logs_crash_prompt_title">偵測到當機錯誤日誌</string>
+    <string name="logs_crash_prompt_body">上次 Mika 結束時捕捉到未處理的當機。檢視錯誤日誌有助於定位問題。</string>
+    <string name="logs_crash_view">檢視</string>
+    <string name="logs_crash_skip">跳過</string>
+</resources>

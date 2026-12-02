@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_debug_group">Depuração e registro de erros</string>
+    <string name="log_debug_switch">Modo de depuração</string>
+    <string name="log_debug_sub">Quando ativo, captura erros de negócio, pilhas de exceção e travamentos não tratados; logs informativos comuns não são guardados. Desligado, nenhum novo registro de erro é adicionado — os antigos permanecem.</string>
+    <string name="log_level_error">Só Error</string>
+    <string name="log_level_error_warn">Error + Warn</string>
+    <string name="log_debug_retention">Retenção do registro de erros</string>
+    <string name="log_retention_note">Entradas expiradas são limpas automaticamente. Toque para mudar: 1, 3, 7, 30 dias ou para sempre; limite de %1$d entradas (cerca de 4 MB), as mais antigas são descartadas primeiro.</string>
+    <string name="log_retention_days">%1$d dias</string>
+    <string name="log_retention_forever">Para sempre</string>
+    <string name="log_view_entry">Registro de erros</string>
+    <string name="log_view_sub">Erros, avisos e travamentos capturados; por padrão apenas classe de erro</string>
+    <string name="log_debug_note">Exceções do framework ou do sistema que não passam pelo ponto de coleta do Mika não podem ser capturadas aqui; veja no Logcat do sistema.</string>
+    <string name="logs_title">Registro de erros</string>
+    <string name="logs_filter_errors">Só erros</string>
+    <string name="logs_filter_all">Todos os logs</string>
+    <string name="logs_crash_filter">Só travamentos</string>
+    <string name="logs_search_hint">Buscar mensagem, classe da exceção ou tag</string>
+    <string name="logs_empty">Ainda não há registros de erro</string>
+    <string name="logs_empty_debug_off">O modo de depuração está desligado; novos erros não são registrados — os antigos permanecem.</string>
+    <string name="logs_back_to_latest">Ir para o mais recente</string>
+    <string name="logs_new_missed">%1$d novos</string>
+    <string name="logs_actions_title">Esta entrada de erro</string>
+    <string name="logs_copy_content">Copiar mensagem</string>
+    <string name="logs_copy_stack">Copiar pilha completa</string>
+    <string name="logs_cancel">Cancelar</string>
+    <string name="logs_export">Exportar</string>
+    <string name="logs_export_failed_title">Falha na exportação</string>
+    <string name="logs_export_failed_body">Não foi possível compartilhar o log: %1$s</string>
+    <string name="logs_clear">Limpar</string>
+    <string name="logs_clear_confirm_title">Limpar o registro de erros?</string>
+    <string name="logs_clear_confirm_body">Todos os registros de erro salvos localmente serão apagados. Não é possível desfazer.</string>
+    <string name="logs_clear_confirm">Limpar</string>
+    <string name="logs_stack_show">Mostrar pilha</string>
+    <string name="logs_stack_hide">Ocultar pilha</string>
+    <string name="logs_limit_note">Exceções do framework ou do sistema que não passam pelo ponto de coleta do Mika não podem ser capturadas; veja no Logcat do sistema.</string>
+    <string name="logs_crash_prompt_title">Registro de travamento detectado</string>
+    <string name="logs_crash_prompt_body">O Mika capturou um travamento não tratado na última saída. Ver o registro de erros ajuda a localizar o problema.</string>
+    <string name="logs_crash_view">Ver</string>
+    <string name="logs_crash_skip">Pular</string>
+</resources>
