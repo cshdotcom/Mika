@@ -148,6 +148,8 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("developer", Page(SettingsPage.Developer), R.string.settings_developer, listOf(ADVANCED, R.string.settings_developer_group), SettingsRequirement.Developer),
         SettingsSearchEntry("device_directories", Page(SettingsPage.DeviceDirectories), R.string.device_dirs_entry, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
         SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), R.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
+        // 0.1.67 错误日志页:正式版也提供(不挂 Developer 门禁),分组在调试与错误日志
+        SettingsSearchEntry("error_logs", Page(SettingsPage.Logs), R.string.log_view_entry, listOf(ADVANCED, R.string.log_debug_group), aliases = listOf(R.string.log_debug_switch, R.string.logs_crash_filter)),
         SettingsSearchEntry("quit", SettingsDestination.Quit, R.string.quit_title, listOf(ADVANCED)),
 
         SettingsSearchEntry("about", SettingsDestination.About, R.string.settings_about),
